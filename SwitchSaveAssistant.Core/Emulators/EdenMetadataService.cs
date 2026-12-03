@@ -84,6 +84,9 @@ public sealed class EdenMetadataService
 		ReadProfileNames(
 			string nandRoot
 		)
+        => ReadProfileNames(nandRoot, includeReversedIds: true);
+
+    internal IReadOnlyDictionary<string, string> ReadProfileNames(string nandRoot, bool includeReversedIds)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(
 			nandRoot
@@ -182,17 +185,10 @@ public sealed class EdenMetadataService
 					$"Perfil {index + 1}";
 			}
 
-			var reversed =
-				uuid
-					.Reverse()
-					.ToArray();
-
-			result[
-				Convert.ToHexString(
-					reversed
-				)
-			] =
-				username;
+            if (includeReversedIds)
+            {
+                result[Convert.ToHexString(uuid.Reverse().ToArray())] = username;
+            }
 
 			result[
 				Convert.ToHexString(

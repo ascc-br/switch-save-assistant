@@ -15,6 +15,19 @@ try
 {
     switch (command)
     {
+        case "nxemu-list":
+        {
+            if (args.Length != 2)
+                throw new ArgumentException("Uso: nxemu-list <pasta de dados que contém nand>");
+
+            var entries = new SwitchSaveAssistant.Core.Emulators.NxEmuSaveReader().Read(args[1]);
+            Console.WriteLine("Title ID | Perfil | Formato | Arquivos");
+            foreach (var entry in entries)
+                Console.WriteLine($"{entry.TitleId} | {entry.Profile} | {entry.Layout} | {entry.FileCount}");
+            Console.WriteLine($"Pastas encontradas: {entries.Count}");
+            break;
+        }
+
         case "list":
         {
             using var dbi = ConnectDbi();
@@ -430,6 +443,8 @@ static void RunCompare(
 
 static void PrintUsage()
 {
+    Console.WriteLine("nxemu-list <pasta de dados que contém nand>");
+
     Console.WriteLine(
         "SwitchSaveAssistant.Probe"
     );
