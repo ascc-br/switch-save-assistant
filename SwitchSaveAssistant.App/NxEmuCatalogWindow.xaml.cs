@@ -582,7 +582,7 @@ public partial class NxEmuCatalogWindow : Window
             throw new InvalidOperationException(T("Nx_DuplicateTitle"));
         var updated = current.Where(m => !string.Equals(m.GameName, game.GameName, StringComparison.OrdinalIgnoreCase)).ToList();
         if (title is not null) updated.Add(new(game.GameName, title));
-        _mappings.Save(root, updated);
+        _mappings.SaveIfUnchanged(root, current, updated);
     }
 
     private async void Link_Click(object sender, RoutedEventArgs e)

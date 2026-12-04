@@ -128,35 +128,68 @@ public sealed class NxEmuFolderMappingStore
         return NxEmuFolderCatalogService.ValidateMappings(document.Mappings);
     }
 
-    public void Save(string folderRoot, IEnumerable<NxEmuFolderGameMapping> mappings)
+    public void Save(string folderRoot, IEnumerable<NxEmuFolderGameMapping> mappings) =>
+        SaveCore(folderRoot, mappings, null, [], false);
+
+    /// <summary>Compare-and-save for reviewed changes. All current writers share the same
+    /// per-root lock. Preserve the prior document when replacing it.</summary>
+    public void SaveIfUnchanged(string folderRoot, IEnumerable<NxEmuFolderGameMapping> expected,
+        IEnumerable<NxEmuFolderGameMapping> mappings, IEnumerable<string>? protectedRoots = null) =>
+        SaveCore(folderRoot, mappings, NxEmuFolderCatalogService.ValidateMappings(expected), protectedRoots ?? [], true);
+
+    private void SaveCore(string folderRoot, IEnumerable<NxEmuFolderGameMapping> mappings,
+        NxEmuFolderGameMapping[]? expected, IEnumerable<string> protectedRoots, bool backupPrevious)
     {
         var root = NormalizeRoot(folderRoot);
         var path = GetPath(root);
+        foreach (var protectedRoot in protectedRoots.Select(NormalizeRoot))
+            if (Contains(protectedRoot, _storageDirectory) || Contains(_storageDirectory, protectedRoot))
+                throw new InvalidDataException("Mapping storage overlaps a protected root.");
         var validated = NxEmuFolderCatalogService.ValidateMappings(mappings);
-        // Require a real Folder and actual game directory names for new/changed mappings.
-        // Keep unchanged mappings for temporarily missing games. Load fails closed on corrupt documents.
         var catalog = new NxEmuFolderCatalogService().Read(root, validated);
+        EnsureStoragePathSafe();
+        Directory.CreateDirectory(_storageDirectory);
+        NxEmuFolderCatalogService.RequireSafeDirectory(new DirectoryInfo(_storageDirectory));
+        // Keep coordination artifacts in a subdirectory, not among mapping documents.
+        var lockDirectory = Path.Combine(_storageDirectory, "locks");
+        SharedGameMetadataFiles.RequireOptionalDirectory(lockDirectory);
+        Directory.CreateDirectory(lockDirectory);
+        NxEmuFolderCatalogService.RequireSafeDirectory(new DirectoryInfo(lockDirectory));
+        var lockPath = Path.Combine(lockDirectory, Path.GetFileName(path) + ".lock");
+        SharedGameMetadataFiles.RequireOptionalRegularFile(lockPath);
+        using var gate = new FileStream(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
         var previous = Load(root);
+        if (expected is not null && !previous.SequenceEqual(expected))
+            throw new InvalidOperationException("Folder mappings changed; reload and review again.");
         foreach (var mapping in validated)
             if (!previous.Contains(mapping) && !catalog.Games.Any(game => string.Equals(game.GameName, mapping.GameName,
                     StringComparison.OrdinalIgnoreCase)))
                 throw new InvalidDataException("Mapping refers to a missing game directory: " + mapping.GameName);
-        EnsureStoragePathSafe();
-        Directory.CreateDirectory(_storageDirectory);
-        NxEmuFolderCatalogService.RequireSafeDirectory(new DirectoryInfo(_storageDirectory));
-        if (File.Exists(path) && (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
-            throw new IOException("Reparse point in mapping file: " + path);
-        var temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        var suffix = Guid.NewGuid().ToString("N");
+        var temp = path + "." + suffix + ".tmp";
+        var backup = path + "." + suffix + ".bak";
+        var ownsTemp = false;
         try
         {
             using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                ownsTemp = true;
                 JsonSerializer.Serialize(stream, new MappingDocument(1, root, validated), JsonOptions);
-            File.Move(temp, path, overwrite: true);
+                stream.Flush(flushToDisk: true);
+            }
+            EnsureStoragePathSafe();
+            if (SharedGameMetadataFiles.RequireOptionalRegularFile(path))
+            {
+                if (backupPrevious)
+                {
+                    if (File.Exists(backup) || Directory.Exists(backup)) throw new IOException("Backup already exists.");
+                    File.Replace(temp, path, backup);
+                }
+                else File.Move(temp, path, overwrite: true);
+            }
+            else File.Move(temp, path);
         }
-        finally
-        {
-            if (File.Exists(temp)) File.Delete(temp);
-        }
+        finally { if (ownsTemp && File.Exists(temp)) File.Delete(temp); }
     }
 
     private string GetPath(string root)

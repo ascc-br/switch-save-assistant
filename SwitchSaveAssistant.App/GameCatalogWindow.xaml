@@ -10,13 +10,20 @@
             <RowDefinition Height="*"/><RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <Border Style="{DynamicResource AssistantCardSurfaceStyle}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1" CornerRadius="16" Padding="14" Margin="0,0,0,10">
+                BorderThickness="1" CornerRadius="16" Padding="10" Margin="0,0,0,10">
             <StackPanel>
                 <TextBlock Text="{DynamicResource GameCatalog_Title}" FontSize="25" FontWeight="SemiBold"/>
                 <TextBlock Text="{DynamicResource GameCatalog_Subtitle}" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-                <TextBlock x:Name="SummaryText" Margin="0,8,0,0" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                <TextBlock x:Name="SummaryText" Margin="0,6,0,0" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                <WrapPanel Margin="0,4,0,0">
+                    <Button x:Name="AllCount" Tag="0" Click="Count_Click" Margin="0,0,5,4" Padding="8,4"/>
+                    <Button x:Name="ExistingCount" Tag="1" Click="Count_Click" Margin="0,0,5,4" Padding="8,4" Foreground="{DynamicResource SystemFillColorSuccessBrush}"/>
+                    <Button x:Name="CandidateCount" Tag="2" Click="Count_Click" Margin="0,0,5,4" Padding="8,4" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
+                    <Button x:Name="ReviewCount" Tag="3" Click="Count_Click" Margin="0,0,5,4" Padding="8,4" Foreground="{DynamicResource SystemFillColorCautionBrush}"/>
+                    <Button x:Name="MissingCount" Tag="4" Click="Count_Click" Margin="0,0,5,4" Padding="8,4" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                </WrapPanel>
                 <TextBlock x:Name="IndexText" Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-                <WrapPanel Margin="0,8,0,0">
+                <WrapPanel Margin="0,4,0,0">
                     <Button x:Name="RefreshBr" Content="{DynamicResource GameCatalog_RefreshBr}" Click="RefreshBr_Click" Padding="12,5" Margin="0,0,8,0"/>
                     <Button x:Name="RefreshUs" Content="{DynamicResource GameCatalog_RefreshUs}" Click="RefreshUs_Click" Padding="12,5" Margin="0,0,8,0"/>
                     <Button x:Name="ReloadButton" Content="{DynamicResource GameCatalog_Reload}" Click="Reload_Click" Padding="12,5" Margin="0,0,8,0"/>
@@ -48,7 +55,10 @@
             <Border Style="{DynamicResource AssistantCardSurfaceStyle}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1" CornerRadius="12" Padding="8">
                 <DockPanel>
-                    <TextBlock x:Name="VisibleText" DockPanel.Dock="Top" Margin="4,2,0,8"/>
+                    <WrapPanel DockPanel.Dock="Top" Margin="4,2,0,6">
+                        <TextBlock x:Name="VisibleText" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <Button x:Name="ConfirmBatch" Content="{DynamicResource GameCatalog_ConfirmBatch}" Click="ConfirmBatch_Click" Padding="9,4" IsEnabled="False"/>
+                    </WrapPanel>
                     <ListBox x:Name="GameList" SelectionChanged="Game_Changed" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                              VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
                              Background="Transparent" BorderThickness="0">
@@ -68,7 +78,18 @@
                                     <StackPanel Grid.Column="1" Margin="6,0,0,0">
                                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                                         <TextBlock Text="{Binding Identifier}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-                                        <TextBlock Text="{Binding Status}" FontSize="12" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding Status}" FontSize="12" TextWrapping="Wrap">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding StateKey}" Value="Existing"><Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}"/></DataTrigger>
+                                                        <DataTrigger Binding="{Binding StateKey}" Value="UniqueCandidate"><Setter Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}"/></DataTrigger>
+                                                        <DataTrigger Binding="{Binding StateKey}" Value="ReviewRequired"><Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}"/></DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
                                     </StackPanel>
                                 </Grid>
                             </DataTemplate>
@@ -78,12 +99,16 @@
             </Border>
             <Border Grid.Column="2" Style="{DynamicResource AssistantCardSurfaceStyle}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1" CornerRadius="12" Padding="12">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel>
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,5">
                         <TextBlock Text="{DynamicResource GameCatalog_Details}" FontSize="17" FontWeight="SemiBold"/>
-                        <TextBlock x:Name="DetailText" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                        <Button x:Name="ConfirmOne" Content="{DynamicResource GameCatalog_ConfirmOne}" Click="ConfirmOne_Click"
+                                HorizontalAlignment="Left" Padding="9,5" Margin="0,5,0,0" IsEnabled="False"/>
                     </StackPanel>
-                </ScrollViewer>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="DetailPanel"/>
+                    </ScrollViewer>
+                </DockPanel>
             </Border>
         </Grid>
         <TextBlock Grid.Row="3" x:Name="StatusText" Margin="0,8,0,0" TextWrapping="Wrap"

@@ -459,7 +459,7 @@ Antes de sustituir el destino actual, la aplicación creará y validará un roll
     <sys:String x:Key="GameIcon_ConfirmImport">¿Importar esta imagen para {0} ({1})? Se compartirá entre Eden y NxEmu. La imagen personalizada anterior se conservará en una copia de seguridad.</sys:String>
     <sys:String x:Key="GameIcon_ImportError">No se pudo importar la imagen.</sys:String>
     <sys:String x:Key="GameCatalog_Title">Catálogo de juegos</sys:String>
-    <sys:String x:Key="GameCatalog_Subtitle">Inventario de Folder, identificación y metadatos regionales. Consulta local; no se cambiarán asociaciones.</sys:String>
+    <sys:String x:Key="GameCatalog_Subtitle">Inventario de Folder, identificación y metadatos regionales. Confirme vínculos solo después de revisarlos.</sys:String>
     <sys:String x:Key="GameCatalog_RefreshBr">Actualizar catálogo BR</sys:String>
     <sys:String x:Key="GameCatalog_RefreshUs">Actualizar catálogo US</sys:String>
     <sys:String x:Key="GameCatalog_Reload">Recargar datos locales</sys:String>
@@ -477,7 +477,7 @@ Antes de sustituir el destino actual, la aplicación creará y validará un roll
     <sys:String x:Key="GameCatalog_Loading">Leyendo datos locales…</sys:String>
     <sys:String x:Key="GameCatalog_Downloading">Actualizando metadatos regionales…</sys:String>
     <sys:String x:Key="GameCatalog_Canceled">Operación cancelada. Recargue los datos locales para comprobar el índice actual.</sys:String>
-    <sys:String x:Key="GameCatalog_ReadOnly">Consulta de solo lectura. Los candidatos externos no son asociaciones de sincronización.</sys:String>
+    <sys:String x:Key="GameCatalog_ReadOnly">Los candidatos externos son sugerencias. Confirmar registra solo la identidad del juego, sin modificar partidas.</sys:String>
     <sys:String x:Key="GameCatalog_Error">No se pudo completar la operación:</sys:String>
     <sys:String x:Key="GameCatalog_Ids">{0} Title ID(s) candidato(s)</sys:String>
     <sys:String x:Key="GameCatalog_Summary">{0} directorios · Identificados: {1} · Candidatos únicos: {2} · Revisión: {3} · Sin resultado: {4}</sys:String>
@@ -498,6 +498,24 @@ Antes de sustituir el destino actual, la aplicación creará y validará un roll
     <sys:String x:Key="GameCatalog_DemoUnknown">Indicador de demo desconocido</sys:String>
     <sys:String x:Key="GameCatalog_More">{0} registro(s) adicionales no mostrados.</sys:String>
     <sys:String x:Key="GameCatalog_Evidence">Evidencias locales (hasta 20):</sys:String>
+    <sys:String x:Key="GameCatalog_CountAll">Todos: {0}</sys:String>
+    <sys:String x:Key="GameCatalog_UnconfirmedId">{0} · sin confirmar</sys:String>
+    <sys:String x:Key="GameCatalog_IdentityAmbiguity">IDs diferentes: la identidad requiere revisión individual.</sys:String>
+    <sys:String x:Key="GameCatalog_EditionAmbiguity">Un ID, varias ediciones comerciales: la identidad aún no está confirmada.</sys:String>
+    <sys:String x:Key="GameCatalog_CandidateNotice">Metadatos candidatos; todavía no constituyen un vínculo efectivo.</sys:String>
+    <sys:String x:Key="GameCatalog_ConfirmOne">Confirmar candidato</sys:String>
+    <sys:String x:Key="GameCatalog_ConfirmBatch">Revisar candidatos visibles</sys:String>
+    <sys:String x:Key="GameCatalog_BatchLimit">Hay más de {0} candidatos visibles. Restrinja el filtro o la búsqueda antes de revisar.</sys:String>
+    <sys:String x:Key="GameCatalog_ReviewBatch">Revisar vínculos</sys:String>
+    <sys:String x:Key="GameCatalog_BatchNotice">Revise los nombres y Title IDs. Seleccione solo los pares que reconozca como correctos. La selección no altera las partidas.</sys:String>
+    <sys:String x:Key="GameCatalog_SelectAll">Seleccionar todos</sys:String>
+    <sys:String x:Key="GameCatalog_ConfirmSelection">Confirmar selección</sys:String>
+    <sys:String x:Key="GameCatalog_ConfirmCount">Revisar y confirmar ({0})</sys:String>
+    <sys:String x:Key="GameCatalog_ConfirmFinal">¿Registrar {0} vínculo(s) manual(es) para el Folder actual? Se conservarán los vínculos existentes. No se copiará ni modificará ninguna partida.</sys:String>
+    <sys:String x:Key="GameCatalog_SavingMappings">Revalidando candidatos y guardando vínculos…</sys:String>
+    <sys:String x:Key="GameCatalog_ReviewChanged">Los datos cambiaron desde la revisión. Recargue y revise de nuevo.</sys:String>
+    <sys:String x:Key="GameCatalog_SavedMappings">{0} vínculo(s) registrado(s). No se modificaron partidas.</sys:String>
+    <sys:String x:Key="GameCatalog_SavedReloadFailed">Vínculos guardados, pero no se pudo recargar el catálogo. Recargue los datos locales:</sys:String>
 </ResourceDictionary>
 
 

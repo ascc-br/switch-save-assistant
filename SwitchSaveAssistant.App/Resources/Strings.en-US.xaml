@@ -459,7 +459,7 @@ Before replacing the current destination, the app will create and validate a rol
     <sys:String x:Key="GameIcon_ConfirmImport">Import this image for {0} ({1})? It will be shared between Eden and NxEmu. Any previous custom image will be backed up.</sys:String>
     <sys:String x:Key="GameIcon_ImportError">Could not import the image.</sys:String>
     <sys:String x:Key="GameCatalog_Title">Game catalog</sys:String>
-    <sys:String x:Key="GameCatalog_Subtitle">Folder inventory, identification and regional metadata. Local review; no mappings will be changed.</sys:String>
+    <sys:String x:Key="GameCatalog_Subtitle">Folder inventory, identification and regional metadata. Confirm mappings only after review.</sys:String>
     <sys:String x:Key="GameCatalog_RefreshBr">Refresh BR catalog</sys:String>
     <sys:String x:Key="GameCatalog_RefreshUs">Refresh US catalog</sys:String>
     <sys:String x:Key="GameCatalog_Reload">Reload local data</sys:String>
@@ -477,7 +477,7 @@ Before replacing the current destination, the app will create and validate a rol
     <sys:String x:Key="GameCatalog_Loading">Reading local data…</sys:String>
     <sys:String x:Key="GameCatalog_Downloading">Updating regional metadata…</sys:String>
     <sys:String x:Key="GameCatalog_Canceled">Operation canceled. Reload local data to check the current index.</sys:String>
-    <sys:String x:Key="GameCatalog_ReadOnly">Read-only review. External candidates are not synchronization mappings.</sys:String>
+    <sys:String x:Key="GameCatalog_ReadOnly">External candidates are suggestions. Confirmation records only game identity, without modifying saves.</sys:String>
     <sys:String x:Key="GameCatalog_Error">Could not complete the operation:</sys:String>
     <sys:String x:Key="GameCatalog_Ids">{0} candidate Title ID(s)</sys:String>
     <sys:String x:Key="GameCatalog_Summary">{0} directories · Identified: {1} · Unique candidates: {2} · Review: {3} · No result: {4}</sys:String>
@@ -498,6 +498,24 @@ Before replacing the current destination, the app will create and validate a rol
     <sys:String x:Key="GameCatalog_DemoUnknown">Demo flag unknown</sys:String>
     <sys:String x:Key="GameCatalog_More">{0} more record(s) not shown.</sys:String>
     <sys:String x:Key="GameCatalog_Evidence">Local evidence (up to 20):</sys:String>
+    <sys:String x:Key="GameCatalog_CountAll">All: {0}</sys:String>
+    <sys:String x:Key="GameCatalog_UnconfirmedId">{0} · unconfirmed</sys:String>
+    <sys:String x:Key="GameCatalog_IdentityAmbiguity">Different IDs: identity requires individual review.</sys:String>
+    <sys:String x:Key="GameCatalog_EditionAmbiguity">One ID, multiple commercial editions: identity has not been confirmed.</sys:String>
+    <sys:String x:Key="GameCatalog_CandidateNotice">Candidate metadata; not an effective mapping yet.</sys:String>
+    <sys:String x:Key="GameCatalog_ConfirmOne">Confirm candidate</sys:String>
+    <sys:String x:Key="GameCatalog_ConfirmBatch">Review visible candidates</sys:String>
+    <sys:String x:Key="GameCatalog_BatchLimit">More than {0} visible candidates. Narrow the filter or search before reviewing.</sys:String>
+    <sys:String x:Key="GameCatalog_ReviewBatch">Review mappings</sys:String>
+    <sys:String x:Key="GameCatalog_BatchNotice">Review the names and Title IDs. Select only pairs you recognize as correct. Selection does not change saves.</sys:String>
+    <sys:String x:Key="GameCatalog_SelectAll">Select all</sys:String>
+    <sys:String x:Key="GameCatalog_ConfirmSelection">Confirm selection</sys:String>
+    <sys:String x:Key="GameCatalog_ConfirmCount">Review and confirm ({0})</sys:String>
+    <sys:String x:Key="GameCatalog_ConfirmFinal">Record {0} manual mapping(s) for the current Folder? Existing mappings will be preserved. No save will be copied or modified.</sys:String>
+    <sys:String x:Key="GameCatalog_SavingMappings">Revalidating candidates and saving mappings…</sys:String>
+    <sys:String x:Key="GameCatalog_ReviewChanged">Data changed since review. Reload and review again.</sys:String>
+    <sys:String x:Key="GameCatalog_SavedMappings">{0} mapping(s) recorded. No saves were modified.</sys:String>
+    <sys:String x:Key="GameCatalog_SavedReloadFailed">Mappings saved, but the catalog could not be reloaded. Reload local data:</sys:String>
 </ResourceDictionary>
 
 
