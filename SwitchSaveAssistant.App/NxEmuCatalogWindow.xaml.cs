@@ -7,6 +7,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 
 namespace SwitchSaveAssistant.App;
 
@@ -21,6 +22,9 @@ public partial class NxEmuCatalogWindow : Window
     private string? _selection;
     private string? _folderRoot;
     private bool _busy;
+    private Window? _editorWindow;
+    private IReadOnlyList<ComparisonRow> _comparisonRows = [];
+    private readonly Dictionary<string, bool> _expandedGroups = new(StringComparer.OrdinalIgnoreCase);
 
     private sealed record Row(NxEmuSaveEntry Entry, string Game, string NativeProfile, string? Player, string? PlayerId);
     private sealed record GameRow(NxEmuFolderGameCandidate Candidate, string Game, string Category,
@@ -84,10 +88,14 @@ public partial class NxEmuCatalogWindow : Window
         _busy = true;
         ContentPanel.IsEnabled = false;
         Status.Text = T("Common_Verifying");
-        Comparisons.ItemsSource = null;
-        Details.Clear();
+        ClearComparison();
+        if (_editorWindow?.Content is FrameworkElement editor) editor.IsEnabled = false;
         GameEvidence.Clear();
         Warnings.Text = string.Empty;
+        WarningPanel.Visibility = Visibility.Collapsed;
+        FolderStatus.Text = _folderRoot is null ? T("Nx_NotSelected") : T("Common_Verifying");
+        FolderStatus.ToolTip = null;
+        NxEmuStatus.Text = _selection is null ? T("Nx_NotSelected") : T("Common_Verifying");
         string? operationError = null;
         try
         {
@@ -102,16 +110,21 @@ public partial class NxEmuCatalogWindow : Window
         {
             Catalog.ItemsSource = null;
             Games.ItemsSource = null;
-            Comparisons.ItemsSource = null;
+            ClearComparison();
             Players.ItemsSource = null;
             TitleIds.ItemsSource = null;
             Status.Text = T("Common_Error");
+            FolderStatus.Text = _folderRoot is null ? T("Nx_NotSelected") : T("Common_Error");
+            FolderStatus.ToolTip = null;
+            NxEmuStatus.Text = _selection is null ? T("Nx_NotSelected") : T("Common_Error");
             Warnings.Text = F("Nx_OperationError", ex.Message);
         }
         finally
         {
+            WarningPanel.Visibility = string.IsNullOrWhiteSpace(Warnings.Text) ? Visibility.Collapsed : Visibility.Visible;
             _busy = false;
             ContentPanel.IsEnabled = true;
+            if (_editorWindow?.Content is FrameworkElement activeEditor) activeEditor.IsEnabled = true;
             UpdateButtons();
         }
     }
@@ -140,6 +153,7 @@ public partial class NxEmuCatalogWindow : Window
                 var nxRoot = Path.GetFullPath(ResolveNxRoot(selection));
                 RootPath.Text = nxRoot;
                 entries = await Task.Run(() => new NxEmuSaveReader().Read(nxRoot));
+                NxEmuStatus.Text = F("Nx_RootSaveCount", entries.Count);
                 _selection = nxRoot;
                 if (rememberNxRoot)
                 {
@@ -150,7 +164,11 @@ public partial class NxEmuCatalogWindow : Window
                     catch (Exception ex) { issues.Add(F("Nx_SaveRootError", ex.Message)); }
                 }
             }
-            catch (Exception ex) { issues.Add(F("Nx_ReadError", Platform, ex.Message)); }
+            catch (Exception ex)
+            {
+                NxEmuStatus.Text = T("Common_Error");
+                issues.Add(F("Nx_ReadError", Platform, ex.Message));
+            }
         }
 
         if (_folderRoot is not null || _selection is not null)
@@ -166,18 +184,39 @@ public partial class NxEmuCatalogWindow : Window
                 identification = await Task.Run(() => _identification.Read(_folderRoot, _selection,
                     settings.EdenRootPath, standardEden, protectedRoots));
                 folder = identification.Folder;
-                issues.Add(F("Nx_IdentitySummary", identification.Identity.Games.Count(g => g.State == FolderGameIdentityState.Automatic),
-                    identification.Identity.Games.Count(g => g.State == FolderGameIdentityState.ManualConfirmed),
-                    identification.Identity.Games.Count(g => g.State is FolderGameIdentityState.Ambiguous or FolderGameIdentityState.ManualConflict)));
+                if (folder is not null)
+                {
+                    var automatic = identification.Identity.Games.Count(g => g.State == FolderGameIdentityState.Automatic);
+                    var manualCount = identification.Identity.Games.Count(g => g.State == FolderGameIdentityState.ManualConfirmed);
+                    var conflicts = identification.Identity.Games.Count(g => g.State is FolderGameIdentityState.Ambiguous or FolderGameIdentityState.ManualConflict);
+                    var pending = folder.Games.Count(g => g.TitleId is null);
+                    FolderStatus.Text = F("Nx_FolderSaveCount", folder.IdentifiedSaves.Count);
+                    var details = new List<string> { FolderStatus.Text, F("Nx_IdentitySummary", automatic, manualCount, conflicts) };
+                    if (pending > 0)
+                    {
+                        FolderStatus.Text += " · " + F("Nx_PendingShort", pending);
+                        details.Add(F("Nx_PendingGames", pending));
+                    }
+                    if (conflicts > 0)
+                        FolderStatus.Text += " · " + F("Nx_ConflictCount", conflicts);
+                    FolderStatus.ToolTip = string.Join(Environment.NewLine, details);
+                }
+                else if (_folderRoot is not null)
+                    FolderStatus.Text = T("Common_Error");
             }
-            catch (Exception ex) { issues.Add(F("Nx_IdentityError", ex.Message)); }
+            catch (Exception ex)
+            {
+                if (_folderRoot is not null) FolderStatus.Text = T("Common_Error");
+                FolderStatus.ToolTip = null;
+                issues.Add(F("Nx_IdentityError", ex.Message));
+            }
         }
 
         string GameName(string id) => identification?.GameName(id) ?? T("Nx_Unidentified");
         string DescribeEvidence(IEnumerable<GameIdentityEvidence> evidence) => string.Join(Environment.NewLine,
             evidence.Select(e => $"{e.TitleId} | {e.Name} | {T("Nx_Evidence" + e.Kind)} | {e.Source}"));
         PlayerProfileLinksDocument? profiles = null;
-        try { profiles = _links.Load(); }
+        try { profiles = _links.LoadValidated(); }
         catch (Exception ex) { issues.Add(F("Nx_ReadError", T("Profiles_Title"), ex.Message)); }
 
         if (entries is not null)
@@ -213,27 +252,29 @@ public partial class NxEmuCatalogWindow : Window
             }).ToArray();
             Games.ItemsSource = games;
             Games.SelectedItem = games.FirstOrDefault(g => g.Candidate.GamePath == selectedGame);
-            if (folder.HasUnidentifiedGames)
-                issues.Add(F("Nx_PendingGames", folder.Games.Count(g => g.TitleId is null)));
         }
         if (entries is not null && folder is not null && profiles is not null)
         {
             try
             {
                 var comparisons = await Task.Run(() => _comparer.Compare(entries, folder.IdentifiedSaves, profiles));
-                Comparisons.ItemsSource = comparisons.Select(c => new ComparisonRow(c, GameName(c.TitleId), c.TitleId,
+                _comparisonRows = comparisons.Select(c => new ComparisonRow(c, GameName(c.TitleId), c.TitleId,
                     c.LogicalPlayerName ?? (IsDevice(c) ? T("Profiles_StatusDevice") : "—"),
                     string.Join(", ", c.NxEmuEntries.Select(ProfileName)), string.Join(", ", c.FolderEntries.Select(e => e.Alias)),
-                    T(c.State == NxEmuFolderState.NxEmuOnly && folder.HasUnidentifiedGames ? "Nx_StateProvisional" : "Nx_State" + c.State),
+                    T(c.State == NxEmuFolderState.NxEmuOnly && folder.HasUnidentifiedGames ? "Nx_StateProvisional" : c.State == NxEmuFolderState.Equal ? "Common_SynchronizedSingle" : "Nx_State" + c.State),
                     c.ChangeCount, DescribeEvidence(identification?.Evidence.Where(e =>
                         string.Equals(e.TitleId, c.TitleId, StringComparison.OrdinalIgnoreCase)) ?? []))).ToArray();
+                RenderComparison();
                 if (entries.Any(e => e.FileCount == 0))
                     issues.Add(T("Nx_EmptyWarning"));
-                Status.Text = F("Nx_CompareCount", comparisons.Count, entries.Count, folder.IdentifiedSaves.Count);
+                var summary = string.Join(" · ", _comparisonRows.GroupBy(r => r.State)
+                    .Select(group => group.Key + ": " + group.Count()));
+                Status.Text = F("Nx_CompareCount", comparisons.Count) +
+                    (summary.Length == 0 ? string.Empty : " · " + summary);
             }
             catch (Exception ex)
             {
-                Comparisons.ItemsSource = null;
+                ClearComparison();
                 issues.Add(F("Nx_ReadError", T("Nx_CompareTab"), ex.Message));
                 Status.Text = T("Common_Error");
             }
@@ -273,18 +314,175 @@ public partial class NxEmuCatalogWindow : Window
         row.NxEmuEntries.Any(e => e.NativeId is null && e.Layout is "device" or "Legado") ||
         row.FolderEntries.Any(e => string.Equals(e.Alias, "Device", StringComparison.OrdinalIgnoreCase));
 
-    private void ComparisonChanged(object sender, SelectionChangedEventArgs e)
+    private Window DialogOwner => _editorWindow ?? this;
+
+    private void OpenMapping_Click(object sender, RoutedEventArgs e) => OpenEditor(MappingPanel, "Nx_MappingTab");
+    private void OpenProfiles_Click(object sender, RoutedEventArgs e) => OpenEditor(ProfilesPanel, "Nx_ProfilesTab");
+
+    private void OpenEditor(FrameworkElement panel, string titleKey)
     {
-        if (!IsLoaded || Comparisons.SelectedItem is not ComparisonRow row)
+        if (_busy || _editorWindow is not null) return;
+        var dialog = new Window
         {
-            if (Details is not null) Details.Clear();
-            return;
+            Owner = this, Title = T(titleKey), Width = 1040, Height = 580,
+            MinWidth = 760, MinHeight = 420, WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            ShowInTaskbar = false
+        };
+        dialog.Closing += Window_Closing;
+        EditorHost.Children.Remove(panel);
+        _editorWindow = dialog;
+        var host = new DockPanel();
+        var feedback = new TextBlock { Margin = new Thickness(12, 8, 12, 0), TextWrapping = TextWrapping.Wrap };
+        feedback.SetBinding(TextBlock.TextProperty, new Binding(nameof(TextBlock.Text)) { Source = Warnings });
+        var feedbackScroll = new ScrollViewer { MaxHeight = 80, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = feedback };
+        DockPanel.SetDock(feedbackScroll, Dock.Top);
+        if (ReferenceEquals(panel, MappingPanel))
+        {
+            var identityDetails = new TextBlock { Margin = new Thickness(12, 8, 12, 0), TextWrapping = TextWrapping.Wrap };
+            identityDetails.SetBinding(TextBlock.TextProperty, new Binding(nameof(FrameworkElement.ToolTip)) { Source = FolderStatus });
+            DockPanel.SetDock(identityDetails, Dock.Top);
+            host.Children.Add(identityDetails);
         }
-        Details.Text = string.Join(Environment.NewLine,
-            new[] { row.Comparison.ErrorDetail }.Where(s => !string.IsNullOrWhiteSpace(s))
+        host.Children.Add(feedbackScroll);
+        try
+        {
+            host.Children.Add(panel);
+            dialog.Content = host;
+            dialog.ShowDialog();
+        }
+        finally
+        {
+            dialog.Content = null;
+            host.Children.Remove(panel);
+            EditorHost.Children.Add(panel);
+            _editorWindow = null;
+        }
+    }
+
+    private async void OpenCentralProfiles_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy || _editorWindow is null) return;
+        try
+        {
+            _ = _links.LoadValidated();
+            new PlayerProfilesWindow { Owner = DialogOwner }.ShowDialog();
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(DialogOwner, ex.Message, Title, MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private void ClearComparison()
+    {
+        _comparisonRows = [];
+        ComparisonCards.Children.Clear();
+    }
+
+    private void FilterChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (IsLoaded && !_busy) RenderComparison();
+    }
+
+    private void RenderComparison()
+    {
+        ComparisonCards.Children.Clear();
+        var filter = (CatalogFilter.SelectedItem as ComboBoxItem)?.Tag as string ?? "All";
+        var rows = _comparisonRows.Where(row => filter == "All" || row.Comparison.State.ToString() == filter);
+        foreach (var group in rows.GroupBy(row => NxEmuCatalogGrouping.Key(row.Comparison), StringComparer.OrdinalIgnoreCase)
+                     .OrderBy(g => g.Key == "device" ? 0 : 1).ThenBy(g => GroupName(g.First()), StringComparer.CurrentCultureIgnoreCase))
+        {
+            var panel = new StackPanel();
+            foreach (var row in group.OrderBy(r => r.Game, StringComparer.CurrentCultureIgnoreCase).ThenBy(r => r.TitleId))
+                panel.Children.Add(CreateCard(row));
+            var expander = new Expander
+            {
+                Header = GroupName(group.First()) + "  (" + group.Count() + ")", Content = panel,
+                Margin = new Thickness(0, 0, 0, 6),
+                IsExpanded = _expandedGroups.GetValueOrDefault(group.Key, true)
+            };
+            var key = group.Key;
+            expander.Expanded += (_, _) => _expandedGroups[key] = true;
+            expander.Collapsed += (_, _) => _expandedGroups[key] = false;
+            ComparisonCards.Children.Add(expander);
+        }
+    }
+
+    private static string GroupName(ComparisonRow row)
+    {
+        var key = NxEmuCatalogGrouping.Key(row.Comparison);
+        if (key == "device") return T("Common_DeviceShared");
+        if (row.Comparison.LogicalPlayerId is not null) return row.Player;
+        if (key.StartsWith("nx:", StringComparison.Ordinal))
+            return "NxEmu: " + row.NativeProfiles + " · " + key[3..];
+        if (key.StartsWith("folder:", StringComparison.Ordinal)) return "Folder: " + row.FolderAliases;
+        return row.State + " · " + row.TitleId;
+    }
+
+    private FrameworkElement CreateCard(ComparisonRow row)
+    {
+        var card = new Border { CornerRadius = new CornerRadius(10), Padding = new Thickness(10, 8, 10, 8), Margin = new Thickness(12, 3, 2, 3) };
+        card.SetResourceReference(Border.BackgroundProperty, "SubtleFillColorSecondaryBrush");
+        var grid = new Grid();
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(44) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var icon = new TextBlock { Text = "🎮", FontSize = 19, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
+        grid.Children.Add(icon);
+        var labels = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
+        labels.Children.Add(new TextBlock { Text = row.Game, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
+        var id = new TextBlock { Text = row.TitleId, FontSize = 12 };
+        id.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
+        labels.Children.Add(id);
+        var sides = new TextBlock
+        {
+            Text = "NxEmu: " + (string.IsNullOrEmpty(row.NativeProfiles) ? "—" : row.NativeProfiles) +
+                "  ·  Folder: " + (string.IsNullOrEmpty(row.FolderAliases) ? "—" : row.FolderAliases),
+            FontSize = 12, TextWrapping = TextWrapping.Wrap
+        };
+        sides.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
+        labels.Children.Add(sides);
+        Grid.SetColumn(labels, 1); grid.Children.Add(labels);
+        var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        var (glyph, foreground, background) = row.Comparison.State switch
+        {
+            NxEmuFolderState.Equal => ("✓ ", "SystemFillColorSuccessBrush", "SystemFillColorSuccessBackgroundBrush"),
+            NxEmuFolderState.Divergent or NxEmuFolderState.Ambiguous or NxEmuFolderState.Unlinked => ("⚠ ", "SystemFillColorCautionBrush", "SystemFillColorCautionBackgroundBrush"),
+            NxEmuFolderState.Error => ("✕ ", "SystemFillColorCriticalBrush", "SystemFillColorCriticalBackgroundBrush"),
+            NxEmuFolderState.NxEmuOnly => ("→ ", "TextFillColorSecondaryBrush", "SystemFillColorNeutralBackgroundBrush"),
+            _ => ("← ", "TextFillColorSecondaryBrush", "SystemFillColorNeutralBackgroundBrush")
+        };
+        var state = new TextBlock { Text = glyph + row.State + (row.Changes is int count && count > 0 ? " (" + count + ")" : ""),
+            FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, MaxWidth = 220, VerticalAlignment = VerticalAlignment.Center };
+        state.SetResourceReference(TextBlock.ForegroundProperty, foreground);
+        var badge = new Border { CornerRadius = new CornerRadius(8), Padding = new Thickness(8, 4, 8, 4), Child = state, VerticalAlignment = VerticalAlignment.Center };
+        badge.SetResourceReference(Border.BackgroundProperty, background);
+        right.Children.Add(badge);
+        var details = new Button { Content = T("Nx_Details"), Margin = new Thickness(8, 0, 0, 0), Padding = new Thickness(10, 3, 10, 3), VerticalAlignment = VerticalAlignment.Center };
+        details.Click += (_, _) => ShowDetails(row);
+        right.Children.Add(details);
+        Grid.SetColumn(right, 2); grid.Children.Add(right);
+        card.Child = grid;
+        return card;
+    }
+
+    private void ShowDetails(ComparisonRow row)
+    {
+        var text = string.Join(Environment.NewLine,
+            new[] { row.Game, row.TitleId, row.Player, row.State, row.Changes is int n ? T("Nx_Changes") + ": " + n : null, row.Comparison.ErrorDetail }
+                .Where(s => !string.IsNullOrWhiteSpace(s))
                 .Concat(row.Comparison.NxEmuEntries.Select(n => "NxEmu: " + n.SavePath))
                 .Concat(row.Comparison.FolderEntries.Select(f => "Folder: " + f.SavePath))
                 .Append(row.Evidence));
+        new Window
+        {
+            Owner = this, Title = T("Nx_Details"), Width = 760, Height = 420,
+            MinWidth = 480, MinHeight = 260, WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            ShowInTaskbar = false,
+            Content = new TextBox { Text = text, IsReadOnly = true, TextWrapping = TextWrapping.Wrap,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Margin = new Thickness(12) }
+        }.ShowDialog();
     }
 
     private void GameChanged(object sender, SelectionChangedEventArgs e)
@@ -320,11 +518,11 @@ public partial class NxEmuCatalogWindow : Window
         var title = TitleIds.Text.Trim().ToUpperInvariant();
         if (title.Length != 16 || !title.All(Uri.IsHexDigit))
         {
-            MessageBox.Show(this, T("Nx_InvalidTitle"), Title, MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(DialogOwner, T("Nx_InvalidTitle"), Title, MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
         if (title == row.ManualTitleId) return;
-        if (MessageBox.Show(this, F("Nx_ConfirmMap", row.Game, row.ManualTitleId ?? "—", title), Title,
+        if (MessageBox.Show(DialogOwner, F("Nx_ConfirmMap", row.Game, row.ManualTitleId ?? "—", title), Title,
                 MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
         await RunAsync(() => Task.Run(() => ChangeMapping(root, row.Candidate, row.ManualTitleId, title)));
     }
@@ -332,7 +530,7 @@ public partial class NxEmuCatalogWindow : Window
     private async void RemoveMap_Click(object sender, RoutedEventArgs e)
     {
         if (_busy || Games.SelectedItem is not GameRow row || _folderRoot is not string root || row.ManualTitleId is null) return;
-        if (MessageBox.Show(this, F("Nx_ConfirmRemove", row.Game, row.ManualTitleId), Title,
+        if (MessageBox.Show(DialogOwner, F("Nx_ConfirmRemove", row.Game, row.ManualTitleId), Title,
                 MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
         await RunAsync(() => Task.Run(() => ChangeMapping(root, row.Candidate, row.ManualTitleId, null)));
     }
@@ -355,18 +553,36 @@ public partial class NxEmuCatalogWindow : Window
     {
         if (_busy || Catalog.SelectedItem is not Row row || row.Entry.NativeId is not string id ||
             Players.SelectedItem is not LogicalPlayerProfile player) return;
-        await RunAsync(() => Task.Run(() => _links.Bind(player.Id, new PlayerProfileBinding
+        await RunAsync(() => Task.Run(() =>
         {
-            Platform = Platform, NativeId = id, DisplayName = row.Entry.Profile,
-            IdentityKind = ProfileIdentityKind.StableId
-        })));
+            var document = _links.LoadValidated();
+            var current = document.Profiles.SingleOrDefault(p => p.Id == player.Id);
+            if (current is null || current.Bindings.Any(b => string.Equals(b.Platform, Platform, StringComparison.OrdinalIgnoreCase)))
+                throw new InvalidOperationException(T("Nx_ProfileChanged"));
+            var existing = new PlayerProfileResolver(document).ResolveProviderNativeId(Platform, id);
+            if (existing.Kind != ProfileAliasResolutionKind.Unlinked)
+                throw new InvalidOperationException(T("Nx_ProfileChanged"));
+            _links.Bind(player.Id, new PlayerProfileBinding
+            {
+                Platform = Platform, NativeId = id, DisplayName = row.Entry.Profile,
+                IdentityKind = ProfileIdentityKind.StableId
+            });
+        }));
     }
 
     private async void Unlink_Click(object sender, RoutedEventArgs e)
     {
         if (_busy || Catalog.SelectedItem is not Row row || row.PlayerId is not string playerId) return;
-        if (MessageBox.Show(this, F("Nx_ConfirmUnlink", row.NativeProfile, row.Player ?? "—"), Title,
+        if (MessageBox.Show(DialogOwner, F("Nx_ConfirmUnlink", row.NativeProfile, row.Player ?? "—"), Title,
                 MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
-        await RunAsync(() => Task.Run(() => _links.Unbind(playerId, Platform)));
+        await RunAsync(() => Task.Run(() =>
+        {
+            var document = _links.LoadValidated();
+            var current = document.Profiles.SingleOrDefault(p => p.Id == playerId);
+            if (current is null || !current.Bindings.Any(b => string.Equals(b.Platform, Platform, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(b.NativeId, row.Entry.NativeId, StringComparison.OrdinalIgnoreCase)))
+                throw new InvalidOperationException(T("Nx_ProfileChanged"));
+            _links.Unbind(playerId, Platform);
+        }));
     }
 }

@@ -376,6 +376,10 @@ Antes de substituir o destino atual, o app criará e validará um rollback.</sys
     <sys:String x:Key="Updates_PortableReady">ZIP verificado. Extraia em uma nova pasta e abra o novo executável.</sys:String>
     <sys:String x:Key="Updates_OpenSettings">Ver atualização</sys:String>
 
+    <sys:String x:Key="Nx_ProfileChanged">O vínculo mudou desde a leitura. Atualize e confira novamente.</sys:String>
+    <sys:String x:Key="Nx_Saves">Saves do NxEmu</sys:String>
+    <sys:String x:Key="Nx_RootDescription">Padrão ou portátil</sys:String>
+    <sys:String x:Key="Nx_Details">Detalhes</sys:String>
     <sys:String x:Key="Nx_Title">NxEmu ⇄ Folder</sys:String>
     <sys:String x:Key="Nx_Prompt">Selecione a pasta portátil do NxEmu ou a pasta que contém nand.</sys:String>
     <sys:String x:Key="Nx_Layout">Formato</sys:String>
@@ -420,7 +424,11 @@ Antes de substituir o destino atual, o app criará e validará um rollback.</sys
     <sys:String x:Key="Nx_Identified">Identificado</sys:String>
     <sys:String x:Key="Nx_PendingGames">{0} diretório(s) de jogo do Folder sem identificação. Resultados de ausência no Folder são provisórios.</sys:String>
     <sys:String x:Key="Nx_StateProvisional">Sem par identificado no Folder</sys:String>
-    <sys:String x:Key="Nx_CompareCount">{0} resultado(s) | NxEmu: {1} save(s) | Folder identificado: {2} save(s)</sys:String>
+    <sys:String x:Key="Nx_CompareCount">{0} resultado(s)</sys:String>
+    <sys:String x:Key="Nx_RootSaveCount">{0} save(s) encontrado(s)</sys:String>
+    <sys:String x:Key="Nx_FolderSaveCount">{0} save(s) identificado(s)</sys:String>
+    <sys:String x:Key="Nx_PendingShort">{0} pastas pendentes (ausência provisória)</sys:String>
+    <sys:String x:Key="Nx_ConflictCount">{0} conflito(s)</sys:String>
     <sys:String x:Key="Nx_ChooseBoth">Selecione as duas raízes para comparar.</sys:String>
     <sys:String x:Key="Nx_SelectGame">Selecione um jogo na tabela.</sys:String>
     <sys:String x:Key="Nx_InvalidTitle">Informe um Title ID hexadecimal de 16 dígitos.</sys:String>
@@ -435,7 +443,7 @@ Antes de substituir o destino atual, o app criará e validará um rollback.</sys
     <sys:String x:Key="Nx_StateUnlinked">Sem vínculo</sys:String>
     <sys:String x:Key="Nx_StateAmbiguous">Ambíguo</sys:String>
     <sys:String x:Key="Nx_StateError">Erro</sys:String>
-    <sys:String x:Key="Nx_EmptyWarning">Há saves vazios no NxEmu. Confira os caminhos e a contagem de arquivos na aba de perfis.</sys:String>
+    <sys:String x:Key="Nx_EmptyWarning">Há saves vazios no NxEmu. Confira a contagem de arquivos na janela de perfis.</sys:String>
     <sys:String x:Key="Nx_ConfirmUnlink">Desvincular {0} de {1} em todos os jogos? Nenhum save será alterado.</sys:String>
     <sys:String x:Key="Eden_OpenProfilesTooltip">Abrir Perfis de jogador para gerenciar vínculos. A comparação será atualizada ao fechar.</sys:String>
     <sys:String x:Key="Eden_LinkReadError">Não foi possível validar os perfis: {0}</sys:String>

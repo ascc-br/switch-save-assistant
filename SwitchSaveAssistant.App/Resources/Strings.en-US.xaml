@@ -376,6 +376,10 @@ Before replacing the current destination, the app will create and validate a rol
     <sys:String x:Key="Updates_PortableReady">ZIP verified. Extract into a new folder and open the new executable.</sys:String>
     <sys:String x:Key="Updates_OpenSettings">View update</sys:String>
 
+    <sys:String x:Key="Nx_ProfileChanged">The profile link changed since it was read. Refresh and check again.</sys:String>
+    <sys:String x:Key="Nx_Saves">NxEmu saves</sys:String>
+    <sys:String x:Key="Nx_RootDescription">Standard or portable</sys:String>
+    <sys:String x:Key="Nx_Details">Details</sys:String>
     <sys:String x:Key="Nx_Title">NxEmu ⇄ Folder</sys:String>
     <sys:String x:Key="Nx_Prompt">Select the portable NxEmu folder or the folder containing nand.</sys:String>
     <sys:String x:Key="Nx_Layout">Layout</sys:String>
@@ -420,7 +424,11 @@ Before replacing the current destination, the app will create and validate a rol
     <sys:String x:Key="Nx_Identified">Identified</sys:String>
     <sys:String x:Key="Nx_PendingGames">Unidentified Folder game directories: {0}. Absence results for Folder are provisional.</sys:String>
     <sys:String x:Key="Nx_StateProvisional">No identified match in Folder</sys:String>
-    <sys:String x:Key="Nx_CompareCount">{0} result(s) | NxEmu: {1} save(s) | Identified Folder: {2} save(s)</sys:String>
+    <sys:String x:Key="Nx_CompareCount">{0} result(s)</sys:String>
+    <sys:String x:Key="Nx_RootSaveCount">{0} save(s) found</sys:String>
+    <sys:String x:Key="Nx_FolderSaveCount">{0} identified save(s)</sys:String>
+    <sys:String x:Key="Nx_PendingShort">{0} pending folders (absence provisional)</sys:String>
+    <sys:String x:Key="Nx_ConflictCount">{0} conflict(s)</sys:String>
     <sys:String x:Key="Nx_ChooseBoth">Select both roots to compare.</sys:String>
     <sys:String x:Key="Nx_SelectGame">Select a game in the table.</sys:String>
     <sys:String x:Key="Nx_InvalidTitle">Enter a 16-digit hexadecimal Title ID.</sys:String>
@@ -435,7 +443,7 @@ Before replacing the current destination, the app will create and validate a rol
     <sys:String x:Key="Nx_StateUnlinked">Unlinked</sys:String>
     <sys:String x:Key="Nx_StateAmbiguous">Ambiguous</sys:String>
     <sys:String x:Key="Nx_StateError">Error</sys:String>
-    <sys:String x:Key="Nx_EmptyWarning">There are empty NxEmu saves. Check paths and file counts in the profiles tab.</sys:String>
+    <sys:String x:Key="Nx_EmptyWarning">There are empty NxEmu saves. Check file counts in the profiles window.</sys:String>
     <sys:String x:Key="Nx_ConfirmUnlink">Unlink {0} from {1} for all games? No saves will be changed.</sys:String>
     <sys:String x:Key="Eden_OpenProfilesTooltip">Open Player profiles to manage links. The comparison refreshes when closed.</sys:String>
     <sys:String x:Key="Eden_LinkReadError">Could not validate player profiles: {0}</sys:String>

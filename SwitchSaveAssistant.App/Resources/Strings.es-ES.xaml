@@ -376,6 +376,10 @@ Antes de sustituir el destino actual, la aplicación creará y validará un roll
     <sys:String x:Key="Updates_PortableReady">ZIP verificado. Extrae en una carpeta nueva y abre el nuevo ejecutable.</sys:String>
     <sys:String x:Key="Updates_OpenSettings">Ver actualización</sys:String>
 
+    <sys:String x:Key="Nx_ProfileChanged">El vínculo cambió desde la lectura. Actualiza y comprueba de nuevo.</sys:String>
+    <sys:String x:Key="Nx_Saves">Partidas de NxEmu</sys:String>
+    <sys:String x:Key="Nx_RootDescription">Estándar o portátil</sys:String>
+    <sys:String x:Key="Nx_Details">Detalles</sys:String>
     <sys:String x:Key="Nx_Title">NxEmu ⇄ Folder</sys:String>
     <sys:String x:Key="Nx_Prompt">Selecciona la carpeta portátil de NxEmu o la que contiene nand.</sys:String>
     <sys:String x:Key="Nx_Layout">Formato</sys:String>
@@ -420,7 +424,11 @@ Antes de sustituir el destino actual, la aplicación creará y validará un roll
     <sys:String x:Key="Nx_Identified">Identificado</sys:String>
     <sys:String x:Key="Nx_PendingGames">{0} directorio(s) de juego de Folder sin identificar. Los resultados de ausencia en Folder son provisionales.</sys:String>
     <sys:String x:Key="Nx_StateProvisional">Sin par identificado en Folder</sys:String>
-    <sys:String x:Key="Nx_CompareCount">{0} resultado(s) | NxEmu: {1} partida(s) | Folder identificado: {2} partida(s)</sys:String>
+    <sys:String x:Key="Nx_CompareCount">{0} resultado(s)</sys:String>
+    <sys:String x:Key="Nx_RootSaveCount">{0} partida(s) encontrada(s)</sys:String>
+    <sys:String x:Key="Nx_FolderSaveCount">{0} partida(s) identificada(s)</sys:String>
+    <sys:String x:Key="Nx_PendingShort">{0} carpetas pendientes (ausencia provisional)</sys:String>
+    <sys:String x:Key="Nx_ConflictCount">{0} conflicto(s)</sys:String>
     <sys:String x:Key="Nx_ChooseBoth">Selecciona ambas raíces para comparar.</sys:String>
     <sys:String x:Key="Nx_SelectGame">Selecciona un juego en la tabla.</sys:String>
     <sys:String x:Key="Nx_InvalidTitle">Introduce un Title ID hexadecimal de 16 dígitos.</sys:String>
@@ -435,7 +443,7 @@ Antes de sustituir el destino actual, la aplicación creará y validará un roll
     <sys:String x:Key="Nx_StateUnlinked">Sin vínculo</sys:String>
     <sys:String x:Key="Nx_StateAmbiguous">Ambiguo</sys:String>
     <sys:String x:Key="Nx_StateError">Error</sys:String>
-    <sys:String x:Key="Nx_EmptyWarning">Hay partidas vacías en NxEmu. Comprueba las rutas y el número de archivos en la pestaña de perfiles.</sys:String>
+    <sys:String x:Key="Nx_EmptyWarning">Hay partidas vacías en NxEmu. Comprueba el número de archivos en la ventana de perfiles.</sys:String>
     <sys:String x:Key="Nx_ConfirmUnlink">¿Desvincular {0} de {1} en todos los juegos? No se modificarán partidas.</sys:String>
     <sys:String x:Key="Eden_OpenProfilesTooltip">Abrir Perfiles de jugador para gestionar vínculos. La comparación se actualiza al cerrar.</sys:String>
     <sys:String x:Key="Eden_LinkReadError">No se pudieron validar los perfiles: {0}</sys:String>
