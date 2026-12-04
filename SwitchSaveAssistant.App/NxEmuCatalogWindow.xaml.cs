@@ -2,110 +2,345 @@ using Microsoft.Win32;
 using SwitchSaveAssistant.App.Localization;
 using SwitchSaveAssistant.Core.Emulators;
 using SwitchSaveAssistant.Core.Profiles;
-using System.Windows.Controls;
+using SwitchSaveAssistant.Core.Settings;
+using System.ComponentModel;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 
 namespace SwitchSaveAssistant.App;
 
 public partial class NxEmuCatalogWindow : Window
 {
-    private string? _selection;
-
     private const string Platform = "NxEmu";
+    private readonly AssistantSettingsService _settings = new();
     private readonly PlayerProfileLinkService _links = new();
-    private sealed record Row(NxEmuSaveEntry Entry, string? Player, string? PlayerId);
+    private readonly NxEmuFolderMappingStore _mappings = new();
+    private readonly NxEmuFolderCatalogService _folderReader = new();
+    private readonly NxEmuFolderComparisonService _comparer = new();
+    private string? _selection;
+    private string? _folderRoot;
+    private bool _busy;
+
+    private sealed record Row(NxEmuSaveEntry Entry, string Game, string NativeProfile, string? Player, string? PlayerId);
+    private sealed record GameRow(NxEmuFolderGameCandidate Candidate, string Game, string Category,
+        string TitleId, string State, string Aliases);
+    private sealed record ComparisonRow(NxEmuFolderComparison Comparison, string Game, string TitleId,
+        string Player, string NativeProfiles, string FolderAliases, string State, int? Changes);
+
+    public NxEmuCatalogWindow() => InitializeComponent();
+
+    private static string T(string key) => LocalizationService.Get(key);
+    private static string F(string key, params object[] args) => LocalizationService.Format(key, args);
+
+    private async void Window_Loaded(object sender, RoutedEventArgs e)
+    {
+        var settings = _settings.Load();
+        _selection = string.IsNullOrWhiteSpace(settings.NxEmuRootPath) ? null : settings.NxEmuRootPath;
+        _folderRoot = string.IsNullOrWhiteSpace(settings.FolderPath) ? null : settings.FolderPath;
+        await ReloadAsync();
+    }
+
+    private void Window_Closing(object? sender, CancelEventArgs e)
+    {
+        if (_busy) e.Cancel = true;
+    }
+
+    private async void Choose_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy) return;
+        var dialog = new OpenFolderDialog { Title = T("Nx_Prompt") };
+        if (_selection is not null && Directory.Exists(_selection))
+            dialog.InitialDirectory = _selection;
+        if (dialog.ShowDialog(this) != true) return;
+        _selection = dialog.FolderName;
+        await ReloadAsync(rememberNxRoot: true);
+    }
+
+    private async void ChooseFolder_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy) return;
+        var dialog = new OpenFolderDialog { Title = T("Nx_FolderPrompt") };
+        if (dialog.ShowDialog(this) != true) return;
+        // The selection is local to this window; do not change the shared Folder setting.
+        _folderRoot = dialog.FolderName;
+        await ReloadAsync();
+    }
+
+    private async void Refresh_Click(object sender, RoutedEventArgs e) => await ReloadAsync();
+    private Task ReloadAsync(bool rememberNxRoot = false) => RunAsync(() => Task.CompletedTask, rememberNxRoot);
+
+    private async Task RunAsync(Func<Task> operation, bool rememberNxRoot = false)
+    {
+        if (_busy) return;
+        _busy = true;
+        ContentPanel.IsEnabled = false;
+        Status.Text = T("Common_Verifying");
+        Comparisons.ItemsSource = null;
+        Details.Clear();
+        Warnings.Text = string.Empty;
+        string? operationError = null;
+        try
+        {
+            try { await operation(); }
+            catch (Exception ex) { operationError = ex.Message; }
+            await LoadCatalogAsync(rememberNxRoot);
+            if (operationError is not null)
+                Warnings.Text = string.Join(Environment.NewLine, new[] { F("Nx_OperationError", operationError), Warnings.Text }
+                    .Where(s => !string.IsNullOrWhiteSpace(s)));
+        }
+        catch (Exception ex)
+        {
+            Catalog.ItemsSource = null;
+            Games.ItemsSource = null;
+            Comparisons.ItemsSource = null;
+            Players.ItemsSource = null;
+            TitleIds.ItemsSource = null;
+            Status.Text = T("Common_Error");
+            Warnings.Text = F("Nx_OperationError", ex.Message);
+        }
+        finally
+        {
+            _busy = false;
+            ContentPanel.IsEnabled = true;
+            UpdateButtons();
+        }
+    }
+
+    private async Task LoadCatalogAsync(bool rememberNxRoot)
+    {
+        var selectedSave = (Catalog.SelectedItem as Row)?.Entry.SavePath;
+        var selectedPlayer = (Players.SelectedItem as LogicalPlayerProfile)?.Id;
+        var selectedGame = (Games.SelectedItem as GameRow)?.Candidate.GamePath;
+        Catalog.ItemsSource = null;
+        Games.ItemsSource = null;
+        Players.ItemsSource = null;
+        TitleIds.ItemsSource = null;
+        TitleIds.Text = string.Empty;
+        RootPath.Text = _selection ?? T("Nx_NotSelected");
+        FolderPath.Text = _folderRoot ?? T("Nx_NotSelected");
+        var issues = new List<string>();
+        IReadOnlyList<NxEmuSaveEntry>? entries = null;
+        NxEmuFolderCatalog? folder = null;
+        IReadOnlyList<NxEmuFolderGameMapping> mappings = [];
+
+        if (_selection is string selection)
+        {
+            try
+            {
+                var nxRoot = Path.GetFullPath(ResolveNxRoot(selection));
+                RootPath.Text = nxRoot;
+                entries = await Task.Run(() => new NxEmuSaveReader().Read(nxRoot));
+                _selection = nxRoot;
+                if (rememberNxRoot)
+                {
+                    try
+                    {
+                        _settings.Update(current => current with { NxEmuRootPath = nxRoot }, requireValidExisting: true);
+                    }
+                    catch (Exception ex) { issues.Add(F("Nx_SaveRootError", ex.Message)); }
+                }
+            }
+            catch (Exception ex) { issues.Add(F("Nx_ReadError", Platform, ex.Message)); }
+        }
+
+        if (_folderRoot is string folderRoot)
+        {
+            try
+            {
+                if (_selection is not null && Overlaps(_selection, folderRoot))
+                    throw new InvalidDataException(T("Nx_Overlap"));
+                var loaded = await Task.Run(() =>
+                {
+                    var map = _mappings.Load(folderRoot);
+                    return (Mappings: map, Catalog: _folderReader.Read(folderRoot, map));
+                });
+                mappings = loaded.Mappings;
+                folder = loaded.Catalog;
+            }
+            catch (Exception ex) { issues.Add(F("Nx_ReadError", "Folder", ex.Message)); }
+        }
+
+        var names = mappings.ToDictionary(m => m.TitleId, m => m.GameName, StringComparer.OrdinalIgnoreCase);
+        string GameName(string id) => names.GetValueOrDefault(id, T("Nx_Unidentified"));
+        PlayerProfileLinksDocument? profiles = null;
+        try { profiles = _links.Load(); }
+        catch (Exception ex) { issues.Add(F("Nx_ReadError", T("Profiles_Title"), ex.Message)); }
+
+        if (entries is not null)
+        {
+            var resolver = profiles is null ? null : new PlayerProfileResolver(profiles);
+            Players.ItemsSource = profiles?.Profiles;
+            Players.SelectedItem = profiles?.Profiles.FirstOrDefault(p => p.Id == selectedPlayer);
+            var rows = entries.Select(entry =>
+            {
+                var link = entry.NativeId is string id ? resolver?.ResolveProviderNativeId(Platform, id) : null;
+                return new Row(entry, GameName(entry.TitleId), ProfileName(entry),
+                    link?.Kind == ProfileAliasResolutionKind.Ambiguous ? T("Nx_StateAmbiguous") : link?.LogicalPlayerName, link?.LogicalPlayerId);
+            }).ToArray();
+            Catalog.ItemsSource = rows;
+            Catalog.SelectedItem = rows.FirstOrDefault(r => r.Entry.SavePath == selectedSave);
+            TitleIds.ItemsSource = entries.Select(e => e.TitleId).Distinct(StringComparer.OrdinalIgnoreCase).Order().ToArray();
+        }
+        if (folder is not null)
+        {
+            var games = folder.Games.Select(g => new GameRow(g, g.GameName,
+                T(g.Category == "Installed games" ? "Nx_Installed" : "Nx_Uninstalled"),
+                g.TitleId ?? string.Empty, T(g.TitleId is null ? "Nx_Unidentified" : "Nx_Identified"),
+                string.Join(", ", g.ProfilePaths.Select(p => Path.GetFileName(p))))).ToArray();
+            Games.ItemsSource = games;
+            Games.SelectedItem = games.FirstOrDefault(g => g.Candidate.GamePath == selectedGame);
+            if (folder.HasUnidentifiedGames)
+                issues.Add(F("Nx_PendingGames", folder.Games.Count(g => g.TitleId is null)));
+        }
+        if (entries is not null && folder is not null && profiles is not null)
+        {
+            try
+            {
+                var comparisons = await Task.Run(() => _comparer.Compare(entries, folder.IdentifiedSaves, profiles));
+                Comparisons.ItemsSource = comparisons.Select(c => new ComparisonRow(c, GameName(c.TitleId), c.TitleId,
+                    c.LogicalPlayerName ?? (IsDevice(c) ? T("Profiles_StatusDevice") : "—"),
+                    string.Join(", ", c.NxEmuEntries.Select(ProfileName)), string.Join(", ", c.FolderEntries.Select(e => e.Alias)),
+                    T(c.State == NxEmuFolderState.NxEmuOnly && folder.HasUnidentifiedGames ? "Nx_StateProvisional" : "Nx_State" + c.State),
+                    c.ChangeCount)).ToArray();
+                if (entries.Any(e => e.FileCount == 0))
+                    issues.Add(T("Nx_EmptyWarning"));
+                Status.Text = F("Nx_CompareCount", comparisons.Count, entries.Count, folder.IdentifiedSaves.Count);
+            }
+            catch (Exception ex)
+            {
+                Comparisons.ItemsSource = null;
+                issues.Add(F("Nx_ReadError", T("Nx_CompareTab"), ex.Message));
+                Status.Text = T("Common_Error");
+            }
+        }
+        else
+        {
+            Status.Text = (_selection is not null && entries is null) || (_folderRoot is not null && folder is null) || profiles is null
+                ? T("Common_Error") : T("Nx_ChooseBoth");
+        }
+        Warnings.Text = string.Join(Environment.NewLine, issues);
+    }
+
+    private static string ResolveNxRoot(string selection)
+    {
+        try { _ = File.GetAttributes(Path.Combine(selection, "nand")); return selection; }
+        catch (FileNotFoundException) { }
+        catch (DirectoryNotFoundException) { }
+        var portableUser = Path.Combine(selection, "user");
+        return Directory.Exists(portableUser) ? portableUser : selection;
+    }
+
+    private static bool Overlaps(string first, string second)
+    {
+        static string Normalize(string path) => Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+        static string Prefix(string path) => Path.EndsInDirectorySeparator(path) ? path : path + Path.DirectorySeparatorChar;
+        var a = Normalize(first);
+        var b = Normalize(second);
+        return string.Equals(a, b, StringComparison.OrdinalIgnoreCase) ||
+            Prefix(a).StartsWith(Prefix(b), StringComparison.OrdinalIgnoreCase) ||
+            Prefix(b).StartsWith(Prefix(a), StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string ProfileName(NxEmuSaveEntry entry) => entry.NativeId is null && entry.Layout is "device" or "Legado"
+        ? T("Profiles_StatusDevice") : entry.Profile == "Perfil sem nome" ? T("Profiles_Unregistered") : entry.Profile;
+
+    private static bool IsDevice(NxEmuFolderComparison row) =>
+        row.NxEmuEntries.Any(e => e.NativeId is null && e.Layout is "device" or "Legado") ||
+        row.FolderEntries.Any(e => string.Equals(e.Alias, "Device", StringComparison.OrdinalIgnoreCase));
+
+    private void ComparisonChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!IsLoaded || Comparisons.SelectedItem is not ComparisonRow row)
+        {
+            if (Details is not null) Details.Clear();
+            return;
+        }
+        Details.Text = string.Join(Environment.NewLine,
+            new[] { row.Comparison.ErrorDetail }.Where(s => !string.IsNullOrWhiteSpace(s))
+                .Concat(row.Comparison.NxEmuEntries.Select(n => "NxEmu: " + n.SavePath))
+                .Concat(row.Comparison.FolderEntries.Select(f => "Folder: " + f.SavePath)));
+    }
+
+    private void GameChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!IsLoaded) return;
+        var game = Games.SelectedItem as GameRow;
+        SelectedGame.Text = game?.Candidate.GamePath ?? T("Nx_SelectGame");
+        TitleIds.Text = game?.Candidate.TitleId ?? string.Empty;
+        UpdateButtons();
+    }
 
     private void SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (!IsLoaded) return;
+        if (IsLoaded) UpdateButtons();
+    }
+
+    private void UpdateButtons()
+    {
         var row = Catalog.SelectedItem as Row;
         var player = Players.SelectedItem as LogicalPlayerProfile;
-        LinkButton.IsEnabled = row?.Entry.NativeId != null && row.PlayerId == null && player != null &&
+        LinkButton.IsEnabled = !_busy && row?.Entry.NativeId != null && row.PlayerId == null && row.Player == null && player != null &&
             !player.Bindings.Any(b => string.Equals(b.Platform, Platform, StringComparison.OrdinalIgnoreCase));
-        UnlinkButton.IsEnabled = row?.PlayerId != null;
+        UnlinkButton.IsEnabled = !_busy && row?.PlayerId != null;
+        var game = Games.SelectedItem as GameRow;
+        MapButton.IsEnabled = !_busy && game is not null;
+        RemoveMapButton.IsEnabled = !_busy && game?.Candidate.TitleId is not null;
+    }
+
+    private async void Map_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy || Games.SelectedItem is not GameRow row || _folderRoot is not string root) return;
+        var title = TitleIds.Text.Trim().ToUpperInvariant();
+        if (title.Length != 16 || !title.All(Uri.IsHexDigit))
+        {
+            MessageBox.Show(this, T("Nx_InvalidTitle"), Title, MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        if (title == row.Candidate.TitleId) return;
+        if (MessageBox.Show(this, F("Nx_ConfirmMap", row.Game, row.Candidate.TitleId ?? "—", title), Title,
+                MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        await RunAsync(() => Task.Run(() => ChangeMapping(root, row.Candidate, title)));
+    }
+
+    private async void RemoveMap_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy || Games.SelectedItem is not GameRow row || _folderRoot is not string root || row.Candidate.TitleId is null) return;
+        if (MessageBox.Show(this, F("Nx_ConfirmRemove", row.Game, row.Candidate.TitleId), Title,
+                MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        await RunAsync(() => Task.Run(() => ChangeMapping(root, row.Candidate, null)));
+    }
+
+    private void ChangeMapping(string root, NxEmuFolderGameCandidate game, string? title)
+    {
+        var current = _mappings.Load(root);
+        var existing = current.FirstOrDefault(m => string.Equals(m.GameName, game.GameName, StringComparison.OrdinalIgnoreCase));
+        if (!string.Equals(existing?.TitleId, game.TitleId, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException(T("Nx_MappingChanged"));
+        if (title is not null && current.Any(m => !string.Equals(m.GameName, game.GameName, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(m.TitleId, title, StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidOperationException(T("Nx_DuplicateTitle"));
+        var updated = current.Where(m => !string.Equals(m.GameName, game.GameName, StringComparison.OrdinalIgnoreCase)).ToList();
+        if (title is not null) updated.Add(new(game.GameName, title));
+        _mappings.Save(root, updated);
     }
 
     private async void Link_Click(object sender, RoutedEventArgs e)
     {
-        if (Catalog.SelectedItem is not Row row || row.Entry.NativeId is not string id ||
+        if (_busy || Catalog.SelectedItem is not Row row || row.Entry.NativeId is not string id ||
             Players.SelectedItem is not LogicalPlayerProfile player) return;
-        try
+        await RunAsync(() => Task.Run(() => _links.Bind(player.Id, new PlayerProfileBinding
         {
-            _links.Bind(player.Id, new PlayerProfileBinding
-            {
-                Platform = Platform, NativeId = id, DisplayName = row.Entry.Profile,
-                IdentityKind = ProfileIdentityKind.StableId
-            });
-            await LoadCatalogAsync();
-        }
-        catch (Exception ex) { Status.Text = ex.Message; }
+            Platform = Platform, NativeId = id, DisplayName = row.Entry.Profile,
+            IdentityKind = ProfileIdentityKind.StableId
+        })));
     }
 
     private async void Unlink_Click(object sender, RoutedEventArgs e)
     {
-        if (Catalog.SelectedItem is not Row row || row.PlayerId is not string playerId) return;
-        try
-        {
-            _links.Unbind(playerId, Platform);
-            await LoadCatalogAsync();
-        }
-        catch (Exception ex) { Status.Text = ex.Message; }
-    }
-
-    public NxEmuCatalogWindow() => InitializeComponent();
-
-    private async void Choose_Click(object sender, RoutedEventArgs e)
-    {
-        var dialog = new OpenFolderDialog { Title = LocalizationService.Get("Nx_Prompt") };
-        if (dialog.ShowDialog(this) == true)
-        {
-            _selection = dialog.FolderName;
-            await LoadCatalogAsync();
-        }
-    }
-
-    private async void Refresh_Click(object sender, RoutedEventArgs e) => await LoadCatalogAsync();
-
-    private async Task LoadCatalogAsync()
-    {
-        if (_selection is not string selection)
-            return;
-
-        Actions.IsEnabled = false;
-        Catalog.ItemsSource = null;
-        RootPath.Text = selection;
-        Status.Text = LocalizationService.Get("Common_Verifying");
-        try
-        {
-            var portable = Path.Combine(selection, "user");
-            var root = Directory.Exists(Path.Combine(selection, "nand")) ? selection : portable;
-            if (!Directory.Exists(Path.Combine(root, "nand", "user", "save")))
-            {
-                Status.Text = LocalizationService.Get("Nx_Missing");
-                return;
-            }
-
-            RootPath.Text = root;
-            var entries = await Task.Run(() => new NxEmuSaveReader().Read(root));
-            var profiles = _links.Load();
-            Players.ItemsSource = profiles.Profiles;
-            var resolver = new PlayerProfileResolver(profiles);
-            Catalog.ItemsSource = entries.Select(entry =>
-            {
-                var link = entry.NativeId is string id ? resolver.ResolveProviderNativeId(Platform, id) : null;
-                return new Row(entry, link?.LogicalPlayerName, link?.LogicalPlayerId);
-            }).ToArray();
-            Status.Text = string.Format(LocalizationService.Get("Nx_Count"), entries.Count);
-        }
-        catch (Exception ex)
-        {
-            Status.Text = ex.Message;
-        }
-        finally
-        {
-            Actions.IsEnabled = true;
-            RefreshButton.IsEnabled = true;
-        }
+        if (_busy || Catalog.SelectedItem is not Row row || row.PlayerId is not string playerId) return;
+        if (MessageBox.Show(this, F("Nx_ConfirmUnlink", row.NativeProfile, row.Player ?? "—"), Title,
+                MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        await RunAsync(() => Task.Run(() => _links.Unbind(playerId, Platform)));
     }
 }

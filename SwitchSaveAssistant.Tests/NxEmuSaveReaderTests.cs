@@ -69,4 +69,33 @@ public sealed class NxEmuSaveReaderTests
             root.Delete(true);
         }
     }
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RefusesIncompleteRecognizedLayout(bool categoryIsFile)
+    {
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            var saves = Directory.CreateDirectory(Path.Combine(root.FullName, "nand", "user", "save"));
+            if (categoryIsFile)
+                File.WriteAllText(Path.Combine(saves.FullName, "account"), "not a directory");
+            else
+                Directory.CreateDirectory(Path.Combine(saves.FullName, "account", new string('1', 32), "0100000000000123"));
+            Assert.ThrowsAny<IOException>(() => new NxEmuSaveReader().Read(root.FullName));
+        }
+        finally { root.Delete(true); }
+    }
+
+    [Fact]
+    public void AllowsEmptySaveRootWithNoOptionalLayouts()
+    {
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(root.FullName, "nand", "user", "save"));
+            Assert.Empty(new NxEmuSaveReader().Read(root.FullName));
+        }
+        finally { root.Delete(true); }
+    }
 }

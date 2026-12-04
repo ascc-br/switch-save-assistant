@@ -376,7 +376,7 @@ Before replacing the current destination, the app will create and validate a rol
     <sys:String x:Key="Updates_PortableReady">ZIP verified. Extract into a new folder and open the new executable.</sys:String>
     <sys:String x:Key="Updates_OpenSettings">View update</sys:String>
 
-    <sys:String x:Key="Nx_Title">NxEmu saves</sys:String>
+    <sys:String x:Key="Nx_Title">NxEmu ⇄ Folder</sys:String>
     <sys:String x:Key="Nx_Prompt">Select the portable NxEmu folder or the folder containing nand.</sys:String>
     <sys:String x:Key="Nx_Layout">Layout</sys:String>
     <sys:String x:Key="Nx_Files">Files</sys:String>
@@ -384,6 +384,48 @@ Before replacing the current destination, the app will create and validate a rol
     <sys:String x:Key="Nx_Missing">The selected folder does not contain NxEmu save storage.</sys:String>
     <sys:String x:Key="Nx_Link">Link</sys:String>
     <sys:String x:Key="Nx_Unlink">Unlink</sys:String>
+    <sys:String x:Key="Nx_ReadOnly">Read-only comparison. Links and mappings change settings only. Close emulators before comparing.</sys:String>
+    <sys:String x:Key="Nx_ChooseRoot">Select NxEmu</sys:String>
+    <sys:String x:Key="Nx_ChooseFolder">Select Folder</sys:String>
+    <sys:String x:Key="Nx_FolderPrompt">Select the Folder root (Installed games / Uninstalled games).</sys:String>
+    <sys:String x:Key="Nx_TabHelp">Select a tab below to compare saves, identify games or link players.</sys:String>
+    <sys:String x:Key="Nx_SaveRootError">Could not save the NxEmu folder. The selection applies only to this session: {0}</sys:String>
+    <sys:String x:Key="Nx_CompareTab">Comparison</sys:String>
+    <sys:String x:Key="Nx_MappingTab">Game identification</sys:String>
+    <sys:String x:Key="Nx_ProfilesTab">NxEmu profiles</sys:String>
+    <sys:String x:Key="Nx_Game">Game</sys:String>
+    <sys:String x:Key="Nx_Changes">Differences</sys:String>
+    <sys:String x:Key="Nx_Category">Category</sys:String>
+    <sys:String x:Key="Nx_Installed">Installed</sys:String>
+    <sys:String x:Key="Nx_Uninstalled">Uninstalled</sys:String>
+    <sys:String x:Key="Nx_MappingHelp">Select a Folder game and enter its correct Title ID (16 hexadecimal digits). The mapping applies to all profiles and both categories with the same name. Verify the ID before confirming.</sys:String>
+    <sys:String x:Key="Nx_Associate">Associate</sys:String>
+    <sys:String x:Key="Nx_RemoveMapping">Remove mapping</sys:String>
+    <sys:String x:Key="Nx_NotSelected">Not selected</sys:String>
+    <sys:String x:Key="Nx_OperationError">Operation not completed: {0}</sys:String>
+    <sys:String x:Key="Nx_ReadError">Failure in {0}: {1}</sys:String>
+    <sys:String x:Key="Nx_Overlap">NxEmu and Folder roots must not be equal or contain each other.</sys:String>
+    <sys:String x:Key="Nx_Unidentified">Unidentified</sys:String>
+    <sys:String x:Key="Nx_Identified">Identified</sys:String>
+    <sys:String x:Key="Nx_PendingGames">Unidentified Folder game directories: {0}. Absence results for Folder are provisional.</sys:String>
+    <sys:String x:Key="Nx_StateProvisional">No identified match in Folder</sys:String>
+    <sys:String x:Key="Nx_CompareCount">{0} result(s) | NxEmu: {1} save(s) | Identified Folder: {2} save(s)</sys:String>
+    <sys:String x:Key="Nx_ChooseBoth">Select both roots to compare.</sys:String>
+    <sys:String x:Key="Nx_SelectGame">Select a game in the table.</sys:String>
+    <sys:String x:Key="Nx_InvalidTitle">Enter a 16-digit hexadecimal Title ID.</sys:String>
+    <sys:String x:Key="Nx_ConfirmMap">Confirm mapping for {0}?&#10;Previous: {1}&#10;New: {2}&#10;This applies to every profile for this game. No saves will be changed.</sys:String>
+    <sys:String x:Key="Nx_ConfirmRemove">Remove mapping for {0} ({1})? No saves will be changed.</sys:String>
+    <sys:String x:Key="Nx_MappingChanged">The mapping changed since it was read. Refresh and check again.</sys:String>
+    <sys:String x:Key="Nx_DuplicateTitle">This Title ID is already mapped to another game.</sys:String>
+    <sys:String x:Key="Nx_StateEqual">Equal</sys:String>
+    <sys:String x:Key="Nx_StateDivergent">Different</sys:String>
+    <sys:String x:Key="Nx_StateNxEmuOnly">NxEmu only</sys:String>
+    <sys:String x:Key="Nx_StateFolderOnly">Folder only</sys:String>
+    <sys:String x:Key="Nx_StateUnlinked">Unlinked</sys:String>
+    <sys:String x:Key="Nx_StateAmbiguous">Ambiguous</sys:String>
+    <sys:String x:Key="Nx_StateError">Error</sys:String>
+    <sys:String x:Key="Nx_EmptyWarning">There are empty NxEmu saves. Check paths and file counts in the profiles tab.</sys:String>
+    <sys:String x:Key="Nx_ConfirmUnlink">Unlink {0} from {1} for all games? No saves will be changed.</sys:String>
 </ResourceDictionary>
 
 

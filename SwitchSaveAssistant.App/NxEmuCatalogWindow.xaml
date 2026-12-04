@@ -1,37 +1,137 @@
 <Window x:Class="SwitchSaveAssistant.App.NxEmuCatalogWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="{DynamicResource Nx_Title}" Width="780" Height="460"
-        MinWidth="540" MinHeight="330" WindowStartupLocation="CenterOwner">
-    <DockPanel Margin="20">
+        Title="{DynamicResource Nx_Title}" Width="1080" Height="660"
+        MinWidth="760" MinHeight="480" WindowStartupLocation="CenterOwner"
+        Loaded="Window_Loaded" Closing="Window_Closing">
+    <DockPanel x:Name="ContentPanel" Margin="16">
         <StackPanel DockPanel.Dock="Top">
-            <TextBlock Text="{DynamicResource Nx_Prompt}" TextWrapping="Wrap"/>
-            <StackPanel x:Name="Actions" Orientation="Horizontal" Margin="0,10">
-                <Button Content="{DynamicResource Emulator_SelectFolder}" Click="Choose_Click" Padding="12,6"/>
-                <Button x:Name="RefreshButton" Content="{DynamicResource Profiles_Refresh}" Click="Refresh_Click"
-                        Margin="8,0,0,0" Padding="12,6" IsEnabled="False"/>
-            </StackPanel>
-            <TextBlock x:Name="RootPath" TextWrapping="Wrap" Margin="0,0,0,8"/>
+            <TextBlock Text="{DynamicResource Nx_ReadOnly}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Button Content="{DynamicResource Nx_ChooseRoot}" Click="Choose_Click" Padding="10,5" Margin="0,0,8,4"/>
+                <TextBlock x:Name="RootPath" Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                <Button Grid.Row="1" Content="{DynamicResource Nx_ChooseFolder}" Click="ChooseFolder_Click" Padding="10,5" Margin="0,0,8,4"/>
+                <TextBlock x:Name="FolderPath" Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+            </Grid>
+            <WrapPanel Margin="0,5,0,8">
+                <Button Content="{DynamicResource Profiles_Refresh}" Click="Refresh_Click" Padding="12,5"/>
+                <TextBlock x:Name="Status" Margin="10,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap"/>
+            </WrapPanel>
+            <TextBlock x:Name="Warnings" TextWrapping="Wrap" Margin="0,0,0,8"/>
         </StackPanel>
-        <TextBlock x:Name="Status" DockPanel.Dock="Bottom" Margin="0,10,0,0" TextWrapping="Wrap"/>
-        <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-            <TextBlock Text="{DynamicResource Profiles_ColumnPlayer}" VerticalAlignment="Center"/>
-            <ComboBox x:Name="Players" Width="160" Margin="8,0" DisplayMemberPath="DisplayName"
-                      SelectionChanged="SelectionChanged"/>
-            <Button x:Name="LinkButton" Content="{DynamicResource Nx_Link}" Padding="10,4"
-                    IsEnabled="False" Click="Link_Click"/>
-            <Button x:Name="UnlinkButton" Content="{DynamicResource Nx_Unlink}" Padding="10,4"
-                    Margin="8,0,0,0" IsEnabled="False" Click="Unlink_Click"/>
-        </WrapPanel>
-        <DataGrid x:Name="Catalog" SelectionMode="Single" SelectionChanged="SelectionChanged" IsReadOnly="True" CanUserAddRows="False"
-                  CanUserDeleteRows="False" AutoGenerateColumns="False">
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="Title ID" Binding="{Binding Entry.TitleId}" Width="2*"/>
-                <DataGridTextColumn Header="{DynamicResource Backups_ColumnProfile}" Binding="{Binding Entry.Profile}" Width="2*"/>
-                <DataGridTextColumn Header="{DynamicResource Profiles_ColumnPlayer}" Binding="{Binding Player}" Width="2*"/>
-                <DataGridTextColumn Header="{DynamicResource Nx_Layout}" Binding="{Binding Entry.Layout}" Width="*"/>
-                <DataGridTextColumn Header="{DynamicResource Nx_Files}" Binding="{Binding Entry.FileCount}" Width="*"/>
-            </DataGrid.Columns>
-        </DataGrid>
+        <TextBlock DockPanel.Dock="Top" Text="{DynamicResource Nx_TabHelp}" TextWrapping="Wrap" Margin="0,0,0,5"/>
+        <TabControl>
+            <TabControl.ItemContainerStyle>
+                <Style TargetType="TabItem">
+                    <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                    <Setter Property="Padding" Value="16,8"/>
+                    <Setter Property="Margin" Value="0,0,6,4"/>
+                    <Setter Property="MinHeight" Value="36"/>
+                    <Setter Property="FontSize" Value="14"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="TabItem">
+                                <Grid Background="Transparent">
+                                    <Border x:Name="TabBorder" CornerRadius="5" BorderThickness="1"
+                                            BorderBrush="{TemplateBinding Foreground}" Opacity="0.45"/>
+                                    <Border Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter ContentSource="Header" RecognizesAccessKey="True"
+                                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                </Grid>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="TabBorder" Property="Opacity" Value="1"/>
+                                    </Trigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter TargetName="TabBorder" Property="Opacity" Value="1"/>
+                                        <Setter TargetName="TabBorder" Property="BorderThickness" Value="1,1,1,3"/>
+                                        <Setter Property="FontWeight" Value="Bold"/>
+                                    </Trigger>
+                                    <Trigger Property="IsKeyboardFocused" Value="True">
+                                        <Setter TargetName="TabBorder" Property="Opacity" Value="1"/>
+                                    </Trigger>
+                                    <Trigger Property="IsEnabled" Value="False">
+                                        <Setter Property="Opacity" Value="0.55"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </TabControl.ItemContainerStyle>
+            <TabItem Header="{DynamicResource Nx_CompareTab}">
+                <DockPanel Margin="8">
+                    <TextBox x:Name="Details" DockPanel.Dock="Bottom" Height="100" Margin="0,8,0,0" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+                    <DataGrid x:Name="Comparisons" SelectionMode="Single" SelectionChanged="ComparisonChanged"
+                              IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False" AutoGenerateColumns="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{DynamicResource Nx_Game}" Binding="{Binding Game}" Width="2*"/>
+                            <DataGridTextColumn Header="Title ID" Binding="{Binding TitleId}" Width="155"/>
+                            <DataGridTextColumn Header="{DynamicResource Profiles_ColumnPlayer}" Binding="{Binding Player}" Width="*"/>
+                            <DataGridTextColumn Header="NxEmu" Binding="{Binding NativeProfiles}" Width="*"/>
+                            <DataGridTextColumn Header="Folder" Binding="{Binding FolderAliases}" Width="*"/>
+                            <DataGridTextColumn Header="{DynamicResource Profiles_ColumnStatus}" Binding="{Binding State}" Width="2*"/>
+                            <DataGridTextColumn Header="{DynamicResource Nx_Changes}" Binding="{Binding Changes}" Width="Auto"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="{DynamicResource Nx_MappingTab}">
+                <DockPanel Margin="8">
+                    <StackPanel DockPanel.Dock="Top">
+                        <TextBlock Text="{DynamicResource Nx_MappingHelp}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    </StackPanel>
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                        <TextBlock x:Name="SelectedGame" TextWrapping="Wrap"/>
+                        <WrapPanel Margin="0,4,0,0">
+                            <TextBlock Text="Title ID" VerticalAlignment="Center"/>
+                            <ComboBox x:Name="TitleIds" Width="190" Margin="8,0" IsEditable="True" IsTextSearchEnabled="False"/>
+                            <Button x:Name="MapButton" Content="{DynamicResource Nx_Associate}" Click="Map_Click" Padding="10,4" IsEnabled="False"/>
+                            <Button x:Name="RemoveMapButton" Content="{DynamicResource Nx_RemoveMapping}" Click="RemoveMap_Click" Margin="8,0,0,0" Padding="10,4" IsEnabled="False"/>
+                        </WrapPanel>
+                    </StackPanel>
+                    <DataGrid x:Name="Games" SelectionMode="Single" SelectionChanged="GameChanged" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False" AutoGenerateColumns="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{DynamicResource Nx_Game}" Binding="{Binding Game}" Width="2*"/>
+                            <DataGridTextColumn Header="{DynamicResource Nx_Category}" Binding="{Binding Category}" Width="*"/>
+                            <DataGridTextColumn Header="Title ID" Binding="{Binding TitleId}" Width="155"/>
+                            <DataGridTextColumn Header="{DynamicResource Profiles_ColumnStatus}" Binding="{Binding State}" Width="*"/>
+                            <DataGridTextColumn Header="{DynamicResource Backups_ColumnProfile}" Binding="{Binding Aliases}" Width="2*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="{DynamicResource Nx_ProfilesTab}">
+                <DockPanel Margin="8">
+                    <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                        <TextBlock Text="{DynamicResource Profiles_ColumnPlayer}" VerticalAlignment="Center"/>
+                        <ComboBox x:Name="Players" Width="180" Margin="8,0" DisplayMemberPath="DisplayName" SelectionChanged="SelectionChanged"/>
+                        <Button x:Name="LinkButton" Content="{DynamicResource Nx_Link}" Padding="10,4" IsEnabled="False" Click="Link_Click"/>
+                        <Button x:Name="UnlinkButton" Content="{DynamicResource Nx_Unlink}" Padding="10,4" Margin="8,0,0,0" IsEnabled="False" Click="Unlink_Click"/>
+                    </WrapPanel>
+                    <DataGrid x:Name="Catalog" SelectionMode="Single" SelectionChanged="SelectionChanged" IsReadOnly="True" CanUserAddRows="False"
+                              CanUserDeleteRows="False" AutoGenerateColumns="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{DynamicResource Nx_Game}" Binding="{Binding Game}" Width="2*"/>
+                            <DataGridTextColumn Header="Title ID" Binding="{Binding Entry.TitleId}" Width="155"/>
+                            <DataGridTextColumn Header="{DynamicResource Backups_ColumnProfile}" Binding="{Binding NativeProfile}" Width="*"/>
+                            <DataGridTextColumn Header="{DynamicResource Profiles_ColumnId}" Binding="{Binding Entry.NativeId}" Width="2*"/>
+                            <DataGridTextColumn Header="{DynamicResource Profiles_ColumnPlayer}" Binding="{Binding Player}" Width="*"/>
+                            <DataGridTextColumn Header="{DynamicResource Nx_Layout}" Binding="{Binding Entry.Layout}" Width="*"/>
+                            <DataGridTextColumn Header="{DynamicResource Nx_Files}" Binding="{Binding Entry.FileCount}" Width="Auto"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
     </DockPanel>
 </Window>

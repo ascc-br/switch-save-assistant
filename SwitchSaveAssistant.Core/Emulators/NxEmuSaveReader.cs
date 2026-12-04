@@ -12,8 +12,7 @@ public sealed class NxEmuSaveReader
     {
         var nand = Path.Combine(Path.GetFullPath(dataRoot), "nand");
         var saves = Path.Combine(nand, "user", "save");
-        if (!Directory.Exists(saves))
-            throw new DirectoryNotFoundException("A raiz selecionada não contém nand/user/save.");
+        NxEmuFolderCatalogService.RequireSafeDirectory(new DirectoryInfo(saves));
 
         var names = new EdenMetadataService().ReadProfileNames(nand, includeReversedIds: false);
         var result = new List<NxEmuSaveEntry>();
@@ -38,8 +37,7 @@ public sealed class NxEmuSaveReader
             foreach (var title in HexDirectories(parent, 16))
             {
                 var payload = slotZero ? Path.Combine(title, "0") : title;
-                if (!Directory.Exists(payload))
-                    continue;
+                NxEmuFolderCatalogService.RequireSafeDirectory(new DirectoryInfo(payload));
                 var options = new EnumerationOptions
                 {
                     RecurseSubdirectories = true,
@@ -58,13 +56,25 @@ public sealed class NxEmuSaveReader
 
     private static IEnumerable<string> HexDirectories(string parent, int length)
     {
-        if (!Directory.Exists(parent))
-            yield break;
-        foreach (var path in Directory.EnumerateDirectories(parent).Order(StringComparer.OrdinalIgnoreCase))
+        if (!OptionalDirectoryExists(parent)) yield break;
+        foreach (var path in Directory.EnumerateFileSystemEntries(parent, "*", new EnumerationOptions
+                     { AttributesToSkip = 0, IgnoreInaccessible = false }).Order(StringComparer.OrdinalIgnoreCase))
         {
             var name = Path.GetFileName(path);
             if (name.Length == length && name.All(Uri.IsHexDigit))
+            {
+                NxEmuFolderCatalogService.RequireSafeDirectory(new DirectoryInfo(path));
                 yield return path;
+            }
         }
+    }
+
+    private static bool OptionalDirectoryExists(string path)
+    {
+        try { _ = File.GetAttributes(path); }
+        catch (FileNotFoundException) { return false; }
+        catch (DirectoryNotFoundException) { return false; }
+        NxEmuFolderCatalogService.RequireSafeDirectory(new DirectoryInfo(path));
+        return true;
     }
 }

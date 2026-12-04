@@ -18,6 +18,8 @@ public sealed record AssistantSettings
 		init;
 	}
 
+	public string? NxEmuRootPath { get; init; }
+
 	public string SwitchFilter
 	{
 		get;
@@ -177,15 +179,15 @@ public sealed class AssistantSettingsService
 	}
 
 	public AssistantSettings Update(
-		Func<AssistantSettings, AssistantSettings> update
+		Func<AssistantSettings, AssistantSettings> update,
+		bool requireValidExisting = false
 	)
 	{
 		ArgumentNullException.ThrowIfNull(
 			update
 		);
 
-		var current =
-			Load();
+		var current = requireValidExisting ? LoadForUpdate() : Load();
 
 		var updated =
 			update(
@@ -199,6 +201,20 @@ public sealed class AssistantSettingsService
 		return Normalize(
 			updated
 		);
+	}
+
+	// An explicit settings change must not silently replace a damaged settings file.
+	private AssistantSettings LoadForUpdate()
+	{
+		try
+		{
+			var json = File.ReadAllText(SettingsPath);
+			var loaded = JsonSerializer.Deserialize<AssistantSettings>(json, JsonOptions)
+				?? throw new InvalidDataException("The settings document is null.");
+			return Normalize(loaded);
+		}
+		catch (FileNotFoundException) { return AssistantSettings.Default; }
+		catch (DirectoryNotFoundException) { return AssistantSettings.Default; }
 	}
 
 	private static AssistantSettings Normalize(
