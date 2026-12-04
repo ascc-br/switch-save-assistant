@@ -10,7 +10,6 @@ using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 
 namespace SwitchSaveAssistant.App;
 
@@ -2073,94 +2072,10 @@ public partial class EmulatorFolderWindow : Window
 		return row;
 	}
 
-	private FrameworkElement CreateGameIcon(
-		UnifiedSaveEntry entry
-	)
+	private FrameworkElement CreateGameIcon(UnifiedSaveEntry entry)
 	{
-		var border =
-			new Border
-				{
-					Width =
-						38,
-
-					Height =
-						38,
-
-					CornerRadius =
-						new CornerRadius(
-							9
-						),
-
-					Background =
-						FindBrush(
-							"SystemFillColorAttentionBackgroundBrush",
-							Brushes.Transparent
-						),
-
-					VerticalAlignment =
-						VerticalAlignment.Center
-				};
-
-		if (!string.IsNullOrWhiteSpace(
-				entry.IconPath
-			) &&
-			File.Exists(
-				entry.IconPath
-			))
-		{
-			try
-			{
-				var image =
-					new BitmapImage();
-
-				image.BeginInit();
-
-				image.CacheOption =
-					BitmapCacheOption.OnLoad;
-
-				image.UriSource =
-					new Uri(
-						entry.IconPath,
-						UriKind.Absolute
-					);
-
-				image.EndInit();
-				image.Freeze();
-
-				border.Child =
-					new Image
-						{
-							Source =
-								image,
-
-							Stretch =
-								Stretch.UniformToFill
-						};
-
-				return border;
-			}
-			catch
-			{
-			}
-		}
-
-		border.Child =
-			new TextBlock
-				{
-					Text =
-						"🎮",
-
-					FontSize =
-						19,
-
-					HorizontalAlignment =
-						HorizontalAlignment.Center,
-
-					VerticalAlignment =
-						VerticalAlignment.Center
-				};
-
-		return border;
+		return SharedGameIconCache.CreateEditable(SharedGameIconCache.Load(entry.TitleId, _cacheDirectories),
+            entry.TitleId, entry.GameName, this, _ => RenderCatalog());
 	}
 	private async void RepairAliasConflict_Click(
 		object sender,

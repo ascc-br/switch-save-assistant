@@ -454,6 +454,10 @@ Antes de substituir o destino atual, o app criará e validará um rollback.</sys
     <sys:String x:Key="Main_EmulatorConfiguredRoot">Raiz personalizada válida</sys:String>
     <sys:String x:Key="Main_EmulatorMissingRoot">Raiz não identificada; escolha a pasta no módulo</sys:String>
     <sys:String x:Key="Main_EmulatorPreferenceError">Não foi possível salvar a preferência. A seleção vale nesta sessão: {0}</sys:String>
+    <sys:String x:Key="Nx_DateHint">Datas de modificação dos arquivos (hora local). Mais recente não comprova maior progresso no jogo.</sys:String>
+    <sys:String x:Key="GameIcon_ImportHint">Importar imagem do jogo</sys:String>
+    <sys:String x:Key="GameIcon_ConfirmImport">Importar esta imagem para {0} ({1})? Ela será compartilhada entre Eden e NxEmu. Uma imagem personalizada anterior será preservada em backup.</sys:String>
+    <sys:String x:Key="GameIcon_ImportError">Não foi possível importar a imagem.</sys:String>
 </ResourceDictionary>
 
 

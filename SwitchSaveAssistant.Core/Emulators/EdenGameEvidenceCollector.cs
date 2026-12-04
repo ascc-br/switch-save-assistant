@@ -24,6 +24,13 @@ public sealed class EdenGameEvidenceCollector
     private static readonly string[] LogNames = ["eden_log.txt", "eden_log.txt.old.txt", "eden_log.txt.old"];
     private static readonly string[] IconExtensions = [".jpeg", ".jpg", ".png"];
 
+    private static bool IsOptionalIcon(string path)
+    {
+        try { return SharedGameMetadataFiles.RequireOptionalRegularFile(path); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException
+                                   or NotSupportedException or System.Security.SecurityException) { return false; }
+    }
+
     public IReadOnlyList<GameIdentityEvidence> Collect(IEnumerable<string> edenDataRoots)
     {
         ArgumentNullException.ThrowIfNull(edenDataRoots);
@@ -57,7 +64,7 @@ public sealed class EdenGameEvidenceCollector
                 string? icon = null;
                 if (kind == GameIdentityEvidenceKind.ValidatedMetadata)
                     icon = IconExtensions.Select(ext => Path.Combine(cache, normalizedId + ext))
-                        .FirstOrDefault(SharedGameMetadataFiles.RequireOptionalRegularFile);
+                        .FirstOrDefault(IsOptionalIcon);
                 result.Add(new(normalizedId, title, "Eden:" + file, kind, IconPath: icon));
                 if (result.Count > 20_000) throw new InvalidDataException("Too many Eden metadata observations.");
             }

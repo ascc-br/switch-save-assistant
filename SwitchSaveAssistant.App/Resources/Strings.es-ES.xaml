@@ -454,6 +454,10 @@ Antes de sustituir el destino actual, la aplicación creará y validará un roll
     <sys:String x:Key="Main_EmulatorConfiguredRoot">Raíz personalizada válida</sys:String>
     <sys:String x:Key="Main_EmulatorMissingRoot">Raíz no identificada; elija la carpeta en el módulo</sys:String>
     <sys:String x:Key="Main_EmulatorPreferenceError">No se pudo guardar la preferencia. La selección vale en esta sesión: {0}</sys:String>
+    <sys:String x:Key="Nx_DateHint">Fechas de modificación de archivos (hora local). Más reciente no demuestra mayor progreso en el juego.</sys:String>
+    <sys:String x:Key="GameIcon_ImportHint">Importar imagen del juego</sys:String>
+    <sys:String x:Key="GameIcon_ConfirmImport">¿Importar esta imagen para {0} ({1})? Se compartirá entre Eden y NxEmu. La imagen personalizada anterior se conservará en una copia de seguridad.</sys:String>
+    <sys:String x:Key="GameIcon_ImportError">No se pudo importar la imagen.</sys:String>
 </ResourceDictionary>
 
 

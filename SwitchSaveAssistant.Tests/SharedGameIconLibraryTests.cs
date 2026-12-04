@@ -1,0 +1,62 @@
+using SwitchSaveAssistant.Core.Emulators;
+
+namespace SwitchSaveAssistant.Tests;
+
+public sealed class SharedGameIconLibraryTests : IDisposable
+{
+    private const string Title = "010082400BCC6000";
+    private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("IconLibrary-");
+    private string LibraryPath => Path.Combine(_root.FullName, "GameIcons");
+    private SharedGameIconLibrary Library => new(LibraryPath);
+    private static byte[] Png => Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGMM6AlgYGBgYmBgYGBgAAAOOgEwNEFSnAAAAABJRU5ErkJggg==");
+
+    [Fact] public void MissingReturnsNullWithoutCreatingDirectory()
+    {
+        Assert.Null(Library.Read(Title));
+        Assert.False(Directory.Exists(LibraryPath));
+    }
+    [Fact] public void ImportPersistsByTitleAcrossInstances()
+    {
+        Library.ImportPng(Title.ToLowerInvariant(), Png);
+        Assert.Equal(Png, Library.Read(Title));
+        Assert.Null(Library.Read("010082400BCC6001"));
+    }
+    [Fact] public void DoesNotOverwriteWithoutPermission()
+    {
+        Library.ImportPng(Title, Png);
+        Assert.Throws<IOException>(() => Library.ImportPng(Title, Png));
+        Assert.Equal(Png, Library.Read(Title));
+    }
+    [Fact] public void ExplicitReplacementKeepsBackup()
+    {
+        Library.ImportPng(Title, Png);
+        Library.ImportPng(Title, Png, replace: true);
+        Assert.Equal(Png, File.ReadAllBytes(Assert.Single(Directory.GetFiles(LibraryPath, "*.bak"))));
+        Assert.Equal(Png, Library.Read(Title));
+        Assert.Empty(Directory.GetFiles(LibraryPath, "*.tmp"));
+    }
+    [Fact] public void RejectsInvalidTitleAndImage()
+    {
+        Assert.Throws<ArgumentException>(() => Library.ImportPng("../" + Title, Png));
+        Assert.Throws<InvalidDataException>(() => Library.ImportPng(Title, [1, 2, 3]));
+        Assert.False(Directory.Exists(LibraryPath));
+    }
+    [Fact] public void CorruptFileFallsBackWithoutOverwriting()
+    {
+        Directory.CreateDirectory(LibraryPath);
+        var path = Path.Combine(LibraryPath, Title + ".png");
+        File.WriteAllBytes(path, [1, 2, 3]);
+        Assert.Null(Library.Read(Title));
+        Assert.Equal(new byte[] { 1, 2, 3 }, File.ReadAllBytes(path));
+    }
+    [Fact] public void SelectedImageMustMatchItsExtension()
+    {
+        var path = Path.Combine(_root.FullName, "wrong.jpg");
+        File.WriteAllBytes(path, Png);
+        Assert.Throws<InvalidDataException>(() => SharedGameIconLibrary.ReadSelectedImage(path));
+        path = Path.Combine(_root.FullName, "chosen.png");
+        File.WriteAllBytes(path, Png);
+        Assert.Equal(Png, SharedGameIconLibrary.ReadSelectedImage(path));
+    }
+    public void Dispose() => _root.Delete(recursive: true);
+}

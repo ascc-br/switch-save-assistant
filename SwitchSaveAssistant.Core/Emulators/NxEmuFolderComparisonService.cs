@@ -25,7 +25,14 @@ public sealed record NxEmuFolderComparison(
     IReadOnlyList<NxEmuFolderSaveEntry> FolderEntries,
     NxEmuFolderState State,
     int? ChangeCount = null,
-    string? ErrorDetail = null);
+    string? ErrorDetail = null)
+{
+    public DateTime? NxLatestUtc { get; init; }
+    public DateTime? FolderLatestUtc { get; init; }
+    public int NewerSide => NxLatestUtc is DateTime nx && FolderLatestUtc is DateTime folder &&
+        State == NxEmuFolderState.Divergent && (nx - folder).Duration() > TimeSpan.FromSeconds(2)
+        ? (nx > folder ? 1 : -1) : 0;
+}
 
 /// <summary>Read-only comparison of saves with verified Title IDs. No writes, backups or baseline updates.</summary>
 public sealed class NxEmuFolderComparisonService
@@ -70,14 +77,17 @@ public sealed class NxEmuFolderComparisonService
             }
             if (identity.Blocked is { } blocked)
             {
-                rows.Add(row with { State = blocked });
+                rows.Add(row with { State = blocked,
+                    NxLatestUtc = blocked == NxEmuFolderState.Unlinked ? TryReadLatest(left.Select(e => e.SavePath)) : null,
+                    FolderLatestUtc = blocked == NxEmuFolderState.Unlinked ? TryReadLatest(right.Select(e => e.SavePath)) : null });
                 continue;
             }
             try
             {
                 // A stale or unsafe entry must never look like an ordinary one-sided save.
-                if (left.Length != 0) ValidateTree(left[0].SavePath);
-                if (right.Length != 0) ValidateTree(right[0].SavePath);
+                row = row with {
+                    NxLatestUtc = left.Length == 0 ? null : ValidateTree(left[0].SavePath),
+                    FolderLatestUtc = right.Length == 0 ? null : ValidateTree(right[0].SavePath) };
                 if (left.Length == 0)
                     rows.Add(row with { State = NxEmuFolderState.FolderOnly });
                 else if (right.Length == 0)
@@ -137,13 +147,24 @@ public sealed class NxEmuFolderComparisonService
             ? NxEmuFolderState.Ambiguous : NxEmuFolderState.Unlinked);
     }
 
-    private static void ValidateTree(string path)
+    private static DateTime? TryReadLatest(IEnumerable<string> paths)
+    {
+        var items = paths.ToArray();
+        if (items.Length != 1) return null;
+        try { return ValidateTree(items[0]); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException
+                                   or NotSupportedException or System.Security.SecurityException) { return null; }
+    }
+
+    private static DateTime? ValidateTree(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         var root = new DirectoryInfo(Path.GetFullPath(path));
         if (!root.Exists) throw new DirectoryNotFoundException(root.FullName);
         for (DirectoryInfo? current = root; current is not null; current = current.Parent)
             RejectReparsePoint(current);
+        DateTime? latest = null;
+        var dateUnavailable = false;
         var pending = new Stack<DirectoryInfo>();
         pending.Push(root);
         while (pending.TryPop(out var directory))
@@ -153,8 +174,19 @@ public sealed class NxEmuFolderComparisonService
             {
                 RejectReparsePoint(entry);
                 if (entry is DirectoryInfo child) pending.Push(child);
+                else
+                {
+                    try
+                    {
+                        var modified = entry.LastWriteTimeUtc;
+                        if (latest is null || modified > latest.Value) latest = modified;
+                    }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                    { dateUnavailable = true; }
+                }
             }
         }
+        return dateUnavailable ? null : latest;
     }
 
     private static void RejectReparsePoint(FileSystemInfo entry)

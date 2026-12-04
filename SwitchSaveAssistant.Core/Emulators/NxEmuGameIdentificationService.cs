@@ -6,6 +6,8 @@ public sealed record NxEmuGameIdentificationResult(
     IReadOnlyList<NxEmuFolderGameMapping> ManualMappings,
     IReadOnlyList<GameIdentityEvidence> Evidence)
 {
+    public IReadOnlyList<string> IconCacheDirectories { get; init; } = [];
+
     public string? GameName(string titleId)
     {
         var manual = Identity.EffectiveMappings.FirstOrDefault(m =>
@@ -63,7 +65,8 @@ public sealed class NxEmuGameIdentificationService
             return game with { TitleId = id, IdentifiedSaves = game.ProfilePaths.Select(path =>
                 new NxEmuFolderSaveEntry(id, Path.GetFileName(path), path)).ToArray() };
         }).ToArray());
-        return new(folder, identity, manual, evidence);
+        return new(folder, identity, manual, evidence)
+        { IconCacheDirectories = edenRoots.Select(root => Path.Combine(root, "cache", "game_list")).ToArray() };
     }
 
     /// <summary>Recognizes the existing Eden data, portable, NAND, save and account-slot selections.

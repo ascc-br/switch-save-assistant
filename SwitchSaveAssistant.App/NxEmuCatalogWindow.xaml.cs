@@ -8,6 +8,9 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Media.Imaging;
+using System.Globalization;
 
 namespace SwitchSaveAssistant.App;
 
@@ -24,6 +27,7 @@ public partial class NxEmuCatalogWindow : Window
     private bool _busy;
     private Window? _editorWindow;
     private IReadOnlyList<ComparisonRow> _comparisonRows = [];
+    private IReadOnlyDictionary<string, BitmapSource?> _gameIcons = new Dictionary<string, BitmapSource?>();
     private readonly Dictionary<string, bool> _expandedGroups = new(StringComparer.OrdinalIgnoreCase);
 
     private sealed record Row(NxEmuSaveEntry Entry, string Game, string NativeProfile, string? Player, string? PlayerId);
@@ -258,6 +262,10 @@ public partial class NxEmuCatalogWindow : Window
             try
             {
                 var comparisons = await Task.Run(() => _comparer.Compare(entries, folder.IdentifiedSaves, profiles));
+                var caches = identification?.IconCacheDirectories ?? [];
+                _gameIcons = await Task.Run(() => comparisons.Select(c => c.TitleId)
+                    .Distinct(StringComparer.OrdinalIgnoreCase).Take(128).ToDictionary(id => id,
+                        id => SharedGameIconCache.Load(id, caches), StringComparer.OrdinalIgnoreCase));
                 _comparisonRows = comparisons.Select(c => new ComparisonRow(c, GameName(c.TitleId), c.TitleId,
                     c.LogicalPlayerName ?? (IsDevice(c) ? T("Profiles_StatusDevice") : "—"),
                     string.Join(", ", c.NxEmuEntries.Select(ProfileName)), string.Join(", ", c.FolderEntries.Select(e => e.Alias)),
@@ -377,6 +385,7 @@ public partial class NxEmuCatalogWindow : Window
     private void ClearComparison()
     {
         _comparisonRows = [];
+        _gameIcons = new Dictionary<string, BitmapSource?>();
         ComparisonCards.Children.Clear();
     }
 
@@ -428,21 +437,19 @@ public partial class NxEmuCatalogWindow : Window
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(44) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var icon = new TextBlock { Text = "🎮", FontSize = 19, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
+        var icon = SharedGameIconCache.CreateEditable(_gameIcons.GetValueOrDefault(row.TitleId), row.TitleId, row.Game, this, image =>
+        {
+            var updated = new Dictionary<string, BitmapSource?>(_gameIcons, StringComparer.OrdinalIgnoreCase) { [row.TitleId] = image };
+            _gameIcons = updated;
+            RenderComparison();
+        });
         grid.Children.Add(icon);
         var labels = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
         labels.Children.Add(new TextBlock { Text = row.Game, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
         var id = new TextBlock { Text = row.TitleId, FontSize = 12 };
         id.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
         labels.Children.Add(id);
-        var sides = new TextBlock
-        {
-            Text = "NxEmu: " + (string.IsNullOrEmpty(row.NativeProfiles) ? "—" : row.NativeProfiles) +
-                "  ·  Folder: " + (string.IsNullOrEmpty(row.FolderAliases) ? "—" : row.FolderAliases),
-            FontSize = 12, TextWrapping = TextWrapping.Wrap
-        };
-        sides.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
-        labels.Children.Add(sides);
+        labels.Children.Add(CreateSides(row));
         Grid.SetColumn(labels, 1); grid.Children.Add(labels);
         var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         var (glyph, foreground, background) = row.Comparison.State switch
@@ -467,6 +474,32 @@ public partial class NxEmuCatalogWindow : Window
         return card;
     }
 
+    private static string FormatDate(DateTime utc) => utc.ToLocalTime().ToString("g", CultureInfo.CurrentUICulture);
+
+    private static TextBlock CreateSides(ComparisonRow row)
+    {
+        var comparison = row.Comparison;
+        var text = new TextBlock { FontSize = 11, TextWrapping = TextWrapping.Wrap };
+        text.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
+        void Add(string side, string alias, DateTime? date, bool newer)
+        {
+            if (text.Inlines.Count != 0) text.Inlines.Add(new Run("  ·  "));
+            text.Inlines.Add(new Run(side + ": " + (string.IsNullOrEmpty(alias) ? "—" : alias)));
+            if (date is null) return;
+            var run = new Run(" · " + FormatDate(date.Value) + (newer ? " · " + T("Common_MostRecent") : ""));
+            if (newer)
+            {
+                run.FontWeight = FontWeights.SemiBold;
+                run.SetResourceReference(TextElement.ForegroundProperty, "SystemFillColorSuccessBrush");
+            }
+            text.Inlines.Add(run);
+        }
+        Add("NxEmu", row.NativeProfiles, comparison.NxLatestUtc, comparison.NewerSide == 1);
+        Add("Folder", row.FolderAliases, comparison.FolderLatestUtc, comparison.NewerSide == -1);
+        text.ToolTip = T("Nx_DateHint");
+        return text;
+    }
+
     private void ShowDetails(ComparisonRow row)
     {
         var text = string.Join(Environment.NewLine,
@@ -474,6 +507,9 @@ public partial class NxEmuCatalogWindow : Window
                 .Where(s => !string.IsNullOrWhiteSpace(s))
                 .Concat(row.Comparison.NxEmuEntries.Select(n => "NxEmu: " + n.SavePath))
                 .Concat(row.Comparison.FolderEntries.Select(f => "Folder: " + f.SavePath))
+                .Append(T("Nx_DateHint"))
+                .Append("NxEmu: " + (row.Comparison.NxLatestUtc is DateTime nx ? FormatDate(nx) : "—"))
+                .Append("Folder: " + (row.Comparison.FolderLatestUtc is DateTime folder ? FormatDate(folder) : "—"))
                 .Append(row.Evidence));
         new Window
         {

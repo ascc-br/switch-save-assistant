@@ -454,6 +454,10 @@ Before replacing the current destination, the app will create and validate a rol
     <sys:String x:Key="Main_EmulatorConfiguredRoot">Custom data root available</sys:String>
     <sys:String x:Key="Main_EmulatorMissingRoot">Data root not detected; choose the folder in the module</sys:String>
     <sys:String x:Key="Main_EmulatorPreferenceError">Could not save the preference. The selection applies to this session: {0}</sys:String>
+    <sys:String x:Key="Nx_DateHint">File modification times (local time). Most recent does not prove greater game progress.</sys:String>
+    <sys:String x:Key="GameIcon_ImportHint">Import game artwork</sys:String>
+    <sys:String x:Key="GameIcon_ConfirmImport">Import this image for {0} ({1})? It will be shared between Eden and NxEmu. Any previous custom image will be backed up.</sys:String>
+    <sys:String x:Key="GameIcon_ImportError">Could not import the image.</sys:String>
 </ResourceDictionary>
 
 
