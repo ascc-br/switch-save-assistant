@@ -92,6 +92,7 @@
                     </StackPanel>
                     <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
                         <TextBlock x:Name="SelectedGame" TextWrapping="Wrap"/>
+                        <TextBox x:Name="GameEvidence" Height="65" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Margin="0,4,0,0"/>
                         <WrapPanel Margin="0,4,0,0">
                             <TextBlock Text="Title ID" VerticalAlignment="Center"/>
                             <ComboBox x:Name="TitleIds" Width="190" Margin="8,0" IsEditable="True" IsTextSearchEnabled="False"/>
