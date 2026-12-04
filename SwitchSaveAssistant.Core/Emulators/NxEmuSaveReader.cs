@@ -3,6 +3,7 @@ namespace SwitchSaveAssistant.Core.Emulators;
 public sealed record NxEmuSaveEntry(string TitleId, string Profile, string Layout, int FileCount)
 {
     public string? NativeId { get; init; }
+    public string SavePath { get; init; } = string.Empty;
 }
 
 public sealed class NxEmuSaveReader
@@ -48,7 +49,8 @@ public sealed class NxEmuSaveReader
                 var count = Directory.EnumerateFiles(payload, "*", options).Count();
                 result.Add(new(Path.GetFileName(title).ToUpperInvariant(), profile, layout, count)
                 {
-                    NativeId = nativeId == "00000000000000000000000000000000" ? null : nativeId
+                    NativeId = nativeId == "00000000000000000000000000000000" ? null : nativeId,
+                    SavePath = payload
                 });
             }
         }
