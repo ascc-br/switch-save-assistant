@@ -439,6 +439,13 @@ Antes de sustituir el destino actual, la aplicación creará y validará un roll
     <sys:String x:Key="Nx_ConfirmUnlink">¿Desvincular {0} de {1} en todos los juegos? No se modificarán partidas.</sys:String>
     <sys:String x:Key="Eden_OpenProfilesTooltip">Abrir Perfiles de jugador para gestionar vínculos. La comparación se actualiza al cerrar.</sys:String>
     <sys:String x:Key="Eden_LinkReadError">No se pudieron validar los perfiles: {0}</sys:String>
+    <sys:String x:Key="Main_EmulatorChecking">Comprobando emuladores…</sys:String>
+    <sys:String x:Key="Main_ChooseEmulator">Elegir emulador</sys:String>
+    <sys:String x:Key="Main_OpenEmulatorFormat">Abrir {0}</sys:String>
+    <sys:String x:Key="Main_EmulatorStandardRoot">Raíz estándar detectada</sys:String>
+    <sys:String x:Key="Main_EmulatorConfiguredRoot">Raíz personalizada válida</sys:String>
+    <sys:String x:Key="Main_EmulatorMissingRoot">Raíz no identificada; elija la carpeta en el módulo</sys:String>
+    <sys:String x:Key="Main_EmulatorPreferenceError">No se pudo guardar la preferencia. La selección vale en esta sesión: {0}</sys:String>
 </ResourceDictionary>
 
 

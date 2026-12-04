@@ -210,6 +210,9 @@ public partial class SettingsWindow : Window
 				"Eden" =>
 					"Eden",
 
+				"NxEmu" =>
+					"NxEmu",
+
 				"Citron" =>
 					"Citron",
 

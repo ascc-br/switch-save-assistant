@@ -439,6 +439,13 @@ Antes de substituir o destino atual, o app criará e validará um rollback.</sys
     <sys:String x:Key="Nx_ConfirmUnlink">Desvincular {0} de {1} em todos os jogos? Nenhum save será alterado.</sys:String>
     <sys:String x:Key="Eden_OpenProfilesTooltip">Abrir Perfis de jogador para gerenciar vínculos. A comparação será atualizada ao fechar.</sys:String>
     <sys:String x:Key="Eden_LinkReadError">Não foi possível validar os perfis: {0}</sys:String>
+    <sys:String x:Key="Main_EmulatorChecking">Verificando emuladores…</sys:String>
+    <sys:String x:Key="Main_ChooseEmulator">Escolher emulador</sys:String>
+    <sys:String x:Key="Main_OpenEmulatorFormat">Abrir {0}</sys:String>
+    <sys:String x:Key="Main_EmulatorStandardRoot">Raiz padrão detectada</sys:String>
+    <sys:String x:Key="Main_EmulatorConfiguredRoot">Raiz personalizada válida</sys:String>
+    <sys:String x:Key="Main_EmulatorMissingRoot">Raiz não identificada; escolha a pasta no módulo</sys:String>
+    <sys:String x:Key="Main_EmulatorPreferenceError">Não foi possível salvar a preferência. A seleção vale nesta sessão: {0}</sys:String>
 </ResourceDictionary>
 
 

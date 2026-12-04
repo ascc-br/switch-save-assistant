@@ -253,6 +253,9 @@ public sealed class AssistantSettingsService
 					"Eden" =>
 						"Eden",
 
+					"NxEmu" =>
+						"NxEmu",
+
 					"Citron" =>
 						"Citron",
 

@@ -22,7 +22,7 @@
         <Border
             Grid.Row="0"
             Padding="18"
-            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+            Style="{DynamicResource AssistantCardSurfaceStyle}"
             BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
             CornerRadius="18">
@@ -91,7 +91,7 @@
             <Border
                 Grid.Column="0"
                 Padding="12"
-                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                Style="{DynamicResource AssistantCardSurfaceStyle}"
                 BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 CornerRadius="16">
@@ -148,7 +148,7 @@
             <Border
                 Grid.Column="2"
                 Padding="12"
-                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                Style="{DynamicResource AssistantCardSurfaceStyle}"
                 BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 CornerRadius="16">
@@ -242,7 +242,7 @@
         <Border
             Grid.Row="4"
             Padding="12"
-            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+            Style="{DynamicResource AssistantCardSurfaceStyle}"
             BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
             CornerRadius="16">

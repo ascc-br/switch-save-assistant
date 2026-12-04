@@ -28,7 +28,15 @@ public partial class NxEmuCatalogWindow : Window
     private sealed record ComparisonRow(NxEmuFolderComparison Comparison, string Game, string TitleId,
         string Player, string NativeProfiles, string FolderAliases, string State, int? Changes, string Evidence);
 
-    public NxEmuCatalogWindow() => InitializeComponent();
+    private readonly string? _initialRoot;
+
+    public NxEmuCatalogWindow() : this(null) { }
+
+    public NxEmuCatalogWindow(string? initialRoot)
+    {
+        _initialRoot = initialRoot;
+        InitializeComponent();
+    }
 
     private static string T(string key) => LocalizationService.Get(key);
     private static string F(string key, params object[] args) => LocalizationService.Format(key, args);
@@ -36,7 +44,7 @@ public partial class NxEmuCatalogWindow : Window
     private async void Window_Loaded(object sender, RoutedEventArgs e)
     {
         var settings = _settings.Load();
-        _selection = string.IsNullOrWhiteSpace(settings.NxEmuRootPath) ? null : settings.NxEmuRootPath;
+        _selection = _initialRoot ?? (string.IsNullOrWhiteSpace(settings.NxEmuRootPath) ? null : settings.NxEmuRootPath);
         _folderRoot = string.IsNullOrWhiteSpace(settings.FolderPath) ? null : settings.FolderPath;
         await ReloadAsync();
     }

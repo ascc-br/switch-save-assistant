@@ -22,7 +22,7 @@
         <Border
             Grid.Row="0"
             Padding="18"
-            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+            Style="{DynamicResource AssistantCardSurfaceStyle}"
             BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
             CornerRadius="16">
@@ -47,7 +47,7 @@
         <Border
             Grid.Row="2"
             Padding="18"
-            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+            Style="{DynamicResource AssistantCardSurfaceStyle}"
             BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
             CornerRadius="16">
@@ -173,6 +173,8 @@
                     <ComboBoxItem
                         Tag="Eden"
                         Content="{DynamicResource Settings_EmulatorEden}"/>
+
+                    <ComboBoxItem Tag="NxEmu" Content="NxEmu"/>
 
                     <ComboBoxItem
                         Tag="Citron"
