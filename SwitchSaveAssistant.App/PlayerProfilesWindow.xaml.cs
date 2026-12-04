@@ -140,23 +140,7 @@ public partial class PlayerProfilesWindow : Window
 
 		try
 		{
-			_linkService.Bind(
-				logical.Id,
-				new PlayerProfileBinding
-					{
-						Platform =
-							"Eden",
-
-						NativeId =
-							eden.NativeId,
-
-						DisplayName =
-							eden.Name,
-
-						IdentityKind =
-							ProfileIdentityKind.StableId
-					}
-			);
+			_linkService.BindEdenCatalogProfile(logical.Id, eden.NativeId, eden.Name);
 
 			RefreshLogicalProfiles();
 
@@ -263,10 +247,15 @@ public partial class PlayerProfilesWindow : Window
 
 		try
 		{
-			_linkService.Unbind(
-				logical.Id,
-				platform
-			);
+			if (string.Equals(platform, "Eden", StringComparison.OrdinalIgnoreCase))
+			{
+				if (logical.EdenNativeId is null) return;
+				_linkService.UnbindEdenCatalogProfile(logical.Id, logical.EdenNativeId);
+			}
+			else
+			{
+				_linkService.Unbind(logical.Id, platform);
+			}
 
 			RefreshLogicalProfiles();
 		}
@@ -323,10 +312,7 @@ public partial class PlayerProfilesWindow : Window
 									? LocalizationService.Get(
 										"Common_DeviceShared"
 									)
-									: profile.RegisteredName ??
-										LocalizationService.Get(
-											"Profiles_Unregistered"
-										),
+									: profile.RegisteredName ?? profile.NativeId,
 								profile.IsDevice
 									? LocalizationService.Get(
 										"Profiles_StatusDevice"
@@ -669,7 +655,8 @@ public partial class PlayerProfilesWindow : Window
 								),
 								FormatBinding(
 									switchBinding
-								)
+								),
+								eden?.NativeId
 							);
 						}
 				)
@@ -746,7 +733,8 @@ public partial class PlayerProfilesWindow : Window
 		string Id,
 		string Name,
 		string Eden,
-		string Switch
+		string Switch,
+		string? EdenNativeId
 	);
 
 	private sealed record EdenProfileRow(

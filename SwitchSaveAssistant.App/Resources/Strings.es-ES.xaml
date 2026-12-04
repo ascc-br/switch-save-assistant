@@ -437,6 +437,8 @@ Antes de sustituir el destino actual, la aplicación creará y validará un roll
     <sys:String x:Key="Nx_StateError">Error</sys:String>
     <sys:String x:Key="Nx_EmptyWarning">Hay partidas vacías en NxEmu. Comprueba las rutas y el número de archivos en la pestaña de perfiles.</sys:String>
     <sys:String x:Key="Nx_ConfirmUnlink">¿Desvincular {0} de {1} en todos los juegos? No se modificarán partidas.</sys:String>
+    <sys:String x:Key="Eden_OpenProfilesTooltip">Abrir Perfiles de jugador para gestionar vínculos. La comparación se actualiza al cerrar.</sys:String>
+    <sys:String x:Key="Eden_LinkReadError">No se pudieron validar los perfiles: {0}</sys:String>
 </ResourceDictionary>
 
 

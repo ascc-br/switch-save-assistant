@@ -8,13 +8,13 @@
         MinHeight="600"
         WindowStartupLocation="CenterOwner">
 
-    <Grid Margin="24">
+    <Grid Margin="16">
 
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="18"/>
+            <RowDefinition Height="12"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="18"/>
+            <RowDefinition Height="12"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
@@ -84,13 +84,13 @@
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="18"/>
+                <ColumnDefinition Width="12"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
             <Border
                 Grid.Column="0"
-                Padding="18"
+                Padding="12"
                 Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
@@ -99,44 +99,46 @@
                 <StackPanel>
                     <StackPanel Orientation="Horizontal">
                         <Border
-                            Width="42"
-                            Height="42"
+                            Width="32"
+                            Height="32"
                             Background="{DynamicResource SystemFillColorAttentionBackgroundBrush}"
                             CornerRadius="12">
 
                             <TextBlock
                                 Text="📁"
-                                FontSize="21"
+                                FontSize="17"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"/>
                         </Border>
 
-                        <StackPanel Margin="12,0,0,0">
+                        <StackPanel Margin="8,0,0,0">
                             <TextBlock
                                 Text="{DynamicResource Common_Folder}"
-                                FontSize="18"
+                                FontSize="16"
                                 FontWeight="SemiBold"/>
 
                             <TextBlock
                                 Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                FontSize="12" TextWrapping="Wrap"
                                 Text="{DynamicResource Emulator_CentralSaveFolder}"/>
                         </StackPanel>
                     </StackPanel>
 
                     <TextBox
                         x:Name="FolderPathTextBox"
-                        Height="38"
-                        Margin="0,16,0,0"
-                        Padding="10,6"
+                        Height="32" FontSize="12"
+                        Margin="0,8,0,0"
+                        Padding="8,3"
+                        ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
                         IsReadOnly="True"
                         VerticalContentAlignment="Center"
                         Text="{DynamicResource Emulator_NoFolderSelected}"/>
 
                     <Button
                         x:Name="FolderActionButton"
-                        Width="170"
-                        Height="38"
-                        Margin="0,12,0,0"
+                        MinWidth="124" Padding="10,3" FontSize="12"
+                        Height="32"
+                        Margin="0,8,0,0"
                         HorizontalAlignment="Left"
                         Content="{DynamicResource Emulator_SelectFolder}"
                         Click="SelectFolder_Click"/>
@@ -145,7 +147,7 @@
 
             <Border
                 Grid.Column="2"
-                Padding="18"
+                Padding="12"
                 Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
@@ -161,26 +163,27 @@
 
                     <StackPanel Orientation="Horizontal">
                         <Border
-                            Width="42"
-                            Height="42"
+                            Width="32"
+                            Height="32"
                             Background="{DynamicResource SystemFillColorSuccessBackgroundBrush}"
                             CornerRadius="12">
 
                             <TextBlock
                                 Text="🌿"
-                                FontSize="21"
+                                FontSize="17"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"/>
                         </Border>
 
-                        <StackPanel Margin="12,0,0,0">
+                        <StackPanel Margin="8,0,0,0">
                             <TextBlock
                                 Text="{DynamicResource Common_Eden}"
-                                FontSize="18"
+                                FontSize="16"
                                 FontWeight="SemiBold"/>
 
                             <TextBlock
                                 Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                FontSize="12" TextWrapping="Wrap"
                                 Text="{DynamicResource Emulator_RootDescription}"/>
                         </StackPanel>
                     </StackPanel>
@@ -188,22 +191,25 @@
                     <TextBox
                         Grid.Row="1"
                         x:Name="EdenPathTextBox"
-                        Height="38"
-                        Margin="0,16,0,0"
-                        Padding="10,6"
+                        Height="32" FontSize="12"
+                        Margin="0,8,0,0"
+                        Padding="8,3"
+                        ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
                         IsReadOnly="True"
                         VerticalContentAlignment="Center"
                         Text="{DynamicResource Emulator_NotDetected}"/>
 
                     <Border
                         Grid.Row="2"
-                        Margin="0,10,0,0"
-                        Padding="10,8"
+                        Margin="0,6,0,0"
+                        Padding="8,4"
                         Background="{DynamicResource SystemFillColorNeutralBackgroundBrush}"
                         CornerRadius="10">
 
                         <TextBlock
                             x:Name="EdenStatusText"
+                            FontSize="12" TextWrapping="Wrap"
+                            ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
                             Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                             FontWeight="SemiBold"
                             Text="{DynamicResource Emulator_SearchingDefault}"/>
@@ -211,19 +217,19 @@
 
                     <StackPanel
                         Grid.Row="3"
-                        Margin="0,12,0,0"
+                        Margin="0,8,0,0"
                         Orientation="Horizontal">
 
                         <Button
                             x:Name="EdenActionButton"
-                            Width="170"
-                            Height="38"
+                            MinWidth="110" Padding="10,3" FontSize="12"
+                            Height="32"
                             Content="{DynamicResource Emulator_Detect}"
                             Click="DetectEden_Click"/>
 
                         <Button
-                            Width="170"
-                            Height="38"
+                            MinWidth="110" Padding="10,3" FontSize="12"
+                            Height="32"
                             Margin="10,0,0,0"
                             Content="{DynamicResource Emulator_ChooseRoot}"
                             Click="SelectEdenRoot_Click"/>
@@ -235,7 +241,7 @@
         <!-- Catálogo comparativo -->
         <Border
             Grid.Row="4"
-            Padding="16"
+            Padding="12"
             Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
@@ -245,48 +251,31 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="12"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <Grid Grid.Row="0">
+                <Grid Grid.Row="0" Margin="0,0,0,8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
 
-                    <TextBlock
-                        Text="{DynamicResource Emulator_EdenSaves}"
-                        FontSize="18"
-                        FontWeight="SemiBold"
-                        VerticalAlignment="Center"/>
-
-                    <TextBlock
-                        Grid.Column="1"
-                        x:Name="EdenSummaryText"
-                        Margin="20,0,16,0"
-                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                        VerticalAlignment="Center"
-                        Text=""/>
-
-                    <TextBlock
-                        Grid.Column="2"
-                        Margin="0,0,8,0"
-                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                        VerticalAlignment="Center"
-                        Text="{DynamicResource Common_Filter}"/>
-
-                    <ComboBox
-                        Grid.Column="3"
-                        x:Name="CatalogFilterComboBox"
-                        Width="175"
-                        Height="34"
-                        SelectedIndex="0"
-                        SelectionChanged="CatalogFilter_SelectionChanged">
-
+                    <TextBlock Text="{DynamicResource Emulator_EdenSaves}"
+                               FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1" Margin="0,0,6,0"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                               VerticalAlignment="Center" FontSize="12" Text="{DynamicResource Common_Filter}"/>
+                    <ComboBox Grid.Column="2" x:Name="CatalogFilterComboBox"
+                              Width="140" Height="32" FontSize="12" SelectedIndex="0"
+                              SelectionChanged="CatalogFilter_SelectionChanged">
                         <ComboBoxItem Content="{DynamicResource Common_All}" Tag="All"/>
                         <ComboBoxItem Content="{DynamicResource Emulator_OnlyEden}" Tag="EdenOnly"/>
                         <ComboBoxItem Content="{DynamicResource Emulator_OnlyFolder}" Tag="FolderOnly"/>
@@ -294,22 +283,23 @@
                         <ComboBoxItem Content="{DynamicResource Common_Divergent}" Tag="Divergent"/>
                         <ComboBoxItem Content="{DynamicResource Common_WithErrors}" Tag="Error"/>
                     </ComboBox>
-
-                    <CheckBox
-                        Grid.Column="4"
-                        x:Name="ShowEmptyCheckBox"
-                        Margin="18,0,0,0"
-                        VerticalAlignment="Center"
-                        Content="{DynamicResource Emulator_ShowEmpty}"
-                        Checked="ShowEmpty_Changed"
-                        Unchecked="ShowEmpty_Changed"/>
-                    <Button
-                        Grid.Column="5"
-                        Width="155"
-                        Height="34"
-                        Margin="14,0,0,0"
-                        Content="{DynamicResource Emulator_SafetyBackups}"
-                        Click="OpenSafetyBackups_Click"/>
+                    <CheckBox Grid.Column="3" x:Name="ShowEmptyCheckBox" Margin="10,0,0,0"
+                              VerticalAlignment="Center" FontSize="12"
+                              Content="{DynamicResource Emulator_ShowEmpty}"
+                              Checked="ShowEmpty_Changed" Unchecked="ShowEmpty_Changed"/>
+                    <Button Grid.Column="4" Height="32" Margin="10,0,0,0" Padding="10,3" FontSize="12"
+                            Content="{DynamicResource Emulator_SafetyBackups}"
+                            Click="OpenSafetyBackups_Click"/>
+                    <Button Grid.Column="5" Width="36" Height="32" Margin="8,0,0,0" Padding="0"
+                            ToolTip="{DynamicResource Eden_OpenProfilesTooltip}"
+                            AutomationProperties.Name="{DynamicResource Profiles_Title}"
+                            Click="OpenPlayerProfiles_Click">
+                        <TextBlock Text="&#x1F465;" FontFamily="Segoe UI Emoji" FontSize="18"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Button>
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="6" x:Name="EdenSummaryText" Margin="0,4,0,0"
+                               FontSize="12" TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text=""/>
                 </Grid>
 
                 <Grid
@@ -340,7 +330,7 @@
                 </Grid>
 
                 <ScrollViewer
-                    Grid.Row="3"
+                    Grid.Row="2"
                     VerticalScrollBarVisibility="Auto"
                     HorizontalScrollBarVisibility="Disabled">
 

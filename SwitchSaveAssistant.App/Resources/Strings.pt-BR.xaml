@@ -437,6 +437,8 @@ Antes de substituir o destino atual, o app criará e validará um rollback.</sys
     <sys:String x:Key="Nx_StateError">Erro</sys:String>
     <sys:String x:Key="Nx_EmptyWarning">Há saves vazios no NxEmu. Confira os caminhos e a contagem de arquivos na aba de perfis.</sys:String>
     <sys:String x:Key="Nx_ConfirmUnlink">Desvincular {0} de {1} em todos os jogos? Nenhum save será alterado.</sys:String>
+    <sys:String x:Key="Eden_OpenProfilesTooltip">Abrir Perfis de jogador para gerenciar vínculos. A comparação será atualizada ao fechar.</sys:String>
+    <sys:String x:Key="Eden_LinkReadError">Não foi possível validar os perfis: {0}</sys:String>
 </ResourceDictionary>
 
 

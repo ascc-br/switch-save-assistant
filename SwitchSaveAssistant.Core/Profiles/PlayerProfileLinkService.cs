@@ -168,6 +168,78 @@ public sealed class PlayerProfileLinkService
 		}
 	}
 
+    // Strict read for catalog mutations. Keep legacy Load behavior unchanged.
+    public PlayerProfileLinksDocument LoadValidated()
+    {
+        string json;
+        try { json = File.ReadAllText(ProfilesPath); }
+        catch (FileNotFoundException) { return new(); }
+        catch (DirectoryNotFoundException) { return new(); }
+
+        using var parsed = JsonDocument.Parse(json);
+        var root = parsed.RootElement;
+        if (root.ValueKind != JsonValueKind.Object ||
+            !root.EnumerateObject().Any(p => p.Name.Equals("SchemaVersion", StringComparison.OrdinalIgnoreCase)) ||
+            !root.EnumerateObject().Any(p => p.Name.Equals("Profiles", StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidDataException("Invalid player profile document.");
+        var document = JsonSerializer.Deserialize<PlayerProfileLinksDocument>(json, JsonOptions);
+        if (document is null || document.SchemaVersion != 1 || document.Profiles is null ||
+            document.Profiles.Any(p => p is null || string.IsNullOrWhiteSpace(p.Id) ||
+                string.IsNullOrWhiteSpace(p.DisplayName) || p.Bindings is null ||
+                p.Bindings.Any(b => b is null || string.IsNullOrWhiteSpace(b.Platform) ||
+                    string.IsNullOrWhiteSpace(b.NativeId) || b.DisplayName is null)))
+            throw new InvalidDataException("Invalid player profile document.");
+        var normalized = Normalize(document);
+        ValidateDocument(normalized);
+        return normalized;
+    }
+
+    public static bool IsPersonalEdenId(string? nativeId) =>
+        nativeId is { Length: 32 } && nativeId.All(Uri.IsHexDigit) && nativeId != DeviceProfileId;
+
+    private static bool IsEdenBinding(PlayerProfileBinding binding) =>
+        string.Equals(binding.Platform, "Eden", StringComparison.OrdinalIgnoreCase);
+
+    public void BindEdenCatalogProfile(string profileId, string nativeId, string displayName)
+    {
+        if (!IsPersonalEdenId(nativeId))
+            throw new ArgumentException("A personal Eden profile UUID is required.", nameof(nativeId));
+        var document = LoadValidated();
+        var profile = document.Profiles.SingleOrDefault(p => p.Id.Equals(profileId, StringComparison.OrdinalIgnoreCase))
+            ?? throw new InvalidOperationException("Logical player profile not found.");
+        if (profile.Bindings.Any(IsEdenBinding))
+            throw new InvalidOperationException("The logical player already has an Eden binding.");
+        var resolver = new PlayerProfileResolver(document);
+        if (resolver.ResolveEdenProfileId(nativeId).Kind != ProfileAliasResolutionKind.Unlinked)
+            throw new InvalidOperationException("This native profile is already linked to another logical player.");
+        var name = RequireText(displayName, nameof(displayName));
+        var alias = resolver.ResolveFolderAlias(name);
+        if (alias.Kind == ProfileAliasResolutionKind.Ambiguous ||
+            (alias.Kind == ProfileAliasResolutionKind.Linked &&
+             !string.Equals(alias.LogicalPlayerId, profile.Id, StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidOperationException("The native profile name conflicts with another logical player alias.");
+        profile.Bindings.Add(new PlayerProfileBinding
+        {
+            Platform = "Eden", NativeId = nativeId, DisplayName = name,
+            IdentityKind = ProfileIdentityKind.StableId
+        });
+        Save(document);
+    }
+
+    public void UnbindEdenCatalogProfile(string profileId, string nativeId)
+    {
+        if (!IsPersonalEdenId(nativeId))
+            throw new ArgumentException("A personal Eden profile UUID is required.", nameof(nativeId));
+        var document = LoadValidated();
+        var profile = document.Profiles.SingleOrDefault(p => p.Id.Equals(profileId, StringComparison.OrdinalIgnoreCase))
+            ?? throw new InvalidOperationException("Logical player profile not found.");
+        var binding = profile.Bindings.SingleOrDefault(IsEdenBinding);
+        if (binding is null || !binding.NativeId.Equals(nativeId, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("The selected Eden binding has changed. Refresh and try again.");
+        profile.Bindings.Remove(binding);
+        Save(document);
+    }
+
 	public void Save(
 		PlayerProfileLinksDocument document
 	)

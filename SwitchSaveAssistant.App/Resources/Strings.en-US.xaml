@@ -437,6 +437,8 @@ Before replacing the current destination, the app will create and validate a rol
     <sys:String x:Key="Nx_StateError">Error</sys:String>
     <sys:String x:Key="Nx_EmptyWarning">There are empty NxEmu saves. Check paths and file counts in the profiles tab.</sys:String>
     <sys:String x:Key="Nx_ConfirmUnlink">Unlink {0} from {1} for all games? No saves will be changed.</sys:String>
+    <sys:String x:Key="Eden_OpenProfilesTooltip">Open Player profiles to manage links. The comparison refreshes when closed.</sys:String>
+    <sys:String x:Key="Eden_LinkReadError">Could not validate player profiles: {0}</sys:String>
 </ResourceDictionary>
 
 

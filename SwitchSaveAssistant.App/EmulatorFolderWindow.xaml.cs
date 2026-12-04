@@ -535,8 +535,58 @@ public partial class EmulatorFolderWindow : Window
 			}
 			.ShowDialog();
 	}
-	private async Task RefreshComparisonsAsync()
-	{
+    private bool TryValidateCatalogProfiles()
+    {
+        try
+        {
+            _profileLinkService.LoadValidated();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _comparisons.Clear();
+            EdenGamesPanel.Children.Clear();
+            EdenSummaryText.Text = LocalizationService.Format("Eden_LinkReadError", ex.Message);
+            return false;
+        }
+    }
+
+    private async void OpenPlayerProfiles_Click(object sender, RoutedEventArgs e)
+    {
+        if (!IsEnabled || !TryValidateCatalogProfiles()) return;
+        try
+        {
+            new PlayerProfilesWindow { Owner = this }.ShowDialog();
+            await RefreshComparisonsAsync();
+        }
+        catch (Exception ex)
+        {
+            _comparisons.Clear();
+            EdenGamesPanel.Children.Clear();
+            EdenSummaryText.Text = string.Empty;
+            MessageBox.Show(this, ex.Message, LocalizationService.Get("Common_Error"),
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private async Task RefreshComparisonsAsync()
+    {
+        var wasEnabled = IsEnabled;
+        IsEnabled = false;
+        EdenGamesPanel.Children.Clear();
+        try
+        {
+            if (TryValidateCatalogProfiles()) await RefreshComparisonsCoreAsync();
+        }
+        finally
+        {
+            ComparisonProgressPanel.Visibility = Visibility.Collapsed;
+            IsEnabled = wasEnabled;
+        }
+    }
+
+    private async Task RefreshComparisonsCoreAsync()
+    {
 		_comparisons.Clear();
 
 		if (string.IsNullOrWhiteSpace(
@@ -1407,6 +1457,7 @@ public partial class EmulatorFolderWindow : Window
 	private void RenderCatalog()
 	{
 		EdenGamesPanel.Children.Clear();
+        if (!TryValidateCatalogProfiles()) return;
 
 		var unified =
 			BuildUnifiedEntries();
@@ -2299,6 +2350,7 @@ public partial class EmulatorFolderWindow : Window
 
 		button.IsEnabled =
 			false;
+        IsEnabled = false;
 
 		var backupRoot =
 			Path.Combine(
@@ -2382,6 +2434,7 @@ public partial class EmulatorFolderWindow : Window
 		}
 		finally
 		{
+            IsEnabled = true;
 			ComparisonProgressBar.IsIndeterminate =
 				false;
 
