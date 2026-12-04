@@ -37,6 +37,10 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
 
                     <StackPanel>
 
@@ -53,40 +57,19 @@
 
                     </StackPanel>
 
-                    <StackPanel
-                        Grid.Column="1"
-                        Margin="20,0,0,0"
-                        Orientation="Horizontal"
-                        VerticalAlignment="Center">
+                    <Border Grid.Column="1" Width="72" Height="72" Margin="16,0,0,0"
+                            Background="{DynamicResource SystemFillColorAttentionBackgroundBrush}" CornerRadius="18">
+                        <TextBlock Text="🎮" FontSize="34" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
 
-                        <Button
-                            Width="175"
-                            Height="38"
-                            Margin="0,0,12,0"
-                            Content="{DynamicResource Profiles_OpenManager}"
-                            Click="OpenProfiles_Click"/>
-                        <Button
-                            Width="150"
-                            Height="38"
-                            Margin="0,0,12,0"
-                            Content="{DynamicResource Main_Settings}"
-                            Click="OpenSettings_Click"/>
-
-                        <Border
-                            Width="72"
-                            Height="72"
-                            Background="{DynamicResource SystemFillColorAttentionBackgroundBrush}"
-                            CornerRadius="18">
-
-                            <TextBlock
-                                Text="🎮"
-                                FontSize="34"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"/>
-
-                        </Border>
-
-                    </StackPanel>
+                    <WrapPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,14,0,0">
+                        <Button Height="38" Margin="0,0,8,4" Padding="12,0"
+                                Content="{DynamicResource Profiles_OpenManager}" Click="OpenProfiles_Click"/>
+                        <Button Height="38" Margin="0,0,8,4" Padding="12,0"
+                                Content="{DynamicResource GameCatalog_Title}" Click="OpenGameCatalog_Click"/>
+                        <Button Height="38" Margin="0,0,8,4" Padding="12,0"
+                                Content="{DynamicResource Main_Settings}" Click="OpenSettings_Click"/>
+                    </WrapPanel>
 
                 </Grid>
 

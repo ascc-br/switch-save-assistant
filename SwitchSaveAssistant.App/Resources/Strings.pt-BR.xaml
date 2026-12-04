@@ -458,6 +458,46 @@ Antes de substituir o destino atual, o app criará e validará um rollback.</sys
     <sys:String x:Key="GameIcon_ImportHint">Importar imagem do jogo</sys:String>
     <sys:String x:Key="GameIcon_ConfirmImport">Importar esta imagem para {0} ({1})? Ela será compartilhada entre Eden e NxEmu. Uma imagem personalizada anterior será preservada em backup.</sys:String>
     <sys:String x:Key="GameIcon_ImportError">Não foi possível importar a imagem.</sys:String>
+    <sys:String x:Key="GameCatalog_Title">Catálogo de jogos</sys:String>
+    <sys:String x:Key="GameCatalog_Subtitle">Inventário do Folder, identificação e metadados regionais. Consulta local; nenhuma associação será alterada.</sys:String>
+    <sys:String x:Key="GameCatalog_RefreshBr">Atualizar catálogo BR</sys:String>
+    <sys:String x:Key="GameCatalog_RefreshUs">Atualizar catálogo US</sys:String>
+    <sys:String x:Key="GameCatalog_Reload">Recarregar dados locais</sys:String>
+    <sys:String x:Key="GameCatalog_Cancel">Cancelar</sys:String>
+    <sys:String x:Key="GameCatalog_Search">Pesquisar nome ou Title ID no Folder</sys:String>
+    <sys:String x:Key="GameCatalog_Filter">Estado da identificação</sys:String>
+    <sys:String x:Key="GameCatalog_All">Todos</sys:String>
+    <sys:String x:Key="GameCatalog_Existing">Já identificado</sys:String>
+    <sys:String x:Key="GameCatalog_UniqueCandidate">Candidato único</sys:String>
+    <sys:String x:Key="GameCatalog_ReviewRequired">Revisão necessária</sys:String>
+    <sys:String x:Key="GameCatalog_NoMatch">Sem correspondência</sys:String>
+    <sys:String x:Key="GameCatalog_NotSearched">Sem índice para pesquisa</sys:String>
+    <sys:String x:Key="GameCatalog_Details">Detalhes e procedência</sys:String>
+    <sys:String x:Key="GameCatalog_Confirm">Baixar metadados públicos da região {0} pelo computador? O catálogo pode usar até 128 MiB de resposta. Nenhuma imagem será baixada; nomes de jogadores, saves e caminhos não serão enviados.</sys:String>
+    <sys:String x:Key="GameCatalog_Loading">Lendo dados locais…</sys:String>
+    <sys:String x:Key="GameCatalog_Downloading">Atualizando metadados regionais…</sys:String>
+    <sys:String x:Key="GameCatalog_Canceled">Operação cancelada. Recarregue os dados locais para verificar o índice atual.</sys:String>
+    <sys:String x:Key="GameCatalog_ReadOnly">Consulta somente leitura. Candidatos externos não são vínculos de sincronização.</sys:String>
+    <sys:String x:Key="GameCatalog_Error">Não foi possível concluir a operação:</sys:String>
+    <sys:String x:Key="GameCatalog_Ids">{0} Title ID(s) candidato(s)</sys:String>
+    <sys:String x:Key="GameCatalog_Summary">{0} diretórios · Identificados: {1} · Candidatos únicos: {2} · Revisão: {3} · Sem resultado: {4}</sys:String>
+    <sys:String x:Key="GameCatalog_NoFolder">Folder ainda não configurado. Configure-o no módulo de saves.</sys:String>
+    <sys:String x:Key="GameCatalog_NoIndex">Nenhum índice regional instalado. A atualização exige autorização.</sys:String>
+    <sys:String x:Key="GameCatalog_Index">TitleDB {0} · {1:N0} IDs · Atualização: {2}</sys:String>
+    <sys:String x:Key="GameCatalog_Visible">{0} de {1} nomes de jogos</sys:String>
+    <sys:String x:Key="GameCatalog_Select">Selecione um jogo para consultar os detalhes.</sys:String>
+    <sys:String x:Key="GameCatalog_LocalState_Unknown">Identificação local: desconhecida</sys:String>
+    <sys:String x:Key="GameCatalog_LocalState_Suggestion">Identificação local: sugestão</sys:String>
+    <sys:String x:Key="GameCatalog_LocalState_Automatic">Identificação local: automática</sys:String>
+    <sys:String x:Key="GameCatalog_LocalState_ManualConfirmed">Identificação local: confirmada manualmente</sys:String>
+    <sys:String x:Key="GameCatalog_LocalState_Ambiguous">Identificação local: ambígua</sys:String>
+    <sys:String x:Key="GameCatalog_LocalState_ManualConflict">Identificação local: conflito manual</sys:String>
+    <sys:String x:Key="GameCatalog_CandidateSummary">Metadados externos: {0} ID(s) distinto(s), {1} registro(s) comercial(is).</sys:String>
+    <sys:String x:Key="GameCatalog_Demo">Marcado como demo</sys:String>
+    <sys:String x:Key="GameCatalog_NotDemo">Não marcado como demo</sys:String>
+    <sys:String x:Key="GameCatalog_DemoUnknown">Indicador de demo desconhecido</sys:String>
+    <sys:String x:Key="GameCatalog_More">Mais {0} registro(s) não exibidos.</sys:String>
+    <sys:String x:Key="GameCatalog_Evidence">Evidências locais (até 20):</sys:String>
 </ResourceDictionary>
 
 

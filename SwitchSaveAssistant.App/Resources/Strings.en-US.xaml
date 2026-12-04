@@ -458,6 +458,46 @@ Before replacing the current destination, the app will create and validate a rol
     <sys:String x:Key="GameIcon_ImportHint">Import game artwork</sys:String>
     <sys:String x:Key="GameIcon_ConfirmImport">Import this image for {0} ({1})? It will be shared between Eden and NxEmu. Any previous custom image will be backed up.</sys:String>
     <sys:String x:Key="GameIcon_ImportError">Could not import the image.</sys:String>
+    <sys:String x:Key="GameCatalog_Title">Game catalog</sys:String>
+    <sys:String x:Key="GameCatalog_Subtitle">Folder inventory, identification and regional metadata. Local review; no mappings will be changed.</sys:String>
+    <sys:String x:Key="GameCatalog_RefreshBr">Refresh BR catalog</sys:String>
+    <sys:String x:Key="GameCatalog_RefreshUs">Refresh US catalog</sys:String>
+    <sys:String x:Key="GameCatalog_Reload">Reload local data</sys:String>
+    <sys:String x:Key="GameCatalog_Cancel">Cancel</sys:String>
+    <sys:String x:Key="GameCatalog_Search">Search Folder by name or Title ID</sys:String>
+    <sys:String x:Key="GameCatalog_Filter">Identification state</sys:String>
+    <sys:String x:Key="GameCatalog_All">All</sys:String>
+    <sys:String x:Key="GameCatalog_Existing">Already identified</sys:String>
+    <sys:String x:Key="GameCatalog_UniqueCandidate">Unique candidate</sys:String>
+    <sys:String x:Key="GameCatalog_ReviewRequired">Review required</sys:String>
+    <sys:String x:Key="GameCatalog_NoMatch">No match</sys:String>
+    <sys:String x:Key="GameCatalog_NotSearched">No index to search</sys:String>
+    <sys:String x:Key="GameCatalog_Details">Details and provenance</sys:String>
+    <sys:String x:Key="GameCatalog_Confirm">Download public metadata for region {0} using this computer? The catalog response may use up to 128 MiB. No images will be downloaded; player names, saves and paths will not be sent.</sys:String>
+    <sys:String x:Key="GameCatalog_Loading">Reading local data…</sys:String>
+    <sys:String x:Key="GameCatalog_Downloading">Updating regional metadata…</sys:String>
+    <sys:String x:Key="GameCatalog_Canceled">Operation canceled. Reload local data to check the current index.</sys:String>
+    <sys:String x:Key="GameCatalog_ReadOnly">Read-only review. External candidates are not synchronization mappings.</sys:String>
+    <sys:String x:Key="GameCatalog_Error">Could not complete the operation:</sys:String>
+    <sys:String x:Key="GameCatalog_Ids">{0} candidate Title ID(s)</sys:String>
+    <sys:String x:Key="GameCatalog_Summary">{0} directories · Identified: {1} · Unique candidates: {2} · Review: {3} · No result: {4}</sys:String>
+    <sys:String x:Key="GameCatalog_NoFolder">Folder is not configured yet. Configure it in a saves module.</sys:String>
+    <sys:String x:Key="GameCatalog_NoIndex">No regional index installed. Refresh requires authorization.</sys:String>
+    <sys:String x:Key="GameCatalog_Index">TitleDB {0} · {1:N0} IDs · Updated: {2}</sys:String>
+    <sys:String x:Key="GameCatalog_Visible">{0} of {1} game names</sys:String>
+    <sys:String x:Key="GameCatalog_Select">Select a game to view its details.</sys:String>
+    <sys:String x:Key="GameCatalog_LocalState_Unknown">Local identity: unknown</sys:String>
+    <sys:String x:Key="GameCatalog_LocalState_Suggestion">Local identity: suggestion</sys:String>
+    <sys:String x:Key="GameCatalog_LocalState_Automatic">Local identity: automatic</sys:String>
+    <sys:String x:Key="GameCatalog_LocalState_ManualConfirmed">Local identity: manually confirmed</sys:String>
+    <sys:String x:Key="GameCatalog_LocalState_Ambiguous">Local identity: ambiguous</sys:String>
+    <sys:String x:Key="GameCatalog_LocalState_ManualConflict">Local identity: manual conflict</sys:String>
+    <sys:String x:Key="GameCatalog_CandidateSummary">External metadata: {0} distinct ID(s), {1} commercial record(s).</sys:String>
+    <sys:String x:Key="GameCatalog_Demo">Marked as demo</sys:String>
+    <sys:String x:Key="GameCatalog_NotDemo">Not marked as demo</sys:String>
+    <sys:String x:Key="GameCatalog_DemoUnknown">Demo flag unknown</sys:String>
+    <sys:String x:Key="GameCatalog_More">{0} more record(s) not shown.</sys:String>
+    <sys:String x:Key="GameCatalog_Evidence">Local evidence (up to 20):</sys:String>
 </ResourceDictionary>
 
 
