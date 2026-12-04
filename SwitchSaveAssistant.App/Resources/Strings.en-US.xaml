@@ -376,6 +376,12 @@ Before replacing the current destination, the app will create and validate a rol
     <sys:String x:Key="Updates_PortableReady">ZIP verified. Extract into a new folder and open the new executable.</sys:String>
     <sys:String x:Key="Updates_OpenSettings">View update</sys:String>
 
+    <sys:String x:Key="Nx_Title">NxEmu saves</sys:String>
+    <sys:String x:Key="Nx_Prompt">Select the portable NxEmu folder or the folder containing nand.</sys:String>
+    <sys:String x:Key="Nx_Layout">Layout</sys:String>
+    <sys:String x:Key="Nx_Files">Files</sys:String>
+    <sys:String x:Key="Nx_Count">Save folders found: {0}</sys:String>
+    <sys:String x:Key="Nx_Missing">The selected folder does not contain NxEmu save storage.</sys:String>
 </ResourceDictionary>
 
 

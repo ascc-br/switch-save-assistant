@@ -376,6 +376,12 @@ Antes de sustituir el destino actual, la aplicación creará y validará un roll
     <sys:String x:Key="Updates_PortableReady">ZIP verificado. Extrae en una carpeta nueva y abre el nuevo ejecutable.</sys:String>
     <sys:String x:Key="Updates_OpenSettings">Ver actualización</sys:String>
 
+    <sys:String x:Key="Nx_Title">Partidas de NxEmu</sys:String>
+    <sys:String x:Key="Nx_Prompt">Selecciona la carpeta portátil de NxEmu o la que contiene nand.</sys:String>
+    <sys:String x:Key="Nx_Layout">Formato</sys:String>
+    <sys:String x:Key="Nx_Files">Archivos</sys:String>
+    <sys:String x:Key="Nx_Count">Carpetas de partidas encontradas: {0}</sys:String>
+    <sys:String x:Key="Nx_Missing">La carpeta seleccionada no contiene partidas de NxEmu.</sys:String>
 </ResourceDictionary>
 
 

@@ -1,0 +1,27 @@
+<Window x:Class="SwitchSaveAssistant.App.NxEmuCatalogWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource Nx_Title}" Width="780" Height="460"
+        MinWidth="540" MinHeight="330" WindowStartupLocation="CenterOwner">
+    <DockPanel Margin="20">
+        <StackPanel DockPanel.Dock="Top">
+            <TextBlock Text="{DynamicResource Nx_Prompt}" TextWrapping="Wrap"/>
+            <StackPanel x:Name="Actions" Orientation="Horizontal" Margin="0,10">
+                <Button Content="{DynamicResource Emulator_SelectFolder}" Click="Choose_Click" Padding="12,6"/>
+                <Button x:Name="RefreshButton" Content="{DynamicResource Profiles_Refresh}" Click="Refresh_Click"
+                        Margin="8,0,0,0" Padding="12,6" IsEnabled="False"/>
+            </StackPanel>
+            <TextBlock x:Name="RootPath" TextWrapping="Wrap" Margin="0,0,0,8"/>
+        </StackPanel>
+        <TextBlock x:Name="Status" DockPanel.Dock="Bottom" Margin="0,10,0,0" TextWrapping="Wrap"/>
+        <DataGrid x:Name="Catalog" IsReadOnly="True" CanUserAddRows="False"
+                  CanUserDeleteRows="False" AutoGenerateColumns="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Title ID" Binding="{Binding TitleId}" Width="2*"/>
+                <DataGridTextColumn Header="{DynamicResource Backups_ColumnProfile}" Binding="{Binding Profile}" Width="2*"/>
+                <DataGridTextColumn Header="{DynamicResource Nx_Layout}" Binding="{Binding Layout}" Width="*"/>
+                <DataGridTextColumn Header="{DynamicResource Nx_Files}" Binding="{Binding FileCount}" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</Window>

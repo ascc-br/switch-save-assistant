@@ -376,6 +376,12 @@ Antes de substituir o destino atual, o app criará e validará um rollback.</sys
     <sys:String x:Key="Updates_PortableReady">ZIP verificado. Extraia em uma nova pasta e abra o novo executável.</sys:String>
     <sys:String x:Key="Updates_OpenSettings">Ver atualização</sys:String>
 
+    <sys:String x:Key="Nx_Title">Saves do NxEmu</sys:String>
+    <sys:String x:Key="Nx_Prompt">Selecione a pasta portátil do NxEmu ou a pasta que contém nand.</sys:String>
+    <sys:String x:Key="Nx_Layout">Formato</sys:String>
+    <sys:String x:Key="Nx_Files">Arquivos</sys:String>
+    <sys:String x:Key="Nx_Count">Pastas de save encontradas: {0}</sys:String>
+    <sys:String x:Key="Nx_Missing">A pasta selecionada não contém uma estrutura de saves do NxEmu.</sys:String>
 </ResourceDictionary>
 
 

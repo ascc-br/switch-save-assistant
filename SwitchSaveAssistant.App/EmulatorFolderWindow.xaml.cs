@@ -103,6 +103,11 @@ public partial class EmulatorFolderWindow : Window
 			Window_Loaded;
 	}
 
+    private void OpenNxEmu_Click(object sender, RoutedEventArgs e)
+    {
+        new NxEmuCatalogWindow { Owner = this }.ShowDialog();
+    }
+
 	private async void SelectFolder_Click(
 		object sender,
 		RoutedEventArgs e
