@@ -1,0 +1,14 @@
+<Window x:Class="SwitchSaveAssistant.App.EmulatorSelectionWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource Main_EmulatorFolderTitle}"
+        Width="420" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner">
+    <StackPanel Margin="20">
+        <Button x:Name="EdenButton" Padding="16,12" HorizontalContentAlignment="Left"
+                Content="{DynamicResource Emulator_Title}" Click="OpenEden_Click"/>
+        <Button x:Name="NxEmuButton" Margin="0,10,0,0" Padding="16,12"
+                HorizontalContentAlignment="Left" Content="{DynamicResource Nx_Title}"
+                Click="OpenNxEmu_Click"/>
+    </StackPanel>
+</Window>

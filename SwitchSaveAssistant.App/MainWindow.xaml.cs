@@ -66,37 +66,8 @@ public partial class MainWindow : Window
 		RoutedEventArgs e
 	)
 	{
-		var settings =
-			_settingsService.Load();
-
-		if (settings.DefaultEmulator
-			is "Citron" or
-				"Ryujinx")
-		{
-			MessageBox.Show(
-				this,
-				LocalizationService.Format(
-					"Main_EmulatorPendingMessage",
-					settings.DefaultEmulator
-				),
-				LocalizationService.Get(
-					"Main_EmulatorPendingTitle"
-				),
-				MessageBoxButton.OK,
-				MessageBoxImage.Information
-			);
-
-			return;
-		}
-
-		var window =
-			new EmulatorFolderWindow
-				{
-					Owner =
-						this
-				};
-
-		window.ShowDialog();
+        var chooser = new EmulatorSelectionWindow(_settingsService.Load().DefaultEmulator) { Owner = this };
+        chooser.ShowDialog();
 	}
 
     private async void CheckUpdatesOnStartup(object sender, RoutedEventArgs e)

@@ -8,8 +8,8 @@
     <sys:String x:Key="Main_Subtitle">Administra partidas guardadas de forma segura con transferencias asistidas y revisión explícita.</sys:String>
     <sys:String x:Key="Main_FolderSwitchTitle">Folder ⇄ Switch</sys:String>
     <sys:String x:Key="Main_FolderSwitchDescription">Compara una carpeta local o remota con las partidas expuestas por DBI y abre ambos lados en Explorer.</sys:String>
-    <sys:String x:Key="Main_EmulatorFolderTitle">Emulador ⇄ Folder</sys:String>
-    <sys:String x:Key="Main_EmulatorFolderDescription">Compara partidas del emulador con el Folder central. Eden ya está disponible; se añadirán Citron y Ryujinx.</sys:String>
+    <sys:String x:Key="Main_EmulatorFolderTitle">Emuladores</sys:String>
+    <sys:String x:Key="Main_EmulatorFolderDescription">Compara las partidas de Eden con el Folder o consulta las de NxEmu.</sys:String>
     <sys:String x:Key="Main_OpenModule">Abrir módulo</sys:String>
     <sys:String x:Key="Main_Settings">⚙ Configuración</sys:String>
     <sys:String x:Key="Main_SwitchUnchecked">Switch: aún no verificado</sys:String>

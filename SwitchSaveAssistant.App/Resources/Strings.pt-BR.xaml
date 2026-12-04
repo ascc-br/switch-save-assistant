@@ -8,8 +8,8 @@
     <sys:String x:Key="Main_Subtitle">Gerencie saves com segurança, transferências assistidas e revisão explícita.</sys:String>
     <sys:String x:Key="Main_FolderSwitchTitle">Folder ⇄ Switch</sys:String>
     <sys:String x:Key="Main_FolderSwitchDescription">Compare uma pasta local ou remota com os saves expostos pelo DBI e abra os dois lados no Explorer.</sys:String>
-    <sys:String x:Key="Main_EmulatorFolderTitle">Emulador ⇄ Folder</sys:String>
-    <sys:String x:Key="Main_EmulatorFolderDescription">Compare saves do emulador com o Folder central. O Eden já está disponível; Citron e Ryujinx serão adicionados.</sys:String>
+    <sys:String x:Key="Main_EmulatorFolderTitle">Emuladores</sys:String>
+    <sys:String x:Key="Main_EmulatorFolderDescription">Compare saves do Eden com o Folder ou consulte os saves do NxEmu.</sys:String>
     <sys:String x:Key="Main_OpenModule">Abrir módulo</sys:String>
     <sys:String x:Key="Main_Settings">⚙ Configurações</sys:String>
     <sys:String x:Key="Main_SwitchUnchecked">Switch: ainda não verificado</sys:String>

@@ -8,8 +8,8 @@
     <sys:String x:Key="Main_Subtitle">Manage saves safely with assisted transfers and explicit review.</sys:String>
     <sys:String x:Key="Main_FolderSwitchTitle">Folder ⇄ Switch</sys:String>
     <sys:String x:Key="Main_FolderSwitchDescription">Compare a local or remote folder with saves exposed by DBI and open both sides in Explorer.</sys:String>
-    <sys:String x:Key="Main_EmulatorFolderTitle">Emulator ⇄ Folder</sys:String>
-    <sys:String x:Key="Main_EmulatorFolderDescription">Compare emulator saves with the central Folder. Eden is available now; Citron and Ryujinx providers are being added.</sys:String>
+    <sys:String x:Key="Main_EmulatorFolderTitle">Emulators</sys:String>
+    <sys:String x:Key="Main_EmulatorFolderDescription">Compare Eden saves with the Folder or browse NxEmu saves.</sys:String>
     <sys:String x:Key="Main_OpenModule">Open module</sys:String>
     <sys:String x:Key="Main_Settings">⚙ Settings</sys:String>
     <sys:String x:Key="Main_SwitchUnchecked">Switch: not checked yet</sys:String>
