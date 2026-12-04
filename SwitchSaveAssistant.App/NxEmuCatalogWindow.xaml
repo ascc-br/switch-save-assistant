@@ -14,13 +14,23 @@
             <TextBlock x:Name="RootPath" TextWrapping="Wrap" Margin="0,0,0,8"/>
         </StackPanel>
         <TextBlock x:Name="Status" DockPanel.Dock="Bottom" Margin="0,10,0,0" TextWrapping="Wrap"/>
-        <DataGrid x:Name="Catalog" IsReadOnly="True" CanUserAddRows="False"
+        <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+            <TextBlock Text="{DynamicResource Profiles_ColumnPlayer}" VerticalAlignment="Center"/>
+            <ComboBox x:Name="Players" Width="160" Margin="8,0" DisplayMemberPath="DisplayName"
+                      SelectionChanged="SelectionChanged"/>
+            <Button x:Name="LinkButton" Content="{DynamicResource Nx_Link}" Padding="10,4"
+                    IsEnabled="False" Click="Link_Click"/>
+            <Button x:Name="UnlinkButton" Content="{DynamicResource Nx_Unlink}" Padding="10,4"
+                    Margin="8,0,0,0" IsEnabled="False" Click="Unlink_Click"/>
+        </WrapPanel>
+        <DataGrid x:Name="Catalog" SelectionMode="Single" SelectionChanged="SelectionChanged" IsReadOnly="True" CanUserAddRows="False"
                   CanUserDeleteRows="False" AutoGenerateColumns="False">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Title ID" Binding="{Binding TitleId}" Width="2*"/>
-                <DataGridTextColumn Header="{DynamicResource Backups_ColumnProfile}" Binding="{Binding Profile}" Width="2*"/>
-                <DataGridTextColumn Header="{DynamicResource Nx_Layout}" Binding="{Binding Layout}" Width="*"/>
-                <DataGridTextColumn Header="{DynamicResource Nx_Files}" Binding="{Binding FileCount}" Width="*"/>
+                <DataGridTextColumn Header="Title ID" Binding="{Binding Entry.TitleId}" Width="2*"/>
+                <DataGridTextColumn Header="{DynamicResource Backups_ColumnProfile}" Binding="{Binding Entry.Profile}" Width="2*"/>
+                <DataGridTextColumn Header="{DynamicResource Profiles_ColumnPlayer}" Binding="{Binding Player}" Width="2*"/>
+                <DataGridTextColumn Header="{DynamicResource Nx_Layout}" Binding="{Binding Entry.Layout}" Width="*"/>
+                <DataGridTextColumn Header="{DynamicResource Nx_Files}" Binding="{Binding Entry.FileCount}" Width="*"/>
             </DataGrid.Columns>
         </DataGrid>
     </DockPanel>

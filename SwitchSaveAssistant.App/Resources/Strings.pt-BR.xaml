@@ -382,6 +382,8 @@ Antes de substituir o destino atual, o app criará e validará um rollback.</sys
     <sys:String x:Key="Nx_Files">Arquivos</sys:String>
     <sys:String x:Key="Nx_Count">Pastas de save encontradas: {0}</sys:String>
     <sys:String x:Key="Nx_Missing">A pasta selecionada não contém uma estrutura de saves do NxEmu.</sys:String>
+    <sys:String x:Key="Nx_Link">Vincular</sys:String>
+    <sys:String x:Key="Nx_Unlink">Desvincular</sys:String>
 </ResourceDictionary>
 
 

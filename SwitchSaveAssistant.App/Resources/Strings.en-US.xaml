@@ -382,6 +382,8 @@ Before replacing the current destination, the app will create and validate a rol
     <sys:String x:Key="Nx_Files">Files</sys:String>
     <sys:String x:Key="Nx_Count">Save folders found: {0}</sys:String>
     <sys:String x:Key="Nx_Missing">The selected folder does not contain NxEmu save storage.</sys:String>
+    <sys:String x:Key="Nx_Link">Link</sys:String>
+    <sys:String x:Key="Nx_Unlink">Unlink</sys:String>
 </ResourceDictionary>
 
 

@@ -99,6 +99,7 @@ public sealed class PlayerProfileLinkService
 					{
 						"Eden",
 						"Switch",
+						"NxEmu",
 						"Citron",
 						"Ryujinx"
 					},
@@ -594,6 +595,13 @@ public sealed class PlayerProfileLinkService
 				)
 			);
 		}
+
+        if (string.Equals(binding.Platform, "NxEmu", StringComparison.OrdinalIgnoreCase) &&
+            (binding.IdentityKind != ProfileIdentityKind.StableId || binding.NativeId.Length != 32 ||
+             !binding.NativeId.All(Uri.IsHexDigit) || binding.NativeId == DeviceProfileId))
+        {
+            throw new ArgumentException("A personal NxEmu profile UUID is required.", nameof(binding));
+        }
 
 		if (
 			string.Equals(

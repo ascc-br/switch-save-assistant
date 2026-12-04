@@ -1,6 +1,9 @@
 namespace SwitchSaveAssistant.Core.Emulators;
 
-public sealed record NxEmuSaveEntry(string TitleId, string Profile, string Layout, int FileCount);
+public sealed record NxEmuSaveEntry(string TitleId, string Profile, string Layout, int FileCount)
+{
+    public string? NativeId { get; init; }
+}
 
 public sealed class NxEmuSaveReader
 {
@@ -20,16 +23,16 @@ public sealed class NxEmuSaveReader
             Array.Reverse(bytes);
             var id = Convert.ToHexString(bytes);
             var name = bytes.All(b => b == 0) ? "Dispositivo" : names.GetValueOrDefault(id, "Perfil sem nome");
-            AddTitles(profile, name, "Legado", false);
+            AddTitles(profile, name, id, "Legado", false);
         }
 
         foreach (var profile in HexDirectories(Path.Combine(saves, "account"), 32))
-            AddTitles(profile, names.GetValueOrDefault(Path.GetFileName(profile), "Perfil sem nome"), "account", true);
+            AddTitles(profile, names.GetValueOrDefault(Path.GetFileName(profile), "Perfil sem nome"), Path.GetFileName(profile).ToUpperInvariant(), "account", true);
 
-        AddTitles(Path.Combine(saves, "device"), "Dispositivo", "device", true);
+        AddTitles(Path.Combine(saves, "device"), "Dispositivo", null, "device", true);
         return result;
 
-        void AddTitles(string parent, string profile, string layout, bool slotZero)
+        void AddTitles(string parent, string profile, string? nativeId, string layout, bool slotZero)
         {
             foreach (var title in HexDirectories(parent, 16))
             {
@@ -43,7 +46,10 @@ public sealed class NxEmuSaveReader
                     IgnoreInaccessible = false
                 };
                 var count = Directory.EnumerateFiles(payload, "*", options).Count();
-                result.Add(new(Path.GetFileName(title).ToUpperInvariant(), profile, layout, count));
+                result.Add(new(Path.GetFileName(title).ToUpperInvariant(), profile, layout, count)
+                {
+                    NativeId = nativeId == "00000000000000000000000000000000" ? null : nativeId
+                });
             }
         }
     }

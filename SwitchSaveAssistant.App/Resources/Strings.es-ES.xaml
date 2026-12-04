@@ -382,6 +382,8 @@ Antes de sustituir el destino actual, la aplicación creará y validará un roll
     <sys:String x:Key="Nx_Files">Archivos</sys:String>
     <sys:String x:Key="Nx_Count">Carpetas de partidas encontradas: {0}</sys:String>
     <sys:String x:Key="Nx_Missing">La carpeta seleccionada no contiene partidas de NxEmu.</sys:String>
+    <sys:String x:Key="Nx_Link">Vincular</sys:String>
+    <sys:String x:Key="Nx_Unlink">Desvincular</sys:String>
 </ResourceDictionary>
 
 

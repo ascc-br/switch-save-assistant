@@ -1,10 +1,35 @@
 using System.Text;
+using SwitchSaveAssistant.Core.Profiles;
 using SwitchSaveAssistant.Core.Emulators;
 
 namespace SwitchSaveAssistant.Tests;
 
 public sealed class NxEmuSaveReaderTests
 {
+    [Fact]
+    public void NxEmuLinksPersistByUuidAndRejectDevice()
+    {
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            var service = new PlayerProfileLinkService(Path.Combine(root.FullName, "profiles.json"));
+            var player = service.CreateProfile("Player");
+            var binding = new PlayerProfileBinding
+            {
+                Platform = "NxEmu", NativeId = "0123456789ABCDEF0123456789ABCDEF",
+                DisplayName = "Local", IdentityKind = ProfileIdentityKind.StableId
+            };
+            service.Bind(player.Id, binding);
+            var resolver = new PlayerProfileResolver(service.Load());
+            Assert.Equal(player.Id, resolver.ResolveProviderNativeId("NxEmu", binding.NativeId).LogicalPlayerId);
+            Assert.Null(resolver.ResolveProviderNativeId("Eden", binding.NativeId).LogicalPlayerId);
+            Assert.Throws<ArgumentException>(() => service.Bind(player.Id, binding with { NativeId = new string('0', 32) }));
+            service.Unbind(player.Id, "NxEmu");
+            Assert.Empty(Assert.Single(service.Load().Profiles).Bindings);
+        }
+        finally { root.Delete(true); }
+    }
+
     [Fact]
     public void RecognizesBothUuidOrdersAndDeviceSlot()
     {
@@ -31,6 +56,9 @@ public sealed class NxEmuSaveReaderTests
             }
 
             var entries = new NxEmuSaveReader().Read(root.FullName);
+            Assert.All(entries.Where(e => e.Profile == "Player"),
+                e => Assert.Equal(Convert.ToHexString(uuid), e.NativeId));
+            Assert.Null(Assert.Single(entries, e => e.Layout == "device").NativeId);
             Assert.Equal(3, entries.Count);
             Assert.Equal(2, entries.Count(e => e.Profile == "Player"));
             Assert.Single(entries, e => e.Profile == "Dispositivo");
