@@ -516,6 +516,20 @@ Antes de substituir o destino atual, o app criará e validará um rollback.</sys
     <sys:String x:Key="GameCatalog_ReviewChanged">Dados alterados desde a revisão. Recarregue e revise novamente.</sys:String>
     <sys:String x:Key="GameCatalog_SavedMappings">{0} associação(ões) registrada(s). Nenhum save foi modificado.</sys:String>
     <sys:String x:Key="GameCatalog_SavedReloadFailed">Associações gravadas, mas não foi possível recarregar o catálogo. Recarregue os dados locais:</sys:String>
+    <sys:String x:Key="GameCatalog_ManageIdentity">Revisar / identificar</sys:String>
+    <sys:String x:Key="GameCatalog_EditIdentity">Editar vínculo</sys:String>
+    <sys:String x:Key="GameCatalog_RemoveIdentity">Remover vínculo</sys:String>
+    <sys:String x:Key="GameCatalog_VerifyNativeId">Verifiquei o Title ID nativo deste save em uma fonte independente.</sys:String>
+    <sys:String x:Key="GameCatalog_ManualIdentityNotice">O nome comercial não prova a identidade do save. Verifique o ID nativo do aplicativo e a plataforma; não use IDs de DLC ou atualizações por suposição. Se o homebrew não possuir ID compatível, deixe-o sem vínculo.</sys:String>
+    <sys:String x:Key="GameCatalog_PreviousId">Vínculo atual: {0}</sys:String>
+    <sys:String x:Key="GameCatalog_ChooseId">Selecione o Title ID verificado (nenhum pré-selecionado).</sys:String>
+    <sys:String x:Key="GameCatalog_EnterId">Informe o Title ID nativo verificado (16 dígitos hexadecimais).</sys:String>
+    <sys:String x:Key="GameCatalog_DemoCaution">Há registro de demo ou indicador desconhecido; confirme a identidade nativa antes de prosseguir.</sys:String>
+    <sys:String x:Key="GameCatalog_ConfirmManualFinal">Registrar o vínculo manual de {0} com {1}? Isso poderá orientar futuras comparações de saves. Nenhum save será modificado agora.</sys:String>
+    <sys:String x:Key="GameCatalog_ConfirmRemoveIdentity">Remover o vínculo manual de {0} com {1}? A identificação automática poderá reaparecer. Nenhum save será modificado.</sys:String>
+    <sys:String x:Key="GameCatalog_RemovedIdentity">Vínculo manual removido. A identificação foi recalculada.</sys:String>
+    <sys:String x:Key="GameCatalog_SavedIdentity">Vínculo manual registrado. A identificação foi recalculada.</sys:String>
+    <sys:String x:Key="GameCatalog_TooManyIdentities">Muitos candidatos para revisão segura nesta janela. Nenhum vínculo foi alterado.</sys:String>
 </ResourceDictionary>
 
 

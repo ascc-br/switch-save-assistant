@@ -516,6 +516,20 @@ Before replacing the current destination, the app will create and validate a rol
     <sys:String x:Key="GameCatalog_ReviewChanged">Data changed since review. Reload and review again.</sys:String>
     <sys:String x:Key="GameCatalog_SavedMappings">{0} mapping(s) recorded. No saves were modified.</sys:String>
     <sys:String x:Key="GameCatalog_SavedReloadFailed">Mappings saved, but the catalog could not be reloaded. Reload local data:</sys:String>
+    <sys:String x:Key="GameCatalog_ManageIdentity">Review / identify</sys:String>
+    <sys:String x:Key="GameCatalog_EditIdentity">Edit mapping</sys:String>
+    <sys:String x:Key="GameCatalog_RemoveIdentity">Remove mapping</sys:String>
+    <sys:String x:Key="GameCatalog_VerifyNativeId">I verified the native Title ID of this save using an independent source.</sys:String>
+    <sys:String x:Key="GameCatalog_ManualIdentityNotice">A commercial name does not prove save identity. Verify the native application ID and platform; do not assume DLC or update IDs. If a homebrew has no compatible ID, leave it unmapped.</sys:String>
+    <sys:String x:Key="GameCatalog_PreviousId">Current mapping: {0}</sys:String>
+    <sys:String x:Key="GameCatalog_ChooseId">Select the verified Title ID (none preselected).</sys:String>
+    <sys:String x:Key="GameCatalog_EnterId">Enter the verified native Title ID (16 hexadecimal digits).</sys:String>
+    <sys:String x:Key="GameCatalog_DemoCaution">A demo or unknown demo flag is present; verify the native identity before continuing.</sys:String>
+    <sys:String x:Key="GameCatalog_ConfirmManualFinal">Register the manual mapping for {0} to {1}? This may guide future save comparisons. No saves will be modified now.</sys:String>
+    <sys:String x:Key="GameCatalog_ConfirmRemoveIdentity">Remove the manual mapping for {0} to {1}? Automatic identification may reappear. No saves will be modified.</sys:String>
+    <sys:String x:Key="GameCatalog_RemovedIdentity">Manual mapping removed. Identification recalculated.</sys:String>
+    <sys:String x:Key="GameCatalog_SavedIdentity">Manual mapping registered. Identification recalculated.</sys:String>
+    <sys:String x:Key="GameCatalog_TooManyIdentities">Too many candidates to review safely in this window. No mapping was changed.</sys:String>
 </ResourceDictionary>
 
 

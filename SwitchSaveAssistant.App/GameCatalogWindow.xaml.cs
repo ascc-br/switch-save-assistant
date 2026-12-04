@@ -308,6 +308,11 @@ public partial class GameCatalogWindow : Window
         var available = _operation is null && _view?.Folder is not null;
         ConfirmOne.IsEnabled = available && GameList.SelectedItem is DisplayRow row && Eligible(row);
         ConfirmBatch.IsEnabled = available && VisibleCandidates().Length > 0;
+        var item = GameList.SelectedItem as DisplayRow;
+        var manual = item is not null && _view?.Manual.Any(m => string.Equals(m.GameName, item.Name, StringComparison.OrdinalIgnoreCase)) == true;
+        ManageIdentity.IsEnabled = available && item is not null && (manual || item.Row.State is TitleDbCoverageState.ReviewRequired or TitleDbCoverageState.NoMatch);
+        ManageIdentity.Content = T(manual ? "EditIdentity" : "ManageIdentity");
+        RemoveIdentity.IsEnabled = available && manual;
     }
 
     private async void ConfirmOne_Click(object sender, RoutedEventArgs e)
@@ -401,6 +406,132 @@ public partial class GameCatalogWindow : Window
             Present(view);
             SearchBox.Clear(); StateFilter.SelectedIndex = 1;
             StatusText.Text = F("SavedMappings", selected.Length);
+        }
+        catch (Exception ex)
+        {
+            _view = null;
+            StatusText.Text = T(committed ? "SavedReloadFailed" : "Error") + " " + ex.Message;
+        }
+        finally
+        {
+            _operation = null; SetBusy(false);
+            if (_closing) Close();
+        }
+    }
+
+    private async void ManageIdentity_Click(object sender, RoutedEventArgs e)
+    {
+        if (_operation is not null || _view is not { Folder: not null } reviewed || GameList.SelectedItem is not DisplayRow item) return;
+        var manual = reviewed.Manual.SingleOrDefault(m => string.Equals(m.GameName, item.Name, StringComparison.OrdinalIgnoreCase));
+        if (manual is null && item.Row.State is not (TitleDbCoverageState.ReviewRequired or TitleDbCoverageState.NoMatch)) return;
+        var dialog = new Window { Owner = this, Title = T(manual is null ? "ManageIdentity" : "EditIdentity"), Width = 680, Height = 560,
+            MinWidth = 420, MinHeight = 400, WindowStartupLocation = WindowStartupLocation.CenterOwner, ShowInTaskbar = false };
+        var layout = new DockPanel { Margin = new Thickness(14), LastChildFill = true };
+        dialog.Content = layout;
+        var footer = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
+        var verified = new CheckBox { Content = DetailLine(T("VerifyNativeId")), Margin = new Thickness(0, 4, 0, 8) };
+        footer.Children.Add(verified);
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+        buttons.Children.Add(new Button { Content = T("Cancel"), IsCancel = true, Padding = new Thickness(12, 5, 12, 5), Margin = new Thickness(0, 0, 8, 0) });
+        var accept = new Button { Content = T("ConfirmSelection"), IsEnabled = false, Padding = new Thickness(12, 5, 12, 5) };
+        buttons.Children.Add(accept); footer.Children.Add(buttons);
+        DockPanel.SetDock(footer, Dock.Bottom); layout.Children.Add(footer);
+        var content = new StackPanel();
+        content.Children.Add(DetailLine(item.Name, true));
+        content.Children.Add(DetailLine(T("ManualIdentityNotice"), brush: "SystemFillColorCautionBrush"));
+        if (manual is not null) content.Children.Add(DetailLine(F("PreviousId", manual.TitleId)));
+        var groups = item.Row.Candidates.GroupBy(c => c.Game.TitleId, StringComparer.OrdinalIgnoreCase).ToArray();
+        if (manual is null && (groups.Length > 100 || item.Row.Candidates.Count > 200))
+        {
+            MessageBox.Show(this, T("TooManyIdentities"), T("Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        var choices = new List<RadioButton>();
+        TextBox? input = null;
+        if (manual is null && groups.Length > 0)
+        {
+            content.Children.Add(DetailLine(T("ChooseId"), true));
+            foreach (var group in groups)
+            {
+                var card = new StackPanel();
+                card.Children.Add(DetailLine(group.Key, true));
+                foreach (var name in group.Select(c => c.Game.Name).Distinct()) card.Children.Add(DetailLine(name));
+                if (group.Any(c => c.Game.IsDemo != false)) card.Children.Add(DetailLine(T("DemoCaution"), brush: "SystemFillColorCautionBrush"));
+                var radio = new RadioButton { Content = card, Tag = group.Key, GroupName = "Identity", Margin = new Thickness(0, 4, 0, 4) };
+                choices.Add(radio); content.Children.Add(radio);
+            }
+        }
+        else
+        {
+            content.Children.Add(DetailLine(T("EnterId"), true));
+            input = new TextBox { MaxLength = 16, CharacterCasing = CharacterCasing.Upper, Margin = new Thickness(0, 4, 0, 8) };
+            System.Windows.Automation.AutomationProperties.SetName(input, T("EnterId"));
+            content.Children.Add(input);
+        }
+        if (item.Row.Local.Evidence.Count > 0)
+        {
+            content.Children.Add(DetailLine(T("Evidence"), true));
+            foreach (var evidence in item.Row.Local.Evidence.Take(20))
+                content.Children.Add(DetailLine($"{evidence.TitleId} · {evidence.Name} · {evidence.Kind}"));
+        }
+        layout.Children.Add(new ScrollViewer { Content = content, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+        string? Chosen() => input?.Text.Trim().ToUpperInvariant() ?? choices.FirstOrDefault(r => r.IsChecked == true)?.Tag as string;
+        void Update()
+        {
+            var candidateId = Chosen();
+            accept.IsEnabled = verified.IsChecked == true && candidateId is { Length: 16 } && candidateId.All(Uri.IsHexDigit) &&
+                candidateId != "0000000000000000" && candidateId != manual?.TitleId;
+        }
+        foreach (var radio in choices) radio.Checked += (_, _) => { verified.IsChecked = false; Update(); };
+        if (input is not null) input.TextChanged += (_, _) => { verified.IsChecked = false; Update(); };
+        verified.Checked += (_, _) => Update(); verified.Unchecked += (_, _) => Update();
+        accept.Click += (_, _) => { if (accept.IsEnabled) dialog.DialogResult = true; };
+        if (dialog.ShowDialog() != true || Chosen() is not { } id) return;
+        if (MessageBox.Show(this, F("ConfirmManualFinal", item.Name, id), T("Title"), MessageBoxButton.YesNo,
+            MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        await SaveIdentity(reviewed, item, id);
+    }
+
+    private async void RemoveIdentity_Click(object sender, RoutedEventArgs e)
+    {
+        if (_operation is not null || _view is not { Folder: not null } reviewed || GameList.SelectedItem is not DisplayRow item) return;
+        var mapping = reviewed.Manual.SingleOrDefault(m => string.Equals(m.GameName, item.Name, StringComparison.OrdinalIgnoreCase));
+        if (mapping is null || MessageBox.Show(this, F("ConfirmRemoveIdentity", mapping.GameName, mapping.TitleId), T("Title"),
+            MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        await SaveIdentity(reviewed, item, null);
+    }
+
+    private async Task SaveIdentity(CatalogView reviewed, DisplayRow item, string? id)
+    {
+        using var cancellation = new CancellationTokenSource();
+        _operation = cancellation;
+        SetBusy(true); CancelButton.IsEnabled = false;
+        StatusText.Text = T("SavingMappings");
+        var committed = false;
+        var changedMessage = T("ReviewChanged");
+        try
+        {
+            var view = await Task.Run(() =>
+            {
+                var context = ReadContext();
+                var current = ReadView(context, cancellation.Token);
+                var fresh = current.Rows.SingleOrDefault(r => string.Equals(r.Local.GameName, item.Name, StringComparison.OrdinalIgnoreCase));
+                if (context.Folder is not { } folder || !string.Equals(folder, reviewed.Folder, StringComparison.OrdinalIgnoreCase) ||
+                    !current.Manual.SequenceEqual(reviewed.Manual) || fresh is null || fresh.State != item.Row.State ||
+                    !fresh.Candidates.SequenceEqual(item.Row.Candidates) || fresh.Local.State != item.Row.Local.State ||
+                    fresh.Local.TitleId != item.Row.Local.TitleId ||
+                    JsonSerializer.Serialize(fresh.Local.Evidence) != JsonSerializer.Serialize(item.Row.Local.Evidence))
+                    throw new InvalidOperationException(changedMessage);
+                var updated = TitleDbMappingManagement.Plan(current.Sources, current.Counts.Keys, current.Evidence, current.Manual, item.Name, id);
+                cancellation.Token.ThrowIfCancellationRequested();
+                new NxEmuFolderMappingStore().SaveIfUnchanged(folder, current.Manual, updated, context.ProtectedRoots);
+                committed = true;
+                return ReadView(context, CancellationToken.None);
+            });
+            Present(view);
+            SearchBox.Clear(); StateFilter.SelectedIndex = 0;
+            GameList.SelectedItem = _rows.FirstOrDefault(r => r.Name == item.Name);
+            StatusText.Text = T(id is null ? "RemovedIdentity" : "SavedIdentity");
         }
         catch (Exception ex)
         {

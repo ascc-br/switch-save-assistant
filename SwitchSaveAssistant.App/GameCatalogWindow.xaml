@@ -102,8 +102,14 @@
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Top" Margin="0,0,0,5">
                         <TextBlock Text="{DynamicResource GameCatalog_Details}" FontSize="17" FontWeight="SemiBold"/>
-                        <Button x:Name="ConfirmOne" Content="{DynamicResource GameCatalog_ConfirmOne}" Click="ConfirmOne_Click"
-                                HorizontalAlignment="Left" Padding="9,5" Margin="0,5,0,0" IsEnabled="False"/>
+                        <WrapPanel Margin="0,5,0,0">
+                            <Button x:Name="ConfirmOne" Content="{DynamicResource GameCatalog_ConfirmOne}" Click="ConfirmOne_Click"
+                                    Padding="9,5" Margin="0,0,5,4" IsEnabled="False"/>
+                            <Button x:Name="ManageIdentity" Content="{DynamicResource GameCatalog_ManageIdentity}" Click="ManageIdentity_Click"
+                                    Padding="9,5" Margin="0,0,5,4" IsEnabled="False"/>
+                            <Button x:Name="RemoveIdentity" Content="{DynamicResource GameCatalog_RemoveIdentity}" Click="RemoveIdentity_Click"
+                                    Padding="9,5" Margin="0,0,5,4" IsEnabled="False"/>
+                        </WrapPanel>
                     </StackPanel>
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <StackPanel x:Name="DetailPanel"/>
