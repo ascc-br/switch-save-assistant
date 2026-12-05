@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{DynamicResource App_Name}"
         Width="960"
-        Height="620"
+        Height="720"
         MinWidth="780"
         MinHeight="520"
         WindowStartupLocation="CenterScreen">
@@ -12,7 +12,7 @@
         VerticalScrollBarVisibility="Auto"
         HorizontalScrollBarVisibility="Disabled">
 
-        <Grid Margin="28">
+        <Grid Margin="24">
 
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -37,21 +37,18 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-
                     <StackPanel>
 
                         <TextBlock
                             Text="{DynamicResource App_Name}"
                             FontSize="30"
+                            TextWrapping="Wrap"
                             FontWeight="SemiBold"/>
 
                         <TextBlock
                             Margin="0,8,0,0"
                             FontSize="15"
+                            TextWrapping="Wrap"
                             Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                             Text="{DynamicResource Main_Subtitle}"/>
 
@@ -61,15 +58,6 @@
                             Background="{DynamicResource SystemFillColorAttentionBackgroundBrush}" CornerRadius="18">
                         <TextBlock Text="🎮" FontSize="34" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
-
-                    <WrapPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,14,0,0">
-                        <Button Height="38" Margin="0,0,8,4" Padding="12,0"
-                                Content="{DynamicResource Profiles_OpenManager}" Click="OpenProfiles_Click"/>
-                        <Button Height="38" Margin="0,0,8,4" Padding="12,0"
-                                Content="{DynamicResource GameCatalog_Title}" Click="OpenGameCatalog_Click"/>
-                        <Button Height="38" Margin="0,0,8,4" Padding="12,0"
-                                Content="{DynamicResource Main_Settings}" Click="OpenSettings_Click"/>
-                    </WrapPanel>
 
                 </Grid>
 
@@ -85,7 +73,7 @@
 
                 <Border
                     Grid.Column="0"
-                    MinHeight="260"
+                    MinHeight="220"
                     Padding="22"
                     Style="{DynamicResource AssistantCardSurfaceStyle}"
                     BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
@@ -135,11 +123,25 @@
                             Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                             Text="{DynamicResource Main_FolderSwitchDescription}"/>
 
+                        <Grid Grid.Row="2" Margin="0,12,0,0" VerticalAlignment="Bottom">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Ellipse Width="9" Height="9" Margin="0,0,8,0"
+                                     Fill="{DynamicResource SystemFillColorNeutralBrush}"
+                                     VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="1" TextWrapping="Wrap"
+                                       VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                       Text="{DynamicResource Main_SwitchUnchecked}"/>
+                        </Grid>
+
                         <Button
                             Grid.Row="3"
                             Width="150"
                             Height="38"
-                            Margin="0,24,0,0"
+                            Margin="0,18,0,0"
                             HorizontalAlignment="Left"
                             Content="{DynamicResource Main_OpenModule}"
                             Click="OpenFolderSwitch_Click"/>
@@ -150,7 +152,7 @@
 
                 <Border
                     Grid.Column="2"
-                    MinHeight="260"
+                    MinHeight="220"
                     Padding="22"
                     Style="{DynamicResource AssistantCardSurfaceStyle}"
                     BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
@@ -200,7 +202,7 @@
                             Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                             Text="{DynamicResource Main_EmulatorFolderDescription}"/>
 
-                        <StackPanel Grid.Row="3" Margin="0,24,0,0" Orientation="Horizontal"
+                        <StackPanel Grid.Row="3" Margin="0,18,0,0" Orientation="Horizontal"
                                     HorizontalAlignment="Left">
                             <Button x:Name="OpenEmulatorButton" Height="38" MinWidth="140" Padding="10,0"
                                     IsEnabled="False" Click="OpenEmulatorFolder_Click">
@@ -224,31 +226,100 @@
 
             </Grid>
 
-            <Border
-                Grid.Row="4"
-                Padding="14,10"
-                Style="{DynamicResource AssistantCardSurfaceStyle}"
-                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="14">
-
-                <StackPanel Orientation="Horizontal">
-
-                    <Ellipse
-                        Width="9"
-                        Height="9"
-                        Fill="{DynamicResource SystemFillColorNeutralBrush}"
-                        Margin="0,0,8,0"
-                        VerticalAlignment="Center"/>
-
-                    <TextBlock
-                        VerticalAlignment="Center"
-                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                        Text="{DynamicResource Main_SwitchUnchecked}"/>
-
-                </StackPanel>
-
-            </Border>
+            <!-- Secondary actions share one row and equal column widths. -->
+            <Grid Grid.Row="4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="18"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="18"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Padding="18" MinHeight="156"
+                        Style="{DynamicResource AssistantCardSurfaceStyle}"
+                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1" CornerRadius="16">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="👤" FontSize="20" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="1" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"
+                                       VerticalAlignment="Center" Text="{DynamicResource Profiles_Title}"/>
+                        </Grid>
+                        <TextBlock Grid.Row="1" Margin="0,8,0,0" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                   Text="{DynamicResource Main_ProfilesDescription}"/>
+                        <Button Grid.Row="2" Margin="0,14,0,0" Height="36" Padding="16,0"
+                                HorizontalAlignment="Left" Content="{DynamicResource Main_OpenSection}"
+                                AutomationProperties.Name="{DynamicResource Profiles_Title}"
+                                Click="OpenProfiles_Click"/>
+                    </Grid>
+                </Border>
+                <Border Grid.Column="2" Padding="18" MinHeight="156"
+                        Style="{DynamicResource AssistantCardSurfaceStyle}"
+                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1" CornerRadius="16">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="📚" FontSize="20" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="1" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"
+                                       VerticalAlignment="Center" Text="{DynamicResource GameCatalog_Title}"/>
+                        </Grid>
+                        <TextBlock Grid.Row="1" Margin="0,8,0,0" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                   Text="{DynamicResource Main_CatalogDescription}"/>
+                        <Button Grid.Row="2" Margin="0,14,0,0" Height="36" Padding="16,0"
+                                HorizontalAlignment="Left" Content="{DynamicResource Main_OpenSection}"
+                                AutomationProperties.Name="{DynamicResource GameCatalog_Title}"
+                                Click="OpenGameCatalog_Click"/>
+                    </Grid>
+                </Border>
+                <Border Grid.Column="4" Padding="18" MinHeight="156"
+                        Style="{DynamicResource AssistantCardSurfaceStyle}"
+                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1" CornerRadius="16">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="⚙" FontSize="20" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="1" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"
+                                       VerticalAlignment="Center" Text="{DynamicResource Settings_Title}"/>
+                        </Grid>
+                        <TextBlock Grid.Row="1" Margin="0,8,0,0" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                   Text="{DynamicResource Main_SettingsDescription}"/>
+                        <Button Grid.Row="2" Margin="0,14,0,0" Height="36" Padding="16,0"
+                                HorizontalAlignment="Left" Content="{DynamicResource Main_OpenSection}"
+                                AutomationProperties.Name="{DynamicResource Settings_Title}"
+                                Click="OpenSettings_Click"/>
+                    </Grid>
+                </Border>
+            </Grid>
 
             <Border x:Name="UpdateBanner" Grid.Row="5" Visibility="Collapsed" Margin="0,12,0,0" Padding="14"
                     Style="{DynamicResource AssistantCardSurfaceStyle}"

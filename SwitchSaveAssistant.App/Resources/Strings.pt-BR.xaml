@@ -11,6 +11,10 @@
     <sys:String x:Key="Main_EmulatorFolderTitle">Emuladores</sys:String>
     <sys:String x:Key="Main_EmulatorFolderDescription">Compare saves do Eden com o Folder ou consulte os saves do NxEmu.</sys:String>
     <sys:String x:Key="Main_OpenModule">Abrir módulo</sys:String>
+    <sys:String x:Key="Main_ProfilesDescription">Gerencie perfis e vínculos entre os jogadores.</sys:String>
+    <sys:String x:Key="Main_CatalogDescription">Identifique jogos, consulte metadados e miniaturas.</sys:String>
+    <sys:String x:Key="Main_SettingsDescription">Ajuste pastas, aparência e preferências do aplicativo.</sys:String>
+    <sys:String x:Key="Main_OpenSection">Abrir</sys:String>
     <sys:String x:Key="Main_Settings">⚙ Configurações</sys:String>
     <sys:String x:Key="Main_SwitchUnchecked">Switch: ainda não verificado</sys:String>
     <sys:String x:Key="Main_EmulatorPendingTitle">Provider do emulador ainda indisponível</sys:String>
