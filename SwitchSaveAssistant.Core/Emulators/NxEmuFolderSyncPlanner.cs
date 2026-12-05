@@ -88,7 +88,7 @@ public sealed class NxEmuFolderSyncPlanner
         Paths.Equals(previous.SourcePath, current.SourcePath) && Paths.Equals(previous.DestinationPath, current.DestinationPath) &&
         Same(previous.SourceManifest, current.SourceManifest) && Same(previous.DestinationManifest, current.DestinationManifest);
 
-    private static IReadOnlyDictionary<string, string> Snapshot(string root, CancellationToken token)
+    internal static IReadOnlyDictionary<string, string> Snapshot(string root, CancellationToken token)
     {
         NxEmuFolderCatalogService.RequireSafeDirectory(new DirectoryInfo(root));
         var files = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -137,12 +137,12 @@ public sealed class NxEmuFolderSyncPlanner
         }
     }
 
-    private static bool Same(IReadOnlyDictionary<string, string> a, IReadOnlyDictionary<string, string> b) =>
+    internal static bool Same(IReadOnlyDictionary<string, string> a, IReadOnlyDictionary<string, string> b) =>
         a.Count == b.Count && a.All(item => b.TryGetValue(item.Key, out var hash) && Paths.Equals(item.Value, hash));
     private static bool Hex(string? value, int length) => value is not null && value.Length == length && value.All(Uri.IsHexDigit);
     private static string ReverseId(string id) => Convert.ToHexString(Convert.FromHexString(id).Reverse().ToArray());
-    private static string Normalize(string path) => Path.IsPathFullyQualified(path)
+    internal static string Normalize(string path) => Path.IsPathFullyQualified(path)
         ? Path.TrimEndingDirectorySeparator(Path.GetFullPath(path)) : throw new InvalidDataException("Expected an absolute path.");
-    private static bool Contains(string root, string child) => Paths.Equals(root, child) ||
+    internal static bool Contains(string root, string child) => Paths.Equals(root, child) ||
         child.StartsWith(Path.EndsInDirectorySeparator(root) ? root : root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
 }
