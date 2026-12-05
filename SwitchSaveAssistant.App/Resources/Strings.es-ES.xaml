@@ -530,6 +530,24 @@ Antes de sustituir el destino actual, la aplicación creará y validará un roll
     <sys:String x:Key="GameCatalog_RemovedIdentity">Vínculo manual eliminado. Identificación recalculada.</sys:String>
     <sys:String x:Key="GameCatalog_SavedIdentity">Vínculo manual registrado. Identificación recalculada.</sys:String>
     <sys:String x:Key="GameCatalog_TooManyIdentities">Demasiados candidatos para revisar de forma segura en esta ventana. No se modificó ningún vínculo.</sys:String>
+    <sys:String x:Key="GameCatalog_Presentation">Presentación del juego</sys:String>
+    <sys:String x:Key="GameCatalog_FolderName">Carpeta original: {0}</sys:String>
+    <sys:String x:Key="GameCatalog_CustomImage">Imagen personalizada local</sys:String>
+    <sys:String x:Key="GameCatalog_NoCustomImage">Sin imagen personalizada</sys:String>
+    <sys:String x:Key="GameCatalog_PresentationError">Biblioteca de imágenes no disponible.</sys:String>
+    <sys:String x:Key="GameCatalog_ImportImage">Importar imagen</sys:String>
+    <sys:String x:Key="GameCatalog_ReplaceImage">Sustituir imagen</sys:String>
+    <sys:String x:Key="GameCatalog_RemoveImage">Eliminar imagen</sys:String>
+    <sys:String x:Key="GameCatalog_PresentationOnly">La edición solo cambia el nombre mostrado en este catálogo. La imagen se comparte por Title ID y no cambia automáticamente. No se modifican vínculos ni partidas guardadas.</sys:String>
+    <sys:String x:Key="GameCatalog_PreferenceError">Preferencia no válida o inaccesible; conservada sin cambios.</sys:String>
+    <sys:String x:Key="GameCatalog_DefaultEdition">Presentación predeterminada (nombre de Folder)</sys:String>
+    <sys:String x:Key="GameCatalog_StaleEdition">Edición preferida no disponible: NSU {0}. Se usa el nombre de Folder.</sys:String>
+    <sys:String x:Key="GameCatalog_PreferredEdition">Edición preferida: NSU {0}</sys:String>
+    <sys:String x:Key="GameCatalog_ChooseEdition">Elegir edición</sys:String>
+    <sys:String x:Key="GameCatalog_ResetEdition">Restaurar nombre predeterminado</sys:String>
+    <sys:String x:Key="GameCatalog_ConfirmRemoveImage">¿Eliminar la imagen personalizada de {0} ({1})? La imagen anterior se archivará y puede reaparecer el icono predeterminado.</sys:String>
+    <sys:String x:Key="GameCatalog_ConfirmResetEdition">¿Restaurar la presentación predeterminada de {0} ({1})? El vínculo de identidad no cambiará.</sys:String>
+    <sys:String x:Key="GameCatalog_ConfirmEdition">¿Guardar la edición preferida de {0} ({1})? Solo cambiará el nombre mostrado.</sys:String>
 </ResourceDictionary>
 
 

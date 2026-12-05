@@ -15,10 +15,11 @@ public partial class GameCatalogWindow : Window
     private sealed record Context(string? Folder, TitleDbIndexStore Store, string[] ProtectedRoots);
     private sealed record CatalogView(TitleDbSnapshot[] Sources, IReadOnlyList<RegionalTitleDbRow> Rows,
         IReadOnlyDictionary<string, int> Counts, string? Folder,
-        IReadOnlyList<NxEmuFolderGameMapping> Manual, IReadOnlyList<GameIdentityEvidence> Evidence);
-    private sealed record DisplayRow(RegionalTitleDbRow Row, string Name, string Identifier, string Status, BitmapSource? Icon)
+        IReadOnlyList<NxEmuFolderGameMapping> Manual, IReadOnlyList<GameIdentityEvidence> Evidence, string[] ProtectedRoots);
+    private sealed record DisplayRow(RegionalTitleDbRow Row, string Name, string Identifier, string Status, BitmapSource? Icon, string? PreferredRecord, string? PreferredName, bool PreferenceError)
     {
         public string StateKey => Row.State.ToString();
+        public string DisplayName => PreferredName ?? Name;
     }
     private CatalogView? _view;
     private DisplayRow[] _rows = [];
@@ -60,7 +61,7 @@ public partial class GameCatalogWindow : Window
     {
         var sources = Enum.GetValues<TitleDbRegion>().Select(context.Store.Load).OfType<TitleDbSnapshot>().ToArray();
         token.ThrowIfCancellationRequested();
-        if (context.Folder is not { } folder) return new(sources, [], new Dictionary<string, int>(), null, [], []);
+        if (context.Folder is not { } folder) return new(sources, [], new Dictionary<string, int>(), null, [], [], context.ProtectedRoots);
         var discovered = new NxEmuFolderCatalogService().Read(folder, []);
         var manual = new NxEmuFolderMappingStore().Load(folder);
         var evidence = new SharedGameCatalogStore(context.ProtectedRoots).Load();
@@ -69,7 +70,7 @@ public partial class GameCatalogWindow : Window
         var counts = discovered.Games.GroupBy(g => g.GameName, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => g.Count(), StringComparer.OrdinalIgnoreCase);
         token.ThrowIfCancellationRequested();
-        return new(sources, rows, counts, folder, manual, evidence);
+        return new(sources, rows, counts, folder, manual, evidence, context.ProtectedRoots);
     }
 
     private async void Window_Loaded(object sender, RoutedEventArgs e)
@@ -143,6 +144,7 @@ public partial class GameCatalogWindow : Window
         RefreshBr.IsEnabled = RefreshUs.IsEnabled = ReloadButton.IsEnabled = !busy;
         SearchBox.IsEnabled = StateFilter.IsEnabled = GameList.IsEnabled = !busy;
         CancelButton.IsEnabled = busy;
+        DetailPanel.IsEnabled = !busy;
         AllCount.IsEnabled = ExistingCount.IsEnabled = CandidateCount.IsEnabled = ReviewCount.IsEnabled = MissingCount.IsEnabled = !busy;
         UpdateActions();
     }
@@ -150,6 +152,9 @@ public partial class GameCatalogWindow : Window
     private void Present(CatalogView view)
     {
         _sources = view.Sources;
+        GamePresentationPreferences? preferences = null;
+        try { preferences = new GamePresentationPreferences(view.ProtectedRoots); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { }
         var loadedIcons = new Dictionary<string, BitmapSource?>(StringComparer.OrdinalIgnoreCase);
         _rows = view.Rows.Select(row =>
         {
@@ -160,14 +165,28 @@ public partial class GameCatalogWindow : Window
             {
                 if (!loadedIcons.TryGetValue(id, out icon) && loadedIcons.Count < 128)
                 {
-                    icon = SharedGameIconCache.Load(id, []);
+                    icon = SharedGameIconCache.Load(id, [], view.ProtectedRoots);
                     loadedIcons[id] = icon;
                 }
             }
             var identifier = id is not null && row.State != TitleDbCoverageState.Existing ? F("UnconfirmedId", id) :
                 id ?? F("Ids", row.DistinctIds);
             var status = row.State == TitleDbCoverageState.NoMatch && _sources.Length == 0 ? T("NotSearched") : T(row.State.ToString());
-            return new DisplayRow(row, row.Local.GameName, identifier, StateSymbol(row.State) + status, icon);
+            string? preferred = null;
+            string? preferredName = null;
+            var preferenceError = false;
+            if (row.State == TitleDbCoverageState.Existing && row.Local.TitleId is { } confirmed)
+            {
+                try
+                {
+                    if (preferences is null) throw new IOException("Presentation storage unavailable.");
+                    preferred = preferences.Load(confirmed);
+                    preferredName = GamePresentationPreferences.Resolve(confirmed, preferred, view.Sources)?.Name;
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+                { preferenceError = true; }
+            }
+            return new DisplayRow(row, row.Local.GameName, identifier, StateSymbol(row.State) + status, icon, preferred, preferredName, preferenceError);
         }).ToArray();
         int Count(TitleDbCoverageState state) => view.Rows.Where(r => r.State == state).Sum(r => view.Counts[r.Local.GameName]);
         SummaryText.Text = view.Folder is null ? T("NoFolder") : "";
@@ -192,7 +211,7 @@ public partial class GameCatalogWindow : Window
             3 => TitleDbCoverageState.ReviewRequired, 4 => TitleDbCoverageState.NoMatch, _ => null
         };
         bool Match(string? text) => text?.Contains(term, StringComparison.OrdinalIgnoreCase) == true;
-        var visible = _rows.Where(r => (state is null || r.Row.State == state) && (term.Length == 0 || Match(r.Name) ||
+        var visible = _rows.Where(r => (state is null || r.Row.State == state) && (term.Length == 0 || Match(r.Name) || Match(r.PreferredName) ||
             Match(r.Row.Local.TitleId) || r.Row.Candidates.Any(c => Match(c.Game.Name) || Match(c.Game.TitleId)))).ToArray();
         GameList.ItemsSource = visible;
         VisibleText.Text = F("Visible", visible.Length, _rows.Length);
@@ -260,13 +279,17 @@ public partial class GameCatalogWindow : Window
         DetailPanel.Children.Clear();
         if (GameList.SelectedItem is not DisplayRow item) { DetailPanel.Children.Add(DetailLine(T("Select"))); return; }
         var row = item.Row;
-        DetailPanel.Children.Add(DetailLine(item.Name, true));
+        DetailPanel.Children.Add(DetailLine(item.DisplayName, true));
+        if (item.PreferredName is not null && item.PreferredName != item.Name)
+            DetailPanel.Children.Add(DetailLine(F("FolderName", item.Name), brush: "TextFillColorSecondaryBrush"));
         DetailPanel.Children.Add(DetailLine(item.Status, true, StateBrush(row.State)));
         DetailPanel.Children.Add(DetailLine(item.Identifier));
         DetailPanel.Children.Add(DetailLine(T("LocalState_" + row.Local.State), brush: "TextFillColorSecondaryBrush"));
         var candidates = row.Candidates;
         if (row.State == TitleDbCoverageState.Existing && row.Local.TitleId is { } id)
             candidates = _sources.SelectMany(s => s.FindByTitleId(id).Select(g => new RegionalTitleDbCandidate(s.Region, g))).ToArray();
+        if (row.State == TitleDbCoverageState.Existing && row.Local.TitleId is { } confirmedId && _view is { } view)
+            ShowPresentation(item, confirmedId, view, candidates);
         if (candidates.Count > 0)
         {
             var groups = candidates.GroupBy(c => (c.Game.TitleId, c.Game.SourceRecordId)).ToArray();
@@ -299,6 +322,120 @@ public partial class GameCatalogWindow : Window
                 content.Children.Add(DetailLine($"{evidence.TitleId} · {evidence.Name} · {evidence.Kind}"));
             DetailPanel.Children.Add(DetailCard(content));
         }
+    }
+
+    private void ShowPresentation(DisplayRow item, string id, CatalogView view, IReadOnlyList<RegionalTitleDbCandidate> candidates)
+    {
+        var content = new StackPanel();
+        content.Children.Add(DetailLine(T("Presentation"), true));
+        FrameworkElement image = item.Icon is null ? SharedGameIconCache.Create(null) : new Image
+        { Source = item.Icon, Width = 64, Height = 64, Stretch = System.Windows.Media.Stretch.Uniform };
+        var actions = new WrapPanel { Margin = new Thickness(0, 3, 0, 3) };
+        Button CreateAction(string key, Action handler, bool enabled = true)
+        {
+            var button = new Button { Content = T(key), Padding = new Thickness(8, 4, 8, 4),
+                Margin = new Thickness(0, 0, 5, 4), IsEnabled = enabled };
+            button.Click += (_, _) => handler();
+            return button;
+        }
+        var library = new SharedGameIconLibrary(protectedRoots: view.ProtectedRoots);
+        var custom = false;
+        var safe = true;
+        try { custom = library.HasCustomFile(id); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+        { safe = false; }
+        var info = DetailLine(T(!safe ? "PresentationError" : custom ? "CustomImage" : "NoCustomImage"));
+        info.VerticalAlignment = VerticalAlignment.Center; info.Margin = new Thickness(8, 0, 0, 0);
+        // DockPanel allows the label to wrap within the details column.
+        var imageRow = new DockPanel { LastChildFill = true, Margin = new Thickness(0, 4, 0, 4) };
+        DockPanel.SetDock(image, Dock.Left); imageRow.Children.Add(image); imageRow.Children.Add(info);
+        content.Children.Add(imageRow);
+        actions.Children.Add(CreateAction(custom ? "ReplaceImage" : "ImportImage", () => ManageArtwork(item, id, false), safe));
+        actions.Children.Add(CreateAction("RemoveImage", () => ManageArtwork(item, id, true), safe && custom));
+        content.Children.Add(actions);
+        content.Children.Add(DetailLine(T("PresentationOnly"), brush: "TextFillColorSecondaryBrush"));
+        var editions = candidates.Select(c => c.Game.SourceRecordId).Distinct()
+            .Select(nsu => GamePresentationPreferences.Resolve(id, nsu, view.Sources)).OfType<TitleDbGameRecord>().ToArray();
+        if (item.PreferenceError) content.Children.Add(DetailLine(T("PreferenceError"), brush: "SystemFillColorCautionBrush"));
+        else
+        {
+            content.Children.Add(DetailLine(item.PreferredRecord is null ? T("DefaultEdition") : item.PreferredName is null ?
+                F("StaleEdition", item.PreferredRecord) : F("PreferredEdition", item.PreferredRecord), true));
+            var editionActions = new WrapPanel();
+            editionActions.Children.Add(CreateAction("ChooseEdition", () => ManageEdition(item, id, editions, false), editions.Length > 0 && editions.Length <= 100));
+            editionActions.Children.Add(CreateAction("ResetEdition", () => ManageEdition(item, id, editions, true), item.PreferredRecord is not null));
+            content.Children.Add(editionActions);
+        }
+        DetailPanel.Children.Add(DetailCard(content));
+    }
+
+    private Context CurrentPresentationContext(DisplayRow item, string id)
+    {
+        if (_operation is not null || _view is not { Folder: not null } view || item.Row.State != TitleDbCoverageState.Existing ||
+            item.Row.Local.TitleId != id) throw new InvalidOperationException(T("ReviewChanged"));
+        var context = ReadContext();
+        if (!string.Equals(context.Folder, view.Folder, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException(T("ReviewChanged"));
+        var current = ReadView(context, CancellationToken.None);
+        if (!current.Rows.Any(r => r.Local.GameName == item.Name && r.State == TitleDbCoverageState.Existing && r.Local.TitleId == id))
+            throw new InvalidOperationException(T("ReviewChanged"));
+        return context;
+    }
+
+    private void ManageArtwork(DisplayRow item, string id, bool remove)
+    {
+        try
+        {
+            var context = CurrentPresentationContext(item, id);
+            var library = new SharedGameIconLibrary(protectedRoots: context.ProtectedRoots);
+            if (remove)
+            {
+                if (MessageBox.Show(this, F("ConfirmRemoveImage", item.Name, id), T("Title"), MessageBoxButton.YesNo,
+                    MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+                if (!library.RemoveToBackup(id)) throw new IOException(T("ReviewChanged"));
+            }
+            else if (SharedGameIconCache.Import(this, id, item.Name, library) is null) return;
+            _ = LoadAsync();
+        }
+        catch (Exception ex) { MessageBox.Show(this, T("Error") + " " + ex.Message, T("Title"), MessageBoxButton.OK, MessageBoxImage.Warning); }
+    }
+
+    private void ManageEdition(DisplayRow item, string id, TitleDbGameRecord[] editions, bool reset)
+    {
+        string? chosen = null;
+        if (!reset)
+        {
+            var dialog = new Window { Owner = this, Title = T("ChooseEdition"), Width = 620, Height = 430,
+                MinWidth = 400, MinHeight = 300, WindowStartupLocation = WindowStartupLocation.CenterOwner, ShowInTaskbar = false };
+            var layout = new DockPanel { Margin = new Thickness(14) }; dialog.Content = layout;
+            var footer = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+            var cancel = new Button { Content = T("Cancel"), IsCancel = true, Margin = new Thickness(0, 0, 8, 0) };
+            var accept = new Button { Content = T("ConfirmSelection"), IsEnabled = false };
+            footer.Children.Add(cancel); footer.Children.Add(accept); DockPanel.SetDock(footer, Dock.Bottom); layout.Children.Add(footer);
+            var list = new StackPanel(); list.Children.Add(DetailLine(T("PresentationOnly")));
+            foreach (var edition in editions)
+            {
+                var radio = new RadioButton { Content = DetailLine(edition.Name + " · NSU " + edition.SourceRecordId),
+                    GroupName = "CommercialEdition", Margin = new Thickness(0, 6, 0, 6) };
+                radio.Checked += (_, _) => { chosen = edition.SourceRecordId; accept.IsEnabled = chosen != item.PreferredRecord; };
+                list.Children.Add(radio);
+            }
+            layout.Children.Add(new ScrollViewer { Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+            accept.Click += (_, _) => { if (accept.IsEnabled) dialog.DialogResult = true; };
+            if (dialog.ShowDialog() != true || chosen is null) return;
+        }
+        if (MessageBox.Show(this, F(reset ? "ConfirmResetEdition" : "ConfirmEdition", item.Name, id), T("Title"),
+            MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        try
+        {
+            var context = CurrentPresentationContext(item, id);
+            var sources = Enum.GetValues<TitleDbRegion>().Select(context.Store.Load).OfType<TitleDbSnapshot>().ToArray();
+            if (chosen is not null && GamePresentationPreferences.Resolve(id, chosen, sources) != editions.SingleOrDefault(e => e.SourceRecordId == chosen))
+                throw new InvalidOperationException(T("ReviewChanged"));
+            new GamePresentationPreferences(context.ProtectedRoots).SaveIfUnchanged(id, item.PreferredRecord, chosen, sources);
+            _ = LoadAsync();
+        }
+        catch (Exception ex) { MessageBox.Show(this, T("Error") + " " + ex.Message, T("Title"), MessageBoxButton.OK, MessageBoxImage.Warning); }
     }
 
     private static bool Eligible(DisplayRow row) => row.Row.State == TitleDbCoverageState.UniqueCandidate && row.Row.DistinctIds == 1;

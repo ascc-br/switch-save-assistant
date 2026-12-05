@@ -76,7 +76,7 @@
                                         <Image Source="{Binding Icon}" Stretch="UniformToFill" Width="38" Height="38"/>
                                     </Grid>
                                     <StackPanel Grid.Column="1" Margin="6,0,0,0">
-                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                                         <TextBlock Text="{Binding Identifier}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
                                         <TextBlock Text="{Binding Status}" FontSize="12" TextWrapping="Wrap">
                                             <TextBlock.Style>

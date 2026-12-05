@@ -530,6 +530,24 @@ Before replacing the current destination, the app will create and validate a rol
     <sys:String x:Key="GameCatalog_RemovedIdentity">Manual mapping removed. Identification recalculated.</sys:String>
     <sys:String x:Key="GameCatalog_SavedIdentity">Manual mapping registered. Identification recalculated.</sys:String>
     <sys:String x:Key="GameCatalog_TooManyIdentities">Too many candidates to review safely in this window. No mapping was changed.</sys:String>
+    <sys:String x:Key="GameCatalog_Presentation">Game presentation</sys:String>
+    <sys:String x:Key="GameCatalog_FolderName">Original folder: {0}</sys:String>
+    <sys:String x:Key="GameCatalog_CustomImage">Local custom image</sys:String>
+    <sys:String x:Key="GameCatalog_NoCustomImage">No custom image</sys:String>
+    <sys:String x:Key="GameCatalog_PresentationError">Image library unavailable.</sys:String>
+    <sys:String x:Key="GameCatalog_ImportImage">Import image</sys:String>
+    <sys:String x:Key="GameCatalog_ReplaceImage">Replace image</sys:String>
+    <sys:String x:Key="GameCatalog_RemoveImage">Remove image</sys:String>
+    <sys:String x:Key="GameCatalog_PresentationOnly">The edition changes only the display name in this catalog. The image is shared by Title ID and does not change automatically. No mappings or saves will change.</sys:String>
+    <sys:String x:Key="GameCatalog_PreferenceError">Invalid or inaccessible preference; left unchanged.</sys:String>
+    <sys:String x:Key="GameCatalog_DefaultEdition">Default presentation (Folder name)</sys:String>
+    <sys:String x:Key="GameCatalog_StaleEdition">Preferred edition unavailable: NSU {0}. Using the Folder name.</sys:String>
+    <sys:String x:Key="GameCatalog_PreferredEdition">Preferred edition: NSU {0}</sys:String>
+    <sys:String x:Key="GameCatalog_ChooseEdition">Choose edition</sys:String>
+    <sys:String x:Key="GameCatalog_ResetEdition">Restore default name</sys:String>
+    <sys:String x:Key="GameCatalog_ConfirmRemoveImage">Remove the custom image for {0} ({1})? The previous image will be archived and the default icon may return.</sys:String>
+    <sys:String x:Key="GameCatalog_ConfirmResetEdition">Restore the default presentation of {0} ({1})? The identity mapping will not change.</sys:String>
+    <sys:String x:Key="GameCatalog_ConfirmEdition">Save the preferred edition for {0} ({1})? Only the display name will change.</sys:String>
 </ResourceDictionary>
 
 

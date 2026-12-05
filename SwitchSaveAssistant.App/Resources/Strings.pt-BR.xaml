@@ -530,6 +530,24 @@ Antes de substituir o destino atual, o app criará e validará um rollback.</sys
     <sys:String x:Key="GameCatalog_RemovedIdentity">Vínculo manual removido. A identificação foi recalculada.</sys:String>
     <sys:String x:Key="GameCatalog_SavedIdentity">Vínculo manual registrado. A identificação foi recalculada.</sys:String>
     <sys:String x:Key="GameCatalog_TooManyIdentities">Muitos candidatos para revisão segura nesta janela. Nenhum vínculo foi alterado.</sys:String>
+    <sys:String x:Key="GameCatalog_Presentation">Apresentação do jogo</sys:String>
+    <sys:String x:Key="GameCatalog_FolderName">Pasta original: {0}</sys:String>
+    <sys:String x:Key="GameCatalog_CustomImage">Imagem personalizada local</sys:String>
+    <sys:String x:Key="GameCatalog_NoCustomImage">Sem imagem personalizada</sys:String>
+    <sys:String x:Key="GameCatalog_PresentationError">Biblioteca de imagens indisponível.</sys:String>
+    <sys:String x:Key="GameCatalog_ImportImage">Importar imagem</sys:String>
+    <sys:String x:Key="GameCatalog_ReplaceImage">Substituir imagem</sys:String>
+    <sys:String x:Key="GameCatalog_RemoveImage">Remover imagem</sys:String>
+    <sys:String x:Key="GameCatalog_PresentationOnly">A edição altera apenas o nome de apresentação neste catálogo. A imagem é compartilhada por Title ID e não muda automaticamente. Nenhum vínculo ou save será modificado.</sys:String>
+    <sys:String x:Key="GameCatalog_PreferenceError">Preferência inválida ou inacessível; preservada sem alteração.</sys:String>
+    <sys:String x:Key="GameCatalog_DefaultEdition">Apresentação padrão (nome do Folder)</sys:String>
+    <sys:String x:Key="GameCatalog_StaleEdition">Edição preferencial indisponível: NSU {0}. Usando o nome do Folder.</sys:String>
+    <sys:String x:Key="GameCatalog_PreferredEdition">Edição preferencial: NSU {0}</sys:String>
+    <sys:String x:Key="GameCatalog_ChooseEdition">Escolher edição</sys:String>
+    <sys:String x:Key="GameCatalog_ResetEdition">Restaurar nome padrão</sys:String>
+    <sys:String x:Key="GameCatalog_ConfirmRemoveImage">Remover a imagem personalizada de {0} ({1})? A imagem anterior será arquivada em backup e o ícone padrão poderá reaparecer.</sys:String>
+    <sys:String x:Key="GameCatalog_ConfirmResetEdition">Restaurar a apresentação padrão de {0} ({1})? O vínculo de identidade não será alterado.</sys:String>
+    <sys:String x:Key="GameCatalog_ConfirmEdition">Salvar a edição preferencial de {0} ({1})? Somente o nome de apresentação será alterado.</sys:String>
 </ResourceDictionary>
 
 

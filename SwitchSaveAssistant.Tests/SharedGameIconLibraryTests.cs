@@ -58,5 +58,35 @@ public sealed class SharedGameIconLibraryTests : IDisposable
         File.WriteAllBytes(path, Png);
         Assert.Equal(Png, SharedGameIconLibrary.ReadSelectedImage(path));
     }
+    [Fact] public void RemovalPreservesBackupAndOtherTitles()
+    {
+        const string other = "0100152000022000";
+        Library.ImportPng(Title, Png);
+        Library.ImportPng(other, Png);
+        Assert.True(Library.HasCustomFile(Title));
+        Assert.True(Library.RemoveToBackup(Title));
+        Assert.False(Library.HasCustomFile(Title));
+        Assert.Null(Library.Read(Title));
+        Assert.Equal(Png, Library.Read(other));
+        Assert.Equal(Png, File.ReadAllBytes(Assert.Single(Directory.GetFiles(LibraryPath, "*.bak"))));
+    }
+    [Fact] public void MissingRemovalDoesNotCreateDirectory()
+    {
+        Assert.False(Library.RemoveToBackup(Title));
+        Assert.False(Directory.Exists(LibraryPath));
+    }
+    [Fact] public void CorruptCustomImageCanBeArchived()
+    {
+        Directory.CreateDirectory(LibraryPath);
+        File.WriteAllBytes(Path.Combine(LibraryPath, Title + ".png"), [1, 2, 3]);
+        Assert.True(Library.RemoveToBackup(Title));
+        Assert.Equal(new byte[] { 1, 2, 3 }, File.ReadAllBytes(Assert.Single(Directory.GetFiles(LibraryPath, "*.bak"))));
+    }
+    [Fact] public void ProtectedSaveRootRejectsImageWrites()
+    {
+        var library = new SharedGameIconLibrary(LibraryPath, [_root.FullName]);
+        Assert.Throws<InvalidDataException>(() => library.ImportPng(Title, Png));
+        Assert.False(Directory.Exists(LibraryPath));
+    }
     public void Dispose() => _root.Delete(recursive: true);
 }

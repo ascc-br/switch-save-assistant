@@ -17,9 +17,9 @@ internal static class SharedGameIconCache
     private static readonly Queue<string> Order = new();
     private static readonly object Gate = new();
 
-    internal static BitmapSource? Load(string titleId, IEnumerable<string> cacheDirectories)
+    internal static BitmapSource? Load(string titleId, IEnumerable<string> cacheDirectories, IEnumerable<string>? protectedRoots = null)
     {
-        var local = new SharedGameIconLibrary().Read(titleId);
+        var local = new SharedGameIconLibrary(protectedRoots: protectedRoots).Read(titleId);
         if (local is not null && Decode(local) is { } imported) return imported;
         var bytes = SharedGameIconReader.Read(titleId, cacheDirectories);
         return bytes is null ? null : Decode(bytes);
@@ -65,32 +65,37 @@ internal static class SharedGameIconCache
         System.Windows.Automation.AutomationProperties.SetName(button, hint + " — " + game);
         button.Click += (_, _) =>
         {
-            var dialog = new OpenFileDialog { Filter = "PNG / JPEG|*.png;*.jpg;*.jpeg", CheckFileExists = true, Multiselect = false };
-            if (dialog.ShowDialog(owner) != true) return;
-            BitmapSource decoded;
-            try
-            {
-                decoded = Decode(SharedGameIconLibrary.ReadSelectedImage(dialog.FileName))
-                    ?? throw new InvalidDataException("Invalid image.");
-                if (MessageBox.Show(owner, LocalizationService.Format("GameIcon_ConfirmImport", game, titleId),
-                    hint, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
-                var encoder = new PngBitmapEncoder();
-                encoder.Frames.Add(BitmapFrame.Create(decoded));
-                using var stream = new MemoryStream();
-                encoder.Save(stream);
-                new SharedGameIconLibrary().ImportPng(titleId, stream.ToArray(), replace: true);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or
-                NotSupportedException or InvalidOperationException or FormatException or InvalidDataException or
-                System.Security.SecurityException or System.Runtime.InteropServices.COMException)
-            {
-                MessageBox.Show(owner, LocalizationService.Get("GameIcon_ImportError") + "\n" + ex.Message,
-                    hint, MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-            onImported(decoded);
+            if (Import(owner, titleId, game, new SharedGameIconLibrary()) is { } imported) onImported(imported);
         };
         return button;
+    }
+
+    internal static BitmapSource? Import(Window owner, string titleId, string game, SharedGameIconLibrary library)
+    {
+        var hint = LocalizationService.Get("GameIcon_ImportHint");
+        var dialog = new OpenFileDialog { Filter = "PNG / JPEG|*.png;*.jpg;*.jpeg", CheckFileExists = true, Multiselect = false };
+        if (dialog.ShowDialog(owner) != true) return null;
+        try
+        {
+            var decoded = Decode(SharedGameIconLibrary.ReadSelectedImage(dialog.FileName))
+                ?? throw new InvalidDataException("Invalid image.");
+            if (MessageBox.Show(owner, LocalizationService.Format("GameIcon_ConfirmImport", game, titleId),
+                hint, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return null;
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(decoded));
+            using var stream = new MemoryStream();
+            encoder.Save(stream);
+            library.ImportPng(titleId, stream.ToArray(), replace: true);
+            return decoded;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or
+            NotSupportedException or InvalidOperationException or FormatException or InvalidDataException or
+            System.Security.SecurityException or System.Runtime.InteropServices.COMException)
+        {
+            MessageBox.Show(owner, LocalizationService.Get("GameIcon_ImportError") + "\n" + ex.Message,
+                hint, MessageBoxButton.OK, MessageBoxImage.Warning);
+            return null;
+        }
     }
 
     internal static FrameworkElement Create(BitmapSource? image)

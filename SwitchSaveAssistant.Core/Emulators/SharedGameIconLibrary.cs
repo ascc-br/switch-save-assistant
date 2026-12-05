@@ -4,11 +4,13 @@ namespace SwitchSaveAssistant.Core.Emulators;
 public sealed class SharedGameIconLibrary
 {
     private readonly string _directory;
-    public SharedGameIconLibrary(string? storageDirectory = null)
+    private readonly string[] _protectedRoots;
+    public SharedGameIconLibrary(string? storageDirectory = null, IEnumerable<string>? protectedRoots = null)
     {
         _directory = Path.GetFullPath(storageDirectory ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "SwitchSaveAssistant", "GameIcons"));
+        _protectedRoots = protectedRoots?.Select(Path.GetFullPath).ToArray() ?? [];
     }
 
     public static bool ValidTitle(string titleId) => titleId.Length == 16 && titleId.All(Uri.IsHexDigit);
@@ -45,9 +47,42 @@ public sealed class SharedGameIconLibrary
     public byte[]? Read(string titleId)
     {
         if (!ValidTitle(titleId)) return null;
-        try { return ReadSelectedImage(IconPath(titleId)); }
+        try { EnsureSafe(); return ReadSelectedImage(IconPath(titleId)); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException
             or System.Security.SecurityException or InvalidDataException) { return null; }
+    }
+
+    private void EnsureSafe()
+    {
+        RequireLocal(_directory);
+        PresentationPaths.RequireSeparate(_directory, _protectedRoots);
+        SharedGameMetadataFiles.RequireOptionalDirectory(_directory);
+    }
+
+    public bool HasCustomFile(string titleId)
+    {
+        EnsureSafe();
+        return SharedGameMetadataFiles.RequireOptionalRegularFile(IconPath(titleId));
+    }
+
+    private FileStream AcquireWriteLock(string path)
+    {
+        EnsureSafe();
+        Directory.CreateDirectory(_directory);
+        EnsureSafe();
+        SharedGameMetadataFiles.RequireOptionalRegularFile(path + ".lock");
+        return new FileStream(path + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+    }
+
+    // Move, never delete, a custom image. The caller must confirm first.
+    public bool RemoveToBackup(string titleId)
+    {
+        var path = IconPath(titleId);
+        if (!HasCustomFile(titleId)) return false;
+        using var gate = AcquireWriteLock(path);
+        if (!HasCustomFile(titleId)) return false;
+        File.Move(path, Path.Combine(_directory, titleId.ToUpperInvariant() + "." + Guid.NewGuid().ToString("N") + ".bak"));
+        return true;
     }
 
     // The caller decodes and re-encodes the chosen image before passing the PNG here.
@@ -57,10 +92,7 @@ public sealed class SharedGameIconLibrary
         var path = IconPath(titleId);
         if (png.Length > SharedGameIconReader.MaxBytes || !SharedGameIconReader.HasBoundedDimensions(png, true))
             throw new InvalidDataException("Invalid PNG.");
-        RequireLocal(_directory);
-        SharedGameMetadataFiles.RequireOptionalDirectory(_directory);
-        Directory.CreateDirectory(_directory);
-        SharedGameMetadataFiles.RequireOptionalDirectory(_directory);
+        using var gate = AcquireWriteLock(path);
         var exists = SharedGameMetadataFiles.RequireOptionalRegularFile(path);
         if (exists && !replace) throw new IOException("Image already exists.");
         var suffix = Guid.NewGuid().ToString("N");
