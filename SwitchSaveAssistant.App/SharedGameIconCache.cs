@@ -26,7 +26,23 @@ internal static class SharedGameIconCache
             foreach (var frame in EdenShortcutIconReader.ReadFrames(titleId, edenShortcutRoots))
                 if (Decode(frame, verifyIco: true) is { } shortcut) return shortcut;
         var bytes = SharedGameIconReader.Read(titleId, cacheDirectories);
-        return bytes is null ? null : Decode(bytes);
+        if (bytes is not null && Decode(bytes) is { } cached) return cached;
+        var exported = LocalGameMetadataImport.ImageLibrary(protectedRoots ?? []).Read(titleId);
+        return exported is null ? null : Decode(exported);
+    }
+
+    // Full pixel decode for explicit local metadata imports, before any persistence.
+    internal static void ValidateExportedPng(byte[] bytes)
+    {
+        using var stream = new MemoryStream(bytes, writable: false);
+        var decoder = new PngBitmapDecoder(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
+        if (decoder.Frames.Count != 1) throw new InvalidDataException("Expected one PNG frame.");
+        var frame = decoder.Frames[0];
+        if (frame.PixelWidth is <= 0 or > 2048 || frame.PixelHeight is <= 0 or > 2048)
+            throw new InvalidDataException("Invalid PNG dimensions.");
+        var pixels = new FormatConvertedBitmap(frame, PixelFormats.Bgra32, null, 0);
+        int stride = checked(pixels.PixelWidth * 4);
+        pixels.CopyPixels(new byte[checked(stride * pixels.PixelHeight)], stride, 0);
     }
 
     private static BitmapSource? Decode(byte[] bytes, bool verifyJpeg = false, bool verifyIco = false)

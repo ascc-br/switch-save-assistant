@@ -463,6 +463,9 @@ Before replacing the current destination, the app will create and validate a rol
     <sys:String x:Key="GameCatalog_RefreshBr">Refresh BR catalog</sys:String>
     <sys:String x:Key="GameCatalog_RefreshUs">Refresh US catalog</sys:String>
     <sys:String x:Key="GameCatalog_Reload">Reload local data</sys:String>
+    <sys:String x:Key="GameCatalog_ImportLocalMetadata">Import local JSON</sys:String>
+    <sys:String x:Key="GameCatalog_ConfirmLocalMetadata">Import artwork and an identity suggestion for {0} ({1})? No mapping will be confirmed.</sys:String>
+    <sys:String x:Key="GameCatalog_LocalMetadataPartial">Artwork is available, but the suggestion was not recorded. You may retry the import.</sys:String>
     <sys:String x:Key="GameCatalog_Cancel">Cancel</sys:String>
     <sys:String x:Key="GameCatalog_Search">Search Folder by name or Title ID</sys:String>
     <sys:String x:Key="GameCatalog_Filter">Identification state</sys:String>
@@ -534,7 +537,7 @@ Before replacing the current destination, the app will create and validate a rol
     <sys:String x:Key="GameCatalog_FolderName">Original folder: {0}</sys:String>
     <sys:String x:Key="GameCatalog_CustomImage">Local custom image</sys:String>
     <sys:String x:Key="GameCatalog_NoCustomImage">No custom image</sys:String>
-    <sys:String x:Key="GameCatalog_EmulatorImage">Local emulator artwork (no custom image)</sys:String>
+    <sys:String x:Key="GameCatalog_EmulatorImage">Local artwork (no custom image)</sys:String>
     <sys:String x:Key="GameCatalog_PresentationError">Image library unavailable.</sys:String>
     <sys:String x:Key="GameCatalog_ImportImage">Import image</sys:String>
     <sys:String x:Key="GameCatalog_ReplaceImage">Replace image</sys:String>

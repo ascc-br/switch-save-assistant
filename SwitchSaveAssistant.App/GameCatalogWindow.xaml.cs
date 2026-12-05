@@ -128,6 +128,34 @@ public partial class GameCatalogWindow : Window
         if (!string.IsNullOrWhiteSpace(_initialSearch)) SearchBox.Text = _initialSearch;
         await LoadAsync();
     }
+    private async void ImportLocalMetadata_Click(object sender, RoutedEventArgs e)
+    {
+        if (_operation is not null) return;
+        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "JSON|*.json", CheckFileExists = true, Multiselect = false };
+        if (dialog.ShowDialog(this) != true) return;
+        bool imageSaved = false;
+        try
+        {
+            var imported = LocalGameMetadataImport.Read(dialog.FileName);
+            SharedGameIconCache.ValidateExportedPng(imported.Png);
+            if (MessageBox.Show(this, F("ConfirmLocalMetadata", imported.Name, imported.TitleId), T("Title"),
+                MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            var context = ReadContext();
+            var store = new SharedGameCatalogStore(context.ProtectedRoots);
+            // Check the existing catalog before writing an independent presentation file.
+            _ = store.Load();
+            imported.SaveImage(LocalGameMetadataImport.ImageLibrary(context.ProtectedRoots));
+            imageSaved = true;
+            store.Merge([imported.Evidence]);
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, T(imageSaved ? "LocalMetadataPartial" : "Error") + " " + ex.Message,
+                T("Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
     private async void Reload_Click(object sender, RoutedEventArgs e) => await LoadAsync();
     private async void RefreshBr_Click(object sender, RoutedEventArgs e) => await ConfirmRefresh(TitleDbRegion.Brazil);
     private async void RefreshUs_Click(object sender, RoutedEventArgs e) => await ConfirmRefresh(TitleDbRegion.UnitedStates);
@@ -191,7 +219,7 @@ public partial class GameCatalogWindow : Window
 
     private void SetBusy(bool busy)
     {
-        RefreshBr.IsEnabled = RefreshUs.IsEnabled = ReloadButton.IsEnabled = !busy;
+        RefreshBr.IsEnabled = RefreshUs.IsEnabled = ReloadButton.IsEnabled = ImportLocalMetadata.IsEnabled = !busy;
         SearchBox.IsEnabled = StateFilter.IsEnabled = GameList.IsEnabled = !busy;
         CancelButton.IsEnabled = busy;
         DetailPanel.IsEnabled = !busy;

@@ -463,6 +463,9 @@ Antes de sustituir el destino actual, la aplicación creará y validará un roll
     <sys:String x:Key="GameCatalog_RefreshBr">Actualizar catálogo BR</sys:String>
     <sys:String x:Key="GameCatalog_RefreshUs">Actualizar catálogo US</sys:String>
     <sys:String x:Key="GameCatalog_Reload">Recargar datos locales</sys:String>
+    <sys:String x:Key="GameCatalog_ImportLocalMetadata">Importar JSON local</sys:String>
+    <sys:String x:Key="GameCatalog_ConfirmLocalMetadata">¿Importar imagen y sugerencia de identidad para {0} ({1})? No se confirmará ningún vínculo.</sys:String>
+    <sys:String x:Key="GameCatalog_LocalMetadataPartial">Imagen disponible, pero no se registró la sugerencia. Puede repetir la importación.</sys:String>
     <sys:String x:Key="GameCatalog_Cancel">Cancelar</sys:String>
     <sys:String x:Key="GameCatalog_Search">Buscar nombre o Title ID en Folder</sys:String>
     <sys:String x:Key="GameCatalog_Filter">Estado de identificación</sys:String>
@@ -534,7 +537,7 @@ Antes de sustituir el destino actual, la aplicación creará y validará un roll
     <sys:String x:Key="GameCatalog_FolderName">Carpeta original: {0}</sys:String>
     <sys:String x:Key="GameCatalog_CustomImage">Imagen personalizada local</sys:String>
     <sys:String x:Key="GameCatalog_NoCustomImage">Sin imagen personalizada</sys:String>
-    <sys:String x:Key="GameCatalog_EmulatorImage">Imagen local del emulador (sin imagen personalizada)</sys:String>
+    <sys:String x:Key="GameCatalog_EmulatorImage">Imagen local (sin imagen personalizada)</sys:String>
     <sys:String x:Key="GameCatalog_PresentationError">Biblioteca de imágenes no disponible.</sys:String>
     <sys:String x:Key="GameCatalog_ImportImage">Importar imagen</sys:String>
     <sys:String x:Key="GameCatalog_ReplaceImage">Sustituir imagen</sys:String>
