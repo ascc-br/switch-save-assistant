@@ -53,7 +53,7 @@ internal static class SharedGameIconCache
     }
 
     internal static FrameworkElement CreateEditable(BitmapSource? image, string titleId, string game,
-        Window owner, Action<BitmapSource> onImported)
+        Window owner, Action<BitmapSource> onImported, IEnumerable<string>? protectedRoots = null)
     {
         var preview = Create(image);
         if (!SharedGameIconLibrary.ValidTitle(titleId)) return preview;
@@ -65,7 +65,7 @@ internal static class SharedGameIconCache
         System.Windows.Automation.AutomationProperties.SetName(button, hint + " — " + game);
         button.Click += (_, _) =>
         {
-            if (Import(owner, titleId, game, new SharedGameIconLibrary()) is { } imported) onImported(imported);
+            if (Import(owner, titleId, game, new SharedGameIconLibrary(protectedRoots: protectedRoots)) is { } imported) onImported(imported);
         };
         return button;
     }

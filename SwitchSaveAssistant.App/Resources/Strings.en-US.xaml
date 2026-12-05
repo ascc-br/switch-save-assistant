@@ -548,6 +548,8 @@ Before replacing the current destination, the app will create and validate a rol
     <sys:String x:Key="GameCatalog_ConfirmRemoveImage">Remove the custom image for {0} ({1})? The previous image will be archived and the default icon may return.</sys:String>
     <sys:String x:Key="GameCatalog_ConfirmResetEdition">Restore the default presentation of {0} ({1})? The identity mapping will not change.</sys:String>
     <sys:String x:Key="GameCatalog_ConfirmEdition">Save the preferred edition for {0} ({1})? Only the display name will change.</sys:String>
+    <sys:String x:Key="GameCatalog_ActiveFolder">Folder: {0}</sys:String>
+    <sys:String x:Key="GameCatalog_FolderPresentationHint">Folder: {0} · Title ID linked to Folder: {1} (not verified via MTP)</sys:String>
 </ResourceDictionary>
 
 

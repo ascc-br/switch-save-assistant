@@ -548,6 +548,8 @@ Antes de substituir o destino atual, o app criará e validará um rollback.</sys
     <sys:String x:Key="GameCatalog_ConfirmRemoveImage">Remover a imagem personalizada de {0} ({1})? A imagem anterior será arquivada em backup e o ícone padrão poderá reaparecer.</sys:String>
     <sys:String x:Key="GameCatalog_ConfirmResetEdition">Restaurar a apresentação padrão de {0} ({1})? O vínculo de identidade não será alterado.</sys:String>
     <sys:String x:Key="GameCatalog_ConfirmEdition">Salvar a edição preferencial de {0} ({1})? Somente o nome de apresentação será alterado.</sys:String>
+    <sys:String x:Key="GameCatalog_ActiveFolder">Folder: {0}</sys:String>
+    <sys:String x:Key="GameCatalog_FolderPresentationHint">Folder: {0} · Title ID associado ao Folder: {1} (não verificado via MTP)</sys:String>
 </ResourceDictionary>
 
 

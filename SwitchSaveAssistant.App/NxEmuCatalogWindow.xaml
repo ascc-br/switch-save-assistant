@@ -92,6 +92,9 @@
                             <Button Width="36" Height="32" Margin="8,0,0,0" Padding="0" Click="OpenMapping_Click" ToolTip="{DynamicResource Nx_MappingTab}" AutomationProperties.Name="{DynamicResource Nx_MappingTab}">
                                 <TextBlock Text="&#xE8EC;" FontFamily="Segoe MDL2 Assets" FontSize="17"/>
                             </Button>
+                            <Button  Width="36" Height="32" Margin="8,0,0,0" Padding="0" Click="OpenGameCatalog_Click" ToolTip="{DynamicResource GameCatalog_Title}" AutomationProperties.Name="{DynamicResource GameCatalog_Title}">
+                                <TextBlock Text="&#x1F4DA;" FontFamily="Segoe UI Emoji" FontSize="17"/>
+                            </Button>
                             <Button Width="36" Height="32" Margin="8,0,0,0" Padding="0" Click="OpenProfiles_Click" ToolTip="{DynamicResource Nx_ProfilesTab}" AutomationProperties.Name="{DynamicResource Nx_ProfilesTab}">
                                 <TextBlock Text="&#x1F465;" FontFamily="Segoe UI Emoji" FontSize="18"/>
                             </Button>

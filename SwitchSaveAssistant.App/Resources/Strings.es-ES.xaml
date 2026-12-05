@@ -548,6 +548,8 @@ Antes de sustituir el destino actual, la aplicación creará y validará un roll
     <sys:String x:Key="GameCatalog_ConfirmRemoveImage">¿Eliminar la imagen personalizada de {0} ({1})? La imagen anterior se archivará y puede reaparecer el icono predeterminado.</sys:String>
     <sys:String x:Key="GameCatalog_ConfirmResetEdition">¿Restaurar la presentación predeterminada de {0} ({1})? El vínculo de identidad no cambiará.</sys:String>
     <sys:String x:Key="GameCatalog_ConfirmEdition">¿Guardar la edición preferida de {0} ({1})? Solo cambiará el nombre mostrado.</sys:String>
+    <sys:String x:Key="GameCatalog_ActiveFolder">Folder: {0}</sys:String>
+    <sys:String x:Key="GameCatalog_FolderPresentationHint">Folder: {0} · Title ID asociado al Folder: {1} (no verificado por MTP)</sys:String>
 </ResourceDictionary>
 
 

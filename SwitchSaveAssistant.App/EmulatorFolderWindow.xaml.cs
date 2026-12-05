@@ -60,6 +60,7 @@ public partial class EmulatorFolderWindow : Window
 		_preferencesLoaded;
 
 	private string? _folderPath;
+    private GameModulePresentation? _presentation;
 
 	private string? _edenDisplayRoot;
 
@@ -550,6 +551,23 @@ public partial class EmulatorFolderWindow : Window
         }
     }
 
+    private void OpenGameCatalog_Click(object sender, RoutedEventArgs e) => OpenGameCatalog(null);
+
+    private void OpenGameCatalog(string? search)
+    {
+        if (!IsEnabled) return;
+        try
+        {
+            new GameCatalogWindow(_folderPath, search, _edenDisplayRoot, _edenNandRoot, _edenSaveRoot) { Owner = this }.ShowDialog();
+            _presentation = null;
+            RenderCatalog();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, LocalizationService.Get("Common_Error"), MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
     private async void OpenPlayerProfiles_Click(object sender, RoutedEventArgs e)
     {
         if (!IsEnabled || !TryValidateCatalogProfiles()) return;
@@ -572,6 +590,7 @@ public partial class EmulatorFolderWindow : Window
     {
         var wasEnabled = IsEnabled;
         IsEnabled = false;
+        _presentation = null;
         EdenGamesPanel.Children.Clear();
         try
         {
@@ -1457,6 +1476,7 @@ public partial class EmulatorFolderWindow : Window
 	{
 		EdenGamesPanel.Children.Clear();
         if (!TryValidateCatalogProfiles()) return;
+        GameModulePresentation.Ensure(ref _presentation, _folderPath, false, _edenDisplayRoot, _edenNandRoot, _edenSaveRoot);
 
 		var unified =
 			BuildUnifiedEntries();
@@ -1893,7 +1913,8 @@ public partial class EmulatorFolderWindow : Window
 			new TextBlock
 				{
 					Text =
-						entry.GameName,
+						_presentation?.Name(entry.GameName, entry.TitleId) ?? entry.GameName,
+					ToolTip = entry.GameName,
 
 					FontWeight =
 						FontWeights.SemiBold,
@@ -2074,8 +2095,12 @@ public partial class EmulatorFolderWindow : Window
 
 	private FrameworkElement CreateGameIcon(UnifiedSaveEntry entry)
 	{
-		return SharedGameIconCache.CreateEditable(SharedGameIconCache.Load(entry.TitleId, _cacheDirectories),
-            entry.TitleId, entry.GameName, this, _ => RenderCatalog());
+		var icon = _presentation?.Icon(entry.TitleId, _cacheDirectories);
+        var element = _presentation?.ProtectedRoots is { } roots
+            ? SharedGameIconCache.CreateEditable(icon, entry.TitleId, entry.GameName, this, _ =>
+                { _presentation?.ForgetIcon(entry.TitleId); RenderCatalog(); }, roots)
+            : SharedGameIconCache.Create(icon);
+        return GameModulePresentation.WithCatalogMenu(element, () => OpenGameCatalog(entry.TitleId));
 	}
 	private async void RepairAliasConflict_Click(
 		object sender,

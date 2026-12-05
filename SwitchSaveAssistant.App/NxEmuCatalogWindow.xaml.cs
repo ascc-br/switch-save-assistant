@@ -25,6 +25,7 @@ public partial class NxEmuCatalogWindow : Window
     private string? _selection;
     private string? _folderRoot;
     private bool _busy;
+    private GameModulePresentation? _presentation;
     private Window? _editorWindow;
     private IReadOnlyList<ComparisonRow> _comparisonRows = [];
     private IReadOnlyDictionary<string, BitmapSource?> _gameIcons = new Dictionary<string, BitmapSource?>();
@@ -216,6 +217,8 @@ public partial class NxEmuCatalogWindow : Window
             }
         }
 
+        var presentation = await Task.Run(() => GameModulePresentation.Load(_folderRoot, false, _selection));
+        _presentation = presentation;
         string GameName(string id) => identification?.GameName(id) ?? T("Nx_Unidentified");
         string DescribeEvidence(IEnumerable<GameIdentityEvidence> evidence) => string.Join(Environment.NewLine,
             evidence.Select(e => $"{e.TitleId} | {e.Name} | {T("Nx_Evidence" + e.Kind)} | {e.Source}"));
@@ -265,7 +268,7 @@ public partial class NxEmuCatalogWindow : Window
                 var caches = identification?.IconCacheDirectories ?? [];
                 _gameIcons = await Task.Run(() => comparisons.Select(c => c.TitleId)
                     .Distinct(StringComparer.OrdinalIgnoreCase).Take(128).ToDictionary(id => id,
-                        id => SharedGameIconCache.Load(id, caches), StringComparer.OrdinalIgnoreCase));
+                        id => presentation.Icon(id, caches), StringComparer.OrdinalIgnoreCase));
                 _comparisonRows = comparisons.Select(c => new ComparisonRow(c, GameName(c.TitleId), c.TitleId,
                     c.LogicalPlayerName ?? (IsDevice(c) ? T("Profiles_StatusDevice") : "—"),
                     string.Join(", ", c.NxEmuEntries.Select(ProfileName)), string.Join(", ", c.FolderEntries.Select(e => e.Alias)),
@@ -323,6 +326,22 @@ public partial class NxEmuCatalogWindow : Window
         row.FolderEntries.Any(e => string.Equals(e.Alias, "Device", StringComparison.OrdinalIgnoreCase));
 
     private Window DialogOwner => _editorWindow ?? this;
+
+    private async void OpenGameCatalog_Click(object sender, RoutedEventArgs e) => await OpenGameCatalogAsync(null);
+
+    private async Task OpenGameCatalogAsync(string? search)
+    {
+        if (_busy || _editorWindow is not null) return;
+        try
+        {
+            new GameCatalogWindow(_folderRoot, search, _selection) { Owner = this }.ShowDialog();
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, Title, MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
 
     private void OpenMapping_Click(object sender, RoutedEventArgs e) => OpenEditor(MappingPanel, "Nx_MappingTab");
     private void OpenProfiles_Click(object sender, RoutedEventArgs e) => OpenEditor(ProfilesPanel, "Nx_ProfilesTab");
@@ -437,15 +456,18 @@ public partial class NxEmuCatalogWindow : Window
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(44) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var icon = SharedGameIconCache.CreateEditable(_gameIcons.GetValueOrDefault(row.TitleId), row.TitleId, row.Game, this, image =>
-        {
-            var updated = new Dictionary<string, BitmapSource?>(_gameIcons, StringComparer.OrdinalIgnoreCase) { [row.TitleId] = image };
-            _gameIcons = updated;
-            RenderComparison();
-        });
-        grid.Children.Add(icon);
+        var bitmap = _gameIcons.GetValueOrDefault(row.TitleId);
+        var icon = _presentation?.ProtectedRoots is { } roots
+            ? SharedGameIconCache.CreateEditable(bitmap, row.TitleId, row.Game, this, image =>
+            {
+                var updated = new Dictionary<string, BitmapSource?>(_gameIcons, StringComparer.OrdinalIgnoreCase) { [row.TitleId] = image };
+                _gameIcons = updated;
+                RenderComparison();
+            }, roots)
+            : SharedGameIconCache.Create(bitmap);
+        grid.Children.Add(GameModulePresentation.WithCatalogMenu(icon, () => _ = OpenGameCatalogAsync(row.TitleId)));
         var labels = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
-        labels.Children.Add(new TextBlock { Text = row.Game, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
+        labels.Children.Add(new TextBlock { Text = _presentation?.Name(row.Game, row.TitleId) ?? row.Game, ToolTip = row.Game, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
         var id = new TextBlock { Text = row.TitleId, FontSize = 12 };
         id.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
         labels.Children.Add(id);

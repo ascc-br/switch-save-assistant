@@ -266,6 +266,7 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
                     <TextBlock Text="{DynamicResource Emulator_EdenSaves}"
@@ -290,14 +291,17 @@
                     <Button Grid.Column="4" Height="32" Margin="10,0,0,0" Padding="10,3" FontSize="12"
                             Content="{DynamicResource Emulator_SafetyBackups}"
                             Click="OpenSafetyBackups_Click"/>
-                    <Button Grid.Column="5" Width="36" Height="32" Margin="8,0,0,0" Padding="0"
+                    <Button Grid.Column="5" Width="36" Height="32" Margin="8,0,0,0" Padding="0" Click="OpenGameCatalog_Click" ToolTip="{DynamicResource GameCatalog_Title}" AutomationProperties.Name="{DynamicResource GameCatalog_Title}">
+                        <TextBlock Text="&#x1F4DA;" FontFamily="Segoe UI Emoji" FontSize="17"/>
+                    </Button>
+                    <Button Grid.Column="6" Width="36" Height="32" Margin="8,0,0,0" Padding="0"
                             ToolTip="{DynamicResource Eden_OpenProfilesTooltip}"
                             AutomationProperties.Name="{DynamicResource Profiles_Title}"
                             Click="OpenPlayerProfiles_Click">
                         <TextBlock Text="&#x1F465;" FontFamily="Segoe UI Emoji" FontSize="18"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Button>
-                    <TextBlock Grid.Row="1" Grid.ColumnSpan="6" x:Name="EdenSummaryText" Margin="0,4,0,0"
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="7" x:Name="EdenSummaryText" Margin="0,4,0,0"
                                FontSize="12" TextWrapping="Wrap"
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text=""/>
                 </Grid>

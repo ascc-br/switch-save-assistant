@@ -16,6 +16,7 @@ namespace SwitchSaveAssistant.App;
 public partial class FolderSwitchWindow : Window
 {
 	private string? _folderPath;
+    private GameModulePresentation? _presentation;
 
 	private List<CatalogEntry> _folderEntries = new();
 
@@ -385,6 +386,7 @@ public partial class FolderSwitchWindow : Window
 	{
 		var wasConnected =
 			_switchConnected;
+        _presentation = null;
 
 		SwitchActionButton.IsEnabled =
 			false;
@@ -920,9 +922,27 @@ public partial class FolderSwitchWindow : Window
 
 		return result;
 	}
+    private void OpenGameCatalog_Click(object sender, RoutedEventArgs e) => OpenGameCatalog(null);
+
+    private void OpenGameCatalog(string? search)
+    {
+        if (!IsEnabled || !SwitchActionButton.IsEnabled) return;
+        try
+        {
+            new GameCatalogWindow(_folderPath, search) { Owner = this }.ShowDialog();
+            _presentation = null;
+            RenderCatalog();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, LocalizationService.Get("Common_Error"), MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
 	private void RenderCatalog()
 	{
 		GamesPanel.Children.Clear();
+        var presentation = GameModulePresentation.Ensure(ref _presentation, _folderPath, true);
 
 		var allEntries =
 			MergeResolvedCatalogs();
@@ -1092,17 +1112,20 @@ public partial class FolderSwitchWindow : Window
 							)
 					};
 
-				gamePanel.Children.Add(
-					new TextBlock
-					{
-						Text =
-							$"🎮 {gameGroup.Key}",
-
-						FontSize = 14,
-						FontWeight =
-							FontWeights.SemiBold
-					}
-				);
+                var presentInFolder = allEntries.Any(entry => entry.InFolder &&
+                    string.Equals(entry.Category, categoryGroup.Key, StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(entry.GameName, gameGroup.Key, StringComparison.OrdinalIgnoreCase));
+                var titleId = presentation.FolderId(gameGroup.Key, presentInFolder);
+                var header = new DockPanel();
+                var icon = SharedGameIconCache.Create(presentation.Icon(titleId, []));
+                DockPanel.SetDock(icon, Dock.Left);
+                header.Children.Add(icon);
+                var label = new TextBlock { Text = presentation.Name(gameGroup.Key, titleId), FontSize = 14,
+                    FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap,
+                    Margin = new Thickness(6, 0, 0, 0), ToolTip = titleId is null ? gameGroup.Key :
+                        LocalizationService.Format("GameCatalog_FolderPresentationHint", gameGroup.Key, titleId) };
+                header.Children.Add(label);
+                gamePanel.Children.Add(GameModulePresentation.WithCatalogMenu(header, () => OpenGameCatalog(gameGroup.Key)));
 
 				foreach (var entry
 					in gameGroup

@@ -12,7 +12,7 @@ namespace SwitchSaveAssistant.App;
 
 public partial class GameCatalogWindow : Window
 {
-    private sealed record Context(string? Folder, TitleDbIndexStore Store, string[] ProtectedRoots);
+    internal sealed record Context(string? Folder, TitleDbIndexStore Store, string[] ProtectedRoots);
     private sealed record CatalogView(TitleDbSnapshot[] Sources, IReadOnlyList<RegionalTitleDbRow> Rows,
         IReadOnlyDictionary<string, int> Counts, string? Folder,
         IReadOnlyList<NxEmuFolderGameMapping> Manual, IReadOnlyList<GameIdentityEvidence> Evidence, string[] ProtectedRoots);
@@ -28,13 +28,33 @@ public partial class GameCatalogWindow : Window
     private bool _ready;
     private bool _closing;
 
-    public GameCatalogWindow() => InitializeComponent();
+    private readonly bool _useConfiguredFolder;
+    private readonly string? _scopeFolder;
+    private readonly string?[] _scopeRoots;
+    private readonly string? _initialSearch;
+
+    public GameCatalogWindow()
+    {
+        _useConfiguredFolder = true;
+        _scopeRoots = [];
+        InitializeComponent();
+    }
+
+    internal GameCatalogWindow(string? folder, string? initialSearch, params string?[] activeRoots)
+    {
+        _scopeFolder = folder;
+        _scopeRoots = activeRoots.ToArray();
+        _initialSearch = initialSearch;
+        InitializeComponent();
+    }
 
     private static string T(string key) => LocalizationService.Get("GameCatalog_" + key);
     private static string F(string key, params object[] args) => LocalizationService.Format("GameCatalog_" + key, args);
     private static string RegionLabel(TitleDbRegion region) => region == TitleDbRegion.Brazil ? "BR.pt" : "US.en";
 
-    private static Context ReadContext()
+    private Context ReadContext() => ReadContextFor(_scopeFolder, _useConfiguredFolder, _scopeRoots);
+
+    internal static Context ReadContextFor(string? scopedFolder, bool useConfiguredFolder, params string?[] activeRoots)
     {
         var path = new AssistantSettingsService().SettingsPath;
         // An invalid settings file must not silently become a different set of protected roots.
@@ -45,8 +65,9 @@ public partial class GameCatalogWindow : Window
         var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
         var eden = Path.Combine(appData, "eden");
         var nx = Path.Combine(appData, "nxemu");
-        var folder = string.IsNullOrWhiteSpace(settings.FolderPath) ? null : Absolute(settings.FolderPath);
-        var roots = new[] { folder, settings.EdenRootPath, settings.NxEmuRootPath, eden, nx }
+        var configuredFolder = string.IsNullOrWhiteSpace(settings.FolderPath) ? null : Absolute(settings.FolderPath);
+        var folder = useConfiguredFolder ? configuredFolder : string.IsNullOrWhiteSpace(scopedFolder) ? null : Absolute(scopedFolder);
+        var roots = new[] { folder, configuredFolder, settings.EdenRootPath, settings.NxEmuRootPath, eden, nx }.Concat(activeRoots)
             .Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => Absolute(p!))
             .Concat(new[] { settings.EdenRootPath, eden }.Where(p => !string.IsNullOrWhiteSpace(p))
                 .Select(p => NxEmuGameIdentificationService.ResolveEdenDataRoot(Absolute(p!))).OfType<string>())
@@ -76,6 +97,7 @@ public partial class GameCatalogWindow : Window
     private async void Window_Loaded(object sender, RoutedEventArgs e)
     {
         _ready = true;
+        if (!string.IsNullOrWhiteSpace(_initialSearch)) SearchBox.Text = _initialSearch;
         await LoadAsync();
     }
     private async void Reload_Click(object sender, RoutedEventArgs e) => await LoadAsync();
@@ -189,8 +211,8 @@ public partial class GameCatalogWindow : Window
             return new DisplayRow(row, row.Local.GameName, identifier, StateSymbol(row.State) + status, icon, preferred, preferredName, preferenceError);
         }).ToArray();
         int Count(TitleDbCoverageState state) => view.Rows.Where(r => r.State == state).Sum(r => view.Counts[r.Local.GameName]);
-        SummaryText.Text = view.Folder is null ? T("NoFolder") : "";
-        SummaryText.Visibility = view.Folder is null ? Visibility.Visible : Visibility.Collapsed;
+        SummaryText.Text = view.Folder is null ? T("NoFolder") : F("ActiveFolder", view.Folder);
+        SummaryText.Visibility = Visibility.Visible;
         SetCounts(view.Counts.Values.Sum(), Count(TitleDbCoverageState.Existing), Count(TitleDbCoverageState.UniqueCandidate),
             Count(TitleDbCoverageState.ReviewRequired), Count(TitleDbCoverageState.NoMatch));
         _view = view;

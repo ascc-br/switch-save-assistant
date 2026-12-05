@@ -230,6 +230,7 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
                     <TextBlock
@@ -268,6 +269,9 @@
                         <ComboBoxItem Content="{DynamicResource Common_Divergent}" Tag="Divergent"/>
                         <ComboBoxItem Content="{DynamicResource Common_WithErrors}" Tag="Error"/>
                     </ComboBox>
+                    <Button Grid.Column="4" Width="36" Height="32" Margin="8,0,0,0" Padding="0" Click="OpenGameCatalog_Click" IsEnabled="{Binding IsEnabled, ElementName=SwitchActionButton}" ToolTip="{DynamicResource GameCatalog_Title}" AutomationProperties.Name="{DynamicResource GameCatalog_Title}">
+                        <TextBlock Text="&#x1F4DA;" FontFamily="Segoe UI Emoji" FontSize="17"/>
+                    </Button>
                 </Grid>
 
                 <!-- Progresso da comparação -->
