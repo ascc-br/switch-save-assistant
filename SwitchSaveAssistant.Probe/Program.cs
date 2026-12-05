@@ -20,6 +20,10 @@ try
             TitleDbDiagnostic.RunAsync(args).GetAwaiter().GetResult();
             break;
 
+        case "nxemu-cache-info":
+            NxGlDiagnostic.Run(args);
+            break;
+
         case "nxemu-list":
         {
             if (args.Length != 2)
@@ -449,6 +453,7 @@ static void RunCompare(
 static void PrintUsage()
 {
     Console.WriteLine("nxemu-list <pasta de dados que contém nand>");
+    Console.WriteLine("nxemu-cache-info <arquivo game_list.bin>");
     Console.WriteLine("titledb-refresh <br|us> <index-dir> --allow-online");
     Console.WriteLine("titledb-coverage <br|us> <index-dir>");
 
