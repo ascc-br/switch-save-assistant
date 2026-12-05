@@ -28,10 +28,21 @@ public sealed class TitleDbRegionalCoverageTests
         Assert.Equal(2, rows.Count);
         Assert.All(rows, r => Assert.Equal(TitleDbCoverageState.UniqueCandidate, r.State));
     }
-    [Fact] public void EditionInOtherRegionRequiresReviewEvenWithDifferentName()
+    [Fact] public void EditionInOtherRegionKeepsUniqueIdentityEvenWithDifferentName()
     {
         var row = Assert.Single(Analyze(["Game"], S(TitleDbRegion.Brazil, R("1", A, "Game")),
             S(TitleDbRegion.UnitedStates, R("2", A, "Game Edition 2"))));
+        Assert.Equal(TitleDbCoverageState.UniqueCandidate, row.State);
+        Assert.Equal(1, row.DistinctIds);
+        Assert.Equal(2, row.DistinctRecords);
+    }
+    [Theory]
+    [InlineData(true)]
+    [InlineData(null)]
+    public void OtherEditionWithDemoOrUnknownFlagStillRequiresReview(bool? demo)
+    {
+        var row = Assert.Single(Analyze(["Game"], S(TitleDbRegion.Brazil, R("1", A, "Game")),
+            S(TitleDbRegion.UnitedStates, R("2", A, "Game Edition", demo))));
         Assert.Equal(TitleDbCoverageState.ReviewRequired, row.State);
         Assert.Equal(1, row.DistinctIds);
         Assert.Equal(2, row.DistinctRecords);

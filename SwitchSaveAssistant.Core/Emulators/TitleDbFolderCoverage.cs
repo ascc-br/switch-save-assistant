@@ -34,7 +34,8 @@ public static class TitleDbFolderCoverage
             var candidates = ids.Order(comparer).SelectMany(id => byId[id]).ToArray();
             var blocked = game.State is FolderGameIdentityState.Ambiguous or FolderGameIdentityState.ManualConflict;
             var state = blocked ? TitleDbCoverageState.ReviewRequired : candidates.Length == 0 ? TitleDbCoverageState.NoMatch :
-                candidates.Length != 1 || candidates[0].IsDemo != false || reserved.Contains(candidates[0].TitleId) ||
+                candidates.Select(c => c.TitleId).Distinct(comparer).Count() != 1 ||
+                candidates.Any(c => c.IsDemo != false) || reserved.Contains(candidates[0].TitleId) ||
                 game.Evidence.Any(e => !comparer.Equals(e.TitleId, candidates[0].TitleId))
                     ? TitleDbCoverageState.ReviewRequired : TitleDbCoverageState.UniqueCandidate;
             rows.Add(new(game, state, candidates));

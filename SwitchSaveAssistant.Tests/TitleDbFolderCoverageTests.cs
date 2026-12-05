@@ -26,6 +26,18 @@ public sealed class TitleDbFolderCoverageTests
     {
         var row = Assert.Single(TitleDbFolderCoverage.Analyze(Snapshot(Record("1", Id, "Animal Crossing"),
             Record("2", Id, "Animal Crossing Nintendo Switch 2 Edition")), Local(["Animal Crossing"]), []));
+        Assert.Equal(TitleDbCoverageState.UniqueCandidate, row.State);
+        Assert.Equal(2, row.Candidates.Count);
+        Assert.All(row.Candidates, candidate => Assert.Equal(Id, candidate.TitleId));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(null)]
+    public void OtherEditionWithDemoOrUnknownFlagStillRequiresReview(bool? demo)
+    {
+        var row = Assert.Single(TitleDbFolderCoverage.Analyze(Snapshot(Record("1", Id, "Game"),
+            Record("2", Id, "Game Edition", demo)), Local(["Game"]), []));
         Assert.Equal(TitleDbCoverageState.ReviewRequired, row.State);
         Assert.Equal(2, row.Candidates.Count);
     }

@@ -47,8 +47,10 @@ public static class TitleDbRegionalCoverage
                 .ThenBy(c => c.Region).ToArray();
             var blocked = game.State is FolderGameIdentityState.Ambiguous or FolderGameIdentityState.ManualConflict;
             var row = new RegionalTitleDbRow(game, TitleDbCoverageState.ReviewRequired, candidates);
+            // Multiple commercial records for one ID do not imply distinct save identities.
+            // Every regional variant must still be explicitly non-demo.
             var state = blocked ? TitleDbCoverageState.ReviewRequired : candidates.Length == 0 ? TitleDbCoverageState.NoMatch :
-                row.DistinctIds != 1 || row.DistinctRecords != 1 || candidates.Any(c => c.Game.IsDemo != false) ||
+                row.DistinctIds != 1 || candidates.Any(c => c.Game.IsDemo != false) ||
                 reserved.Contains(candidates[0].Game.TitleId) || game.Evidence.Any(e => !comparer.Equals(e.TitleId, candidates[0].Game.TitleId))
                     ? TitleDbCoverageState.ReviewRequired : TitleDbCoverageState.UniqueCandidate;
             rows.Add(row with { State = state });

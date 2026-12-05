@@ -34,9 +34,22 @@ public sealed class TitleDbMappingConfirmationTests : IDisposable
         Assert.Throws<InvalidDataException>(() => Plan(S(R("1", A, "Game")), ["Other"], [new("Game", A)]));
     }
 
-    [Fact] public void MultipleEditionsAreNotEligibleForBatch()
+    [Fact] public void MultipleEditionsOfOneIdAreEligibleForExplicitBatch()
     {
-        Assert.Throws<InvalidDataException>(() => Plan(S(R("1", A, "Game"), R("2", A, "Game Edition")), ["Game"], [new("Game", A)]));
+        var result = Plan(S(R("1", A, "Game"), R("2", A, "Game Edition"), R("3", B, "Other")),
+            ["Game", "Other"], [new("Game", A), new("Other", B)]);
+        Assert.Equal(2, result.Count);
+        Assert.Contains(new NxEmuFolderGameMapping("Game", A), result);
+        Assert.Contains(new NxEmuFolderGameMapping("Other", B), result);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(null)]
+    public void MultipleEditionsWithDemoOrUnknownFlagRemainIneligible(bool? demo)
+    {
+        Assert.Throws<InvalidDataException>(() => Plan(S(R("1", A, "Game"), R("2", A, "Game Edition", demo)),
+            ["Game"], [new("Game", A)]));
     }
 
     [Fact] public void MultipleIdsAreNotEligibleForBatch()
