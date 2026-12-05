@@ -22,12 +22,9 @@
                     <Button x:Name="ReviewCount" Tag="3" Click="Count_Click" Margin="0,0,5,4" Padding="8,4" Foreground="{DynamicResource SystemFillColorCautionBrush}"/>
                     <Button x:Name="MissingCount" Tag="4" Click="Count_Click" Margin="0,0,5,4" Padding="8,4" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
                 </WrapPanel>
-                <TextBlock x:Name="IndexText" Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
                 <WrapPanel Margin="0,4,0,0">
-                    <Button x:Name="RefreshBr" Content="{DynamicResource GameCatalog_RefreshBr}" Click="RefreshBr_Click" Padding="12,5" Margin="0,0,8,0"/>
-                    <Button x:Name="RefreshUs" Content="{DynamicResource GameCatalog_RefreshUs}" Click="RefreshUs_Click" Padding="12,5" Margin="0,0,8,0"/>
-                    <Button x:Name="ReloadButton" Content="{DynamicResource GameCatalog_Reload}" Click="Reload_Click" Padding="12,5" Margin="0,0,8,0"/>
-                    <Button x:Name="ImportLocalMetadata" Content="{DynamicResource GameCatalog_ImportLocalMetadata}" Click="ImportLocalMetadata_Click" Padding="12,5" Margin="0,0,8,0"/>
+                    <Button x:Name="ReloadButton" Content="{DynamicResource GameCatalog_Reload}" ToolTip="{DynamicResource GameCatalog_ReloadHelp}" Click="Reload_Click" Padding="12,5" Margin="0,0,8,0"/>
+                    <Button x:Name="SourcesButton" Content="{DynamicResource GameCatalog_Sources}" Click="Sources_Click" Padding="12,5" Margin="0,0,8,0"/>
                     <Button x:Name="CancelButton" Content="{DynamicResource GameCatalog_Cancel}" Click="Cancel_Click" Padding="12,5" IsEnabled="False"/>
                 </WrapPanel>
             </StackPanel>

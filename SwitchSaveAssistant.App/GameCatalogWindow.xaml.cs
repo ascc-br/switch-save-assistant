@@ -128,7 +128,7 @@ public partial class GameCatalogWindow : Window
         if (!string.IsNullOrWhiteSpace(_initialSearch)) SearchBox.Text = _initialSearch;
         await LoadAsync();
     }
-    private async void ImportLocalMetadata_Click(object sender, RoutedEventArgs e)
+    private async Task ImportLocalMetadataAsync()
     {
         if (_operation is not null) return;
         var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "JSON|*.json", CheckFileExists = true, Multiselect = false };
@@ -157,8 +157,25 @@ public partial class GameCatalogWindow : Window
     }
 
     private async void Reload_Click(object sender, RoutedEventArgs e) => await LoadAsync();
-    private async void RefreshBr_Click(object sender, RoutedEventArgs e) => await ConfirmRefresh(TitleDbRegion.Brazil);
-    private async void RefreshUs_Click(object sender, RoutedEventArgs e) => await ConfirmRefresh(TitleDbRegion.UnitedStates);
+    private async void Sources_Click(object sender, RoutedEventArgs e)
+    {
+        if (_operation is not null) return;
+        var index = _view is null ? T("SourcesUnknown") : _sources.Length == 0 ? T("NoIndex") : string.Join("\n", _sources.Select(s =>
+            F("Index", RegionLabel(s.Region), s.Games.Select(g => g.TitleId).Distinct(StringComparer.OrdinalIgnoreCase).Count(), s.RetrievedUtc.LocalDateTime.ToString("g"))));
+        var dialog = new GameCatalogSourcesWindow(index) { Owner = this };
+        if (dialog.ShowDialog() != true) return;
+        switch (dialog.Action)
+        {
+            case GameCatalogSourceAction.RefreshBoth:
+                await ConfirmRefresh(TitleDbRegion.Brazil, TitleDbRegion.UnitedStates); break;
+            case GameCatalogSourceAction.RefreshBrazil:
+                await ConfirmRefresh(TitleDbRegion.Brazil); break;
+            case GameCatalogSourceAction.RefreshUnitedStates:
+                await ConfirmRefresh(TitleDbRegion.UnitedStates); break;
+            case GameCatalogSourceAction.Import:
+                await ImportLocalMetadataAsync(); break;
+        }
+    }
     private void Cancel_Click(object sender, RoutedEventArgs e) => _operation?.Cancel();
     private void Window_Closing(object? sender, CancelEventArgs e)
     {
@@ -168,29 +185,30 @@ public partial class GameCatalogWindow : Window
         _operation.Cancel();
     }
 
-    private async Task ConfirmRefresh(TitleDbRegion region)
+    private async Task ConfirmRefresh(params TitleDbRegion[] regions)
     {
         if (_operation is not null) return;
-        if (MessageBox.Show(this, F("Confirm", RegionLabel(region)), T("Title"), MessageBoxButton.YesNo,
+        if (MessageBox.Show(this, (regions.Length == 2 ? T("ConfirmBoth") : F("Confirm", RegionLabel(regions[0]))), T("Title"), MessageBoxButton.YesNo,
             MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
-        await LoadAsync(region);
+        await LoadAsync(regions);
     }
 
-    private async Task LoadAsync(TitleDbRegion? refresh = null)
+    private async Task LoadAsync(params TitleDbRegion[] refresh)
     {
         if (_operation is not null) return;
         using var cancellation = new CancellationTokenSource();
         _operation = cancellation;
         var token = cancellation.Token;
         SetBusy(true);
-        StatusText.Text = refresh is null ? T("Loading") : T("Downloading");
+        StatusText.Text = refresh.Length == 0 ? T("Loading") : T("Downloading");
         try
         {
             var view = await Task.Run(async () =>
             {
                 var context = ReadContext();
-                if (refresh is { } region)
+                foreach (var region in refresh)
                 {
+                    token.ThrowIfCancellationRequested();
                     using var provider = new TitleDbMetadataProvider();
                     await context.Store.RefreshAsync(provider, region, true, token).ConfigureAwait(false);
                 }
@@ -205,9 +223,9 @@ public partial class GameCatalogWindow : Window
         {
             // Never present stale results as a successful refresh; the store protects prior indices.
             _view = null; _rows = []; _sources = [];
-            SummaryText.Text = ""; IndexText.Text = ""; SetCounts(0, 0, 0, 0, 0);
+            SummaryText.Text = ""; SetCounts(0, 0, 0, 0, 0);
             ApplyFilter();
-            StatusText.Text = T("Error") + " " + ex.Message;
+            StatusText.Text = T("Error") + " " + ex.Message + (refresh.Length > 1 ? " " + T("PartialRefresh") : "");
         }
         finally
         {
@@ -219,7 +237,7 @@ public partial class GameCatalogWindow : Window
 
     private void SetBusy(bool busy)
     {
-        RefreshBr.IsEnabled = RefreshUs.IsEnabled = ReloadButton.IsEnabled = ImportLocalMetadata.IsEnabled = !busy;
+        SourcesButton.IsEnabled = ReloadButton.IsEnabled = !busy;
         SearchBox.IsEnabled = StateFilter.IsEnabled = GameList.IsEnabled = !busy;
         CancelButton.IsEnabled = busy;
         DetailPanel.IsEnabled = !busy;
@@ -272,8 +290,6 @@ public partial class GameCatalogWindow : Window
         SetCounts(view.Counts.Values.Sum(), Count(TitleDbCoverageState.Existing), Count(TitleDbCoverageState.UniqueCandidate),
             Count(TitleDbCoverageState.ReviewRequired), Count(TitleDbCoverageState.NoMatch));
         _view = view;
-        IndexText.Text = _sources.Length == 0 ? T("NoIndex") : string.Join("\n", _sources.Select(s =>
-            F("Index", RegionLabel(s.Region), s.Games.Select(g => g.TitleId).Distinct(StringComparer.OrdinalIgnoreCase).Count(), s.RetrievedUtc.LocalDateTime.ToString("g"))));
         ApplyFilter();
     }
 
