@@ -17,18 +17,21 @@ internal static class SharedGameIconCache
     private static readonly Queue<string> Order = new();
     private static readonly object Gate = new();
 
-    internal static BitmapSource? Load(string titleId, IEnumerable<string> cacheDirectories, IEnumerable<string>? protectedRoots = null, byte[]? nativeImage = null)
+    internal static BitmapSource? Load(string titleId, IEnumerable<string> cacheDirectories, IEnumerable<string>? protectedRoots = null, byte[]? nativeImage = null, IEnumerable<string>? edenShortcutRoots = null)
     {
         var local = new SharedGameIconLibrary(protectedRoots: protectedRoots).Read(titleId);
         if (local is not null && Decode(local) is { } imported) return imported;
+        if (nativeImage is not null && Decode(nativeImage, verifyJpeg: true) is { } native) return native;
+        if (edenShortcutRoots is not null)
+            foreach (var frame in EdenShortcutIconReader.ReadFrames(titleId, edenShortcutRoots))
+                if (Decode(frame, verifyIco: true) is { } shortcut) return shortcut;
         var bytes = SharedGameIconReader.Read(titleId, cacheDirectories);
-        if (bytes is not null && Decode(bytes) is { } cached) return cached;
-        return nativeImage is null ? null : Decode(nativeImage, verifyJpeg: true);
+        return bytes is null ? null : Decode(bytes);
     }
 
-    private static BitmapSource? Decode(byte[] bytes, bool verifyJpeg = false)
+    private static BitmapSource? Decode(byte[] bytes, bool verifyJpeg = false, bool verifyIco = false)
     {
-        var key = (verifyJpeg ? "NXGL:" : "") + Convert.ToHexString(SHA256.HashData(bytes));
+        var key = (verifyIco ? "EDEN-ICO:" : verifyJpeg ? "NXGL:" : "") + Convert.ToHexString(SHA256.HashData(bytes));
         lock (Gate)
         {
             if (Cache.TryGetValue(key, out var existing)) return existing;
@@ -47,12 +50,31 @@ internal static class SharedGameIconCache
                     pixels.CopyPixels(new byte[checked(stride * pixels.PixelHeight)], stride, 0);
                     stream.Position = 0;
                 }
-                var image = new BitmapImage();
-                image.BeginInit();
-                image.CacheOption = BitmapCacheOption.OnLoad;
-                image.DecodePixelWidth = 96;
-                image.StreamSource = stream;
-                image.EndInit();
+                BitmapSource image;
+                if (verifyIco)
+                {
+                    var decoder = new IconBitmapDecoder(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
+                    if (decoder.Frames.Count != 1) return null;
+                    var frame = decoder.Frames[0];
+                    int width = bytes[6] == 0 ? 256 : bytes[6];
+                    int height = bytes[7] == 0 ? 256 : bytes[7];
+                    if (frame.PixelWidth != width || frame.PixelHeight != height) return null;
+                    var pixels = new FormatConvertedBitmap(frame, PixelFormats.Bgra32, null, 0);
+                    int stride = checked(width * 4);
+                    pixels.CopyPixels(new byte[checked(stride * height)], stride, 0);
+                    double scale = Math.Min(1.0, 96.0 / Math.Max(width, height));
+                    image = scale < 1 ? new TransformedBitmap(pixels, new ScaleTransform(scale, scale)) : pixels;
+                }
+                else
+                {
+                    var bitmap = new BitmapImage();
+                    bitmap.BeginInit();
+                    bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                    bitmap.DecodePixelWidth = 96;
+                    bitmap.StreamSource = stream;
+                    bitmap.EndInit();
+                    image = bitmap;
+                }
                 if (image.PixelWidth <= 0 || image.PixelHeight <= 0 || image.PixelHeight > 2048) return null;
                 image.Freeze();
                 if (Cache.Count >= Capacity) Cache.Remove(Order.Dequeue());

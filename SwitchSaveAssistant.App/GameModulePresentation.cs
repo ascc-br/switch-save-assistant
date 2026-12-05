@@ -19,6 +19,7 @@ internal sealed class GameModulePresentation
     private readonly SharedGameIdentityResult _identities = new([]);
     private readonly NxGlLocalMetadata _native = NxGlLocalMetadata.Empty;
     private readonly string[] _edenIcons = [];
+    private readonly string[] _edenShortcutRoots = [];
     private readonly Dictionary<string, string?> _names = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, BitmapSource?> _icons = new(StringComparer.OrdinalIgnoreCase);
 
@@ -30,6 +31,7 @@ internal sealed class GameModulePresentation
         try { context = GameCatalogWindow.ReadContextFor(folder, false, activeRoots); }
         catch (Exception ex) when (Expected(ex)) { return; }
         _protectedRoots = context.ProtectedRoots;
+        _edenShortcutRoots = context.EdenShortcutRoots;
         _edenIcons = context.EdenRoots.Select(root => Path.Combine(root, "cache", "game_list")).ToArray();
         try { _native = native ?? NxGlLocalMetadata.Read(context.NxRoot, context.NxExcludedRoots); }
         catch (Exception ex) when (Expected(ex)) { if (resolveFolder) return; }
@@ -85,7 +87,7 @@ internal sealed class GameModulePresentation
         if (_protectedRoots is null || !ModuleGamePresentationLookup.ValidTitle(titleId)) return null;
         if (_icons.TryGetValue(titleId!, out var image)) return image;
         if (_icons.Count >= 128) return null;
-        try { image = SharedGameIconCache.Load(titleId!, cacheDirectories.Concat(_edenIcons), _protectedRoots, _native.Image(titleId!)); }
+        try { image = SharedGameIconCache.Load(titleId!, cacheDirectories.Concat(_edenIcons), _protectedRoots, _native.Image(titleId!), _edenShortcutRoots); }
         catch (Exception ex) when (Expected(ex)) { image = null; }
         _icons[titleId!] = image;
         return image;

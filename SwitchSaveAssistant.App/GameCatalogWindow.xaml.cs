@@ -13,11 +13,11 @@ namespace SwitchSaveAssistant.App;
 public partial class GameCatalogWindow : Window
 {
     internal sealed record Context(string? Folder, TitleDbIndexStore Store, string[] ProtectedRoots,
-        string[] EdenRoots, string[] IncompatibleRoots, string NxRoot, string[] NxExcludedRoots);
+        string[] EdenRoots, string[] IncompatibleRoots, string NxRoot, string[] NxExcludedRoots, string[] EdenShortcutRoots);
     private sealed record CatalogView(TitleDbSnapshot[] Sources, IReadOnlyList<RegionalTitleDbRow> Rows,
         IReadOnlyDictionary<string, int> Counts, string? Folder,
         IReadOnlyList<NxEmuFolderGameMapping> Manual, IReadOnlyList<GameIdentityEvidence> Evidence, string[] ProtectedRoots,
-        NxGlLocalMetadata NativeMetadata, string[] EdenIconDirectories);
+        NxGlLocalMetadata NativeMetadata, string[] EdenIconDirectories, string[] EdenShortcutRoots);
     private sealed record DisplayRow(RegionalTitleDbRow Row, string Name, string Identifier, string Status, BitmapSource? Icon, string? PreferredRecord, string? PreferredName, bool PreferenceError)
     {
         public string StateKey => Row.State.ToString();
@@ -94,7 +94,10 @@ public partial class GameCatalogWindow : Window
             .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         var nxSelection = Absolute(activeNxRoot ?? (string.IsNullOrWhiteSpace(settings.NxEmuRootPath) ? nx : settings.NxEmuRootPath));
         var nxExcluded = new[] { folder, configuredFolder }.OfType<string>().Concat(edenSelections).Concat(edenRoots).ToArray();
-        return new(folder, new TitleDbIndexStore(roots), roots, edenRoots, incompatible, nxSelection, nxExcluded);
+        var shortcutRoots = EdenShortcutIconReader.SelectRoots(edenRoots,
+            new[] { folder, configuredFolder, nxSelection, nx, settings.NxEmuRootPath }
+                .Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => Absolute(p!)));
+        return new(folder, new TitleDbIndexStore(roots), roots, edenRoots, incompatible, nxSelection, nxExcluded, shortcutRoots);
     }
 
     private static string Absolute(string path) => Path.IsPathFullyQualified(path) ? Path.GetFullPath(path)
@@ -104,7 +107,7 @@ public partial class GameCatalogWindow : Window
     {
         var sources = Enum.GetValues<TitleDbRegion>().Select(context.Store.Load).OfType<TitleDbSnapshot>().ToArray();
         token.ThrowIfCancellationRequested();
-        if (context.Folder is not { } folder) return new(sources, [], new Dictionary<string, int>(), null, [], [], context.ProtectedRoots, NxGlLocalMetadata.Empty, []);
+        if (context.Folder is not { } folder) return new(sources, [], new Dictionary<string, int>(), null, [], [], context.ProtectedRoots, NxGlLocalMetadata.Empty, [], []);
         var discovered = new NxEmuFolderCatalogService().Read(folder, []);
         var manual = new NxEmuFolderMappingStore().Load(folder);
         var native = NxGlLocalMetadata.Read(context.NxRoot, context.NxExcludedRoots);
@@ -116,7 +119,7 @@ public partial class GameCatalogWindow : Window
         var counts = discovered.Games.GroupBy(g => g.GameName, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => g.Count(), StringComparer.OrdinalIgnoreCase);
         token.ThrowIfCancellationRequested();
-        return new(sources, rows, counts, folder, manual, evidence, context.ProtectedRoots, native, edenIcons);
+        return new(sources, rows, counts, folder, manual, evidence, context.ProtectedRoots, native, edenIcons, context.EdenShortcutRoots);
     }
 
     private async void Window_Loaded(object sender, RoutedEventArgs e)
@@ -212,7 +215,7 @@ public partial class GameCatalogWindow : Window
             {
                 if (!loadedIcons.TryGetValue(id, out icon) && loadedIcons.Count < 128)
                 {
-                    icon = SharedGameIconCache.Load(id, view.EdenIconDirectories, view.ProtectedRoots, view.NativeMetadata.Image(id));
+                    icon = SharedGameIconCache.Load(id, view.EdenIconDirectories, view.ProtectedRoots, view.NativeMetadata.Image(id), view.EdenShortcutRoots);
                     loadedIcons[id] = icon;
                 }
             }
