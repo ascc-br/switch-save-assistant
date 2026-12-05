@@ -50,6 +50,16 @@ public sealed class NxEmuGameIdentificationServiceTests : IDisposable
     }
 
     [Fact]
+    public void ReadOnlyPreviewCollectsEvidenceWithoutCreatingCatalog()
+    {
+        var save = Save(); Cache(Eden);
+        var result = Service.Read(Folder, Nx, Eden, Standard, persistEvidence: false);
+        Assert.Equal(Id, Assert.Single(result.Folder!.IdentifiedSaves).TitleId);
+        Assert.False(Directory.Exists(Storage));
+        Assert.Equal("payload", File.ReadAllText(Path.Combine(save, "save.dat")));
+    }
+
+    [Fact]
     public void RestoresEvidenceWhenEdenIsUnavailable()
     {
         Save(); Cache(Eden); _ = Read();

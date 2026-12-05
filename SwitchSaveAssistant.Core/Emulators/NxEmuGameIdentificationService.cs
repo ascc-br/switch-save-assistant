@@ -37,7 +37,7 @@ public sealed class NxEmuGameIdentificationService
     }
 
     public NxEmuGameIdentificationResult Read(string? folderRoot, string? nxRoot,
-        string? configuredEdenRoot, string standardEdenRoot, IEnumerable<string>? additionalProtectedRoots = null)
+        string? configuredEdenRoot, string standardEdenRoot, IEnumerable<string>? additionalProtectedRoots = null, bool persistEvidence = true)
     {
         var saveRoots = new[] { folderRoot, nxRoot }.Concat(additionalProtectedRoots ?? [])
             .Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => Normalize(p!)).Distinct(Comparer).ToArray();
@@ -58,7 +58,9 @@ public sealed class NxEmuGameIdentificationService
             throw new InvalidDataException("NxEmu metadata and Folder must be separate directory trees.");
         var native = NxGlLocalMetadata.Read(nxRoot, edenRoots.Concat(saveRoots.Where(p =>
             nxRoot is null || !Comparer.Equals(p, Normalize(nxRoot)))));
-        var evidence = SharedGameCatalogStore.Normalize(store.RefreshEdenEvidence(edenRoots, saveRoots).Concat(native.Evidence));
+        var localEvidence = persistEvidence ? store.RefreshEdenEvidence(edenRoots, saveRoots)
+            : SharedGameCatalogStore.Normalize(store.Load().Concat(new EdenGameEvidenceCollector().Collect(edenRoots)));
+        var evidence = SharedGameCatalogStore.Normalize(localEvidence.Concat(native.Evidence));
         var identity = new SharedGameIdentityService().Resolve(
             discovered?.Games.Select(g => g.GameName) ?? [], evidence, manual);
         var byName = identity.EffectiveMappings.ToDictionary(m => m.GameName, m => m.TitleId, Comparer);

@@ -636,6 +636,21 @@ Antes de substituir o destino atual, o app criará e validará um rollback.</sys
     <sys:String x:Key="GameCatalog_CustomImages">Imagens personalizadas</sys:String>
     <sys:String x:Key="GameCatalog_ImageFolderMissing">A pasta ainda não existe. Ela será criada quando uma imagem for salva.</sys:String>
     <sys:String x:Key="GameCatalog_EmulatorRootScopedHelp">Para alterar pastas de emuladores, abra o Catálogo de jogos pela tela inicial. Assim, uma janela de saves aberta não sobrescreve a nova configuração.</sys:String>
+    <sys:String x:Key="Nx_PlanOpen">Simular</sys:String>
+    <sys:String x:Key="Nx_PlanTitle">Prévia de sincronização — NxEmu</sys:String>
+    <sys:String x:Key="Nx_PlanHint">Somente simulação. Escolha a direção manualmente. Feche o emulador e evite alterar os saves durante a leitura. Nenhum arquivo será copiado.</sys:String>
+    <sys:String x:Key="Nx_PlanRecheck">Revalidar prévia</sys:String>
+    <sys:String x:Key="Nx_PlanClose">Fechar</sys:String>
+    <sys:String x:Key="Nx_PlanBlocked">Prévia bloqueada. Atualize a comparação e confira os detalhes.</sys:String>
+    <sys:String x:Key="Nx_PlanChanged">Os saves mudaram. Prévia invalidada. Escolha a direção novamente.</sys:String>
+    <sys:String x:Key="Nx_PlanCounts">Origem: {0} arquivos | Destino: {1} arquivos | Adicionar: {2} | Substituir: {3} | Remover: {4}</sys:String>
+    <sys:String x:Key="Nx_PlanReplaceHint">Prévia de substituição integral do destino, não mesclagem. Os arquivos exclusivos do destino seriam removidos. A execução futura exigirá backup validado e nova confirmação.</sys:String>
+    <sys:String x:Key="Nx_PlanAdded">ADICIONAR</sys:String>
+    <sys:String x:Key="Nx_PlanModified">SUBSTITUIR</sys:String>
+    <sys:String x:Key="Nx_PlanRemoved">REMOVER</sys:String>
+    <sys:String x:Key="Nx_PlanReady">Prévia calculada. Nenhum save alterado.</sys:String>
+    <sys:String x:Key="Nx_PlanUnchanged">Prévia revalidada: conteúdo e vínculos conferidos.</sys:String>
+    <sys:String x:Key="Nx_PlanCanceled">Simulação cancelada. Nenhum save alterado.</sys:String>
 </ResourceDictionary>
 
 

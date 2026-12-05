@@ -491,6 +491,13 @@ public partial class NxEmuCatalogWindow : Window
         var details = new Button { Content = T("Nx_Details"), Margin = new Thickness(8, 0, 0, 0), Padding = new Thickness(10, 3, 10, 3), VerticalAlignment = VerticalAlignment.Center };
         details.Click += (_, _) => ShowDetails(row);
         right.Children.Add(details);
+        if (NxEmuFolderSyncPlanner.CanPreview(row.Comparison))
+        {
+            var preview = new Button { Content = T("Nx_PlanOpen"), Margin = new Thickness(8, 0, 0, 0),
+                Padding = new Thickness(10, 3, 10, 3), VerticalAlignment = VerticalAlignment.Center };
+            preview.Click += (_, _) => ShowSyncPreview(row);
+            right.Children.Add(preview);
+        }
         Grid.SetColumn(right, 2); grid.Children.Add(right);
         card.Child = grid;
         return card;
@@ -520,6 +527,33 @@ public partial class NxEmuCatalogWindow : Window
         Add("Folder", row.FolderAliases, comparison.FolderLatestUtc, comparison.NewerSide == -1);
         text.ToolTip = T("Nx_DateHint");
         return text;
+    }
+
+    private void ShowSyncPreview(ComparisonRow row)
+    {
+        if (_busy || _selection is not string nxRoot || _folderRoot is not string folderRoot) return;
+        var selected = row.Comparison;
+        var blockedMessage = T("Nx_PlanBlocked");
+        new NxEmuSyncPreviewWindow(row.Game, row.Player, row.TitleId, (direction, token) =>
+        {
+            token.ThrowIfCancellationRequested();
+            var settings = _settings.Load();
+            var standardEden = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "eden");
+            var protectedRoots = new[] { settings.FolderPath, settings.NxEmuRootPath }
+                .OfType<string>().Where(p => !string.IsNullOrWhiteSpace(p)).ToArray();
+            var identified = _identification.Read(folderRoot, nxRoot, settings.EdenRootPath, standardEden,
+                protectedRoots, persistEvidence: false).Folder ?? throw new InvalidDataException(blockedMessage);
+            var entries = new NxEmuSaveReader().Read(nxRoot);
+            var profiles = _links.LoadValidated();
+            var fresh = _comparer.Compare(entries.Where(e => string.Equals(e.TitleId, selected.TitleId, StringComparison.OrdinalIgnoreCase)),
+                identified.IdentifiedSaves.Where(e => string.Equals(e.TitleId, selected.TitleId, StringComparison.OrdinalIgnoreCase)), profiles);
+            var pair = fresh.SingleOrDefault(c => c.NxEmuEntries.Any(e => string.Equals(e.SavePath,
+                selected.NxEmuEntries[0].SavePath, StringComparison.OrdinalIgnoreCase)) &&
+                c.FolderEntries.Any(e => string.Equals(e.SavePath, selected.FolderEntries[0].SavePath, StringComparison.OrdinalIgnoreCase)))
+                ?? throw new InvalidDataException(blockedMessage);
+            token.ThrowIfCancellationRequested();
+            return new NxEmuFolderSyncPlanner().Build(selected, pair, nxRoot, folderRoot, direction, token);
+        }) { Owner = this }.ShowDialog();
     }
 
     private void ShowDetails(ComparisonRow row)

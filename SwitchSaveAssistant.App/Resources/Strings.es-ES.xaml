@@ -636,6 +636,21 @@ Antes de sustituir el destino actual, la aplicación creará y validará un roll
     <sys:String x:Key="GameCatalog_CustomImages">Imágenes personalizadas</sys:String>
     <sys:String x:Key="GameCatalog_ImageFolderMissing">La carpeta todavía no existe. Se creará al guardar una imagen.</sys:String>
     <sys:String x:Key="GameCatalog_EmulatorRootScopedHelp">Para cambiar carpetas de emuladores, abra el Catálogo de juegos desde la pantalla principal. Así, una ventana de partidas abierta no sobrescribe la nueva configuración.</sys:String>
+    <sys:String x:Key="Nx_PlanOpen">Simular</sys:String>
+    <sys:String x:Key="Nx_PlanTitle">Vista previa de sincronización — NxEmu</sys:String>
+    <sys:String x:Key="Nx_PlanHint">Solo simulación. Elija la dirección manualmente. Cierre el emulador y evite cambiar los guardados durante la lectura. No se copiarán archivos.</sys:String>
+    <sys:String x:Key="Nx_PlanRecheck">Revalidar vista previa</sys:String>
+    <sys:String x:Key="Nx_PlanClose">Cerrar</sys:String>
+    <sys:String x:Key="Nx_PlanBlocked">Vista previa bloqueada. Actualice la comparación y revise los detalles.</sys:String>
+    <sys:String x:Key="Nx_PlanChanged">Los guardados cambiaron. Vista previa invalidada. Elija la dirección de nuevo.</sys:String>
+    <sys:String x:Key="Nx_PlanCounts">Origen: {0} archivos | Destino: {1} archivos | Añadir: {2} | Sustituir: {3} | Eliminar: {4}</sys:String>
+    <sys:String x:Key="Nx_PlanReplaceHint">Vista previa de sustitución completa del destino, no una combinación. Los archivos exclusivos del destino se eliminarían. La ejecución futura requerirá una copia de seguridad validada y una nueva confirmación.</sys:String>
+    <sys:String x:Key="Nx_PlanAdded">AÑADIR</sys:String>
+    <sys:String x:Key="Nx_PlanModified">SUSTITUIR</sys:String>
+    <sys:String x:Key="Nx_PlanRemoved">ELIMINAR</sys:String>
+    <sys:String x:Key="Nx_PlanReady">Vista previa calculada. Ningún guardado modificado.</sys:String>
+    <sys:String x:Key="Nx_PlanUnchanged">Vista previa revalidada: contenido y vínculos comprobados.</sys:String>
+    <sys:String x:Key="Nx_PlanCanceled">Simulación cancelada. Ningún guardado modificado.</sys:String>
 </ResourceDictionary>
 
 

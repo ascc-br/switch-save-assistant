@@ -636,6 +636,21 @@ Before replacing the current destination, the app will create and validate a rol
     <sys:String x:Key="GameCatalog_CustomImages">Custom artwork</sys:String>
     <sys:String x:Key="GameCatalog_ImageFolderMissing">The folder does not exist yet. It will be created when artwork is saved.</sys:String>
     <sys:String x:Key="GameCatalog_EmulatorRootScopedHelp">To change emulator folders, open Game catalog from the main window. This prevents an open save window from overwriting the new settings.</sys:String>
+    <sys:String x:Key="Nx_PlanOpen">Simulate</sys:String>
+    <sys:String x:Key="Nx_PlanTitle">Sync preview — NxEmu</sys:String>
+    <sys:String x:Key="Nx_PlanHint">Simulation only. Choose a direction manually. Close the emulator and avoid changing saves during the read. No files will be copied.</sys:String>
+    <sys:String x:Key="Nx_PlanRecheck">Recheck preview</sys:String>
+    <sys:String x:Key="Nx_PlanClose">Close</sys:String>
+    <sys:String x:Key="Nx_PlanBlocked">Preview blocked. Refresh the comparison and check the details.</sys:String>
+    <sys:String x:Key="Nx_PlanChanged">Saves changed. Preview invalidated. Choose a direction again.</sys:String>
+    <sys:String x:Key="Nx_PlanCounts">Source: {0} files | Destination: {1} files | Add: {2} | Replace: {3} | Remove: {4}</sys:String>
+    <sys:String x:Key="Nx_PlanReplaceHint">Preview of full destination replacement, not a merge. Destination-only files would be removed. Future execution will require a verified backup and a new confirmation.</sys:String>
+    <sys:String x:Key="Nx_PlanAdded">ADD</sys:String>
+    <sys:String x:Key="Nx_PlanModified">REPLACE</sys:String>
+    <sys:String x:Key="Nx_PlanRemoved">REMOVE</sys:String>
+    <sys:String x:Key="Nx_PlanReady">Preview calculated. No saves changed.</sys:String>
+    <sys:String x:Key="Nx_PlanUnchanged">Preview rechecked: content and links verified.</sys:String>
+    <sys:String x:Key="Nx_PlanCanceled">Simulation canceled. No saves changed.</sys:String>
 </ResourceDictionary>
 
 
