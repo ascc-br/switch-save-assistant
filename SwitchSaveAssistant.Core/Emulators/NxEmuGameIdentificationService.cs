@@ -53,8 +53,7 @@ public sealed class NxEmuGameIdentificationService
         IReadOnlyList<NxEmuFolderGameMapping> manual = folderRoot is null ? [] : _mappings.Load(folderRoot);
         var discovered = folderRoot is null ? null : new NxEmuFolderCatalogService().Read(folderRoot, []);
         var store = new SharedGameCatalogStore(protectedRoots, _catalogDirectory);
-        var fresh = new EdenGameEvidenceCollector().Collect(edenRoots);
-        var evidence = fresh.Count == 0 ? store.Load() : store.Merge(fresh);
+        var evidence = store.RefreshEdenEvidence(edenRoots, saveRoots);
         var identity = new SharedGameIdentityService().Resolve(
             discovered?.Games.Select(g => g.GameName) ?? [], evidence, manual);
         var byName = identity.EffectiveMappings.ToDictionary(m => m.GameName, m => m.TitleId, Comparer);

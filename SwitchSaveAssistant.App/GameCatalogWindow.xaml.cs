@@ -12,7 +12,8 @@ namespace SwitchSaveAssistant.App;
 
 public partial class GameCatalogWindow : Window
 {
-    internal sealed record Context(string? Folder, TitleDbIndexStore Store, string[] ProtectedRoots);
+    internal sealed record Context(string? Folder, TitleDbIndexStore Store, string[] ProtectedRoots,
+        string[] EdenRoots, string[] IncompatibleRoots);
     private sealed record CatalogView(TitleDbSnapshot[] Sources, IReadOnlyList<RegionalTitleDbRow> Rows,
         IReadOnlyDictionary<string, int> Counts, string? Folder,
         IReadOnlyList<NxEmuFolderGameMapping> Manual, IReadOnlyList<GameIdentityEvidence> Evidence, string[] ProtectedRoots);
@@ -32,6 +33,7 @@ public partial class GameCatalogWindow : Window
     private readonly string? _scopeFolder;
     private readonly string?[] _scopeRoots;
     private readonly string? _initialSearch;
+    private readonly string? _activeEdenRoot;
 
     public GameCatalogWindow()
     {
@@ -41,7 +43,11 @@ public partial class GameCatalogWindow : Window
     }
 
     internal GameCatalogWindow(string? folder, string? initialSearch, params string?[] activeRoots)
+        : this(folder, initialSearch, activeRoots, null) { }
+
+    internal GameCatalogWindow(string? folder, string? initialSearch, string?[] activeRoots, string? activeEdenRoot)
     {
+        _activeEdenRoot = activeEdenRoot;
         _scopeFolder = folder;
         _scopeRoots = activeRoots.ToArray();
         _initialSearch = initialSearch;
@@ -52,9 +58,12 @@ public partial class GameCatalogWindow : Window
     private static string F(string key, params object[] args) => LocalizationService.Format("GameCatalog_" + key, args);
     private static string RegionLabel(TitleDbRegion region) => region == TitleDbRegion.Brazil ? "BR.pt" : "US.en";
 
-    private Context ReadContext() => ReadContextFor(_scopeFolder, _useConfiguredFolder, _scopeRoots);
+    private Context ReadContext() => ReadContextCore(_scopeFolder, _useConfiguredFolder, _activeEdenRoot, _scopeRoots);
 
     internal static Context ReadContextFor(string? scopedFolder, bool useConfiguredFolder, params string?[] activeRoots)
+        => ReadContextCore(scopedFolder, useConfiguredFolder, null, activeRoots);
+
+    private static Context ReadContextCore(string? scopedFolder, bool useConfiguredFolder, string? activeEdenRoot, string?[] activeRoots)
     {
         var path = new AssistantSettingsService().SettingsPath;
         // An invalid settings file must not silently become a different set of protected roots.
@@ -67,12 +76,20 @@ public partial class GameCatalogWindow : Window
         var nx = Path.Combine(appData, "nxemu");
         var configuredFolder = string.IsNullOrWhiteSpace(settings.FolderPath) ? null : Absolute(settings.FolderPath);
         var folder = useConfiguredFolder ? configuredFolder : string.IsNullOrWhiteSpace(scopedFolder) ? null : Absolute(scopedFolder);
-        var roots = new[] { folder, configuredFolder, settings.EdenRootPath, settings.NxEmuRootPath, eden, nx }.Concat(activeRoots)
+        var edenSelections = new[] { settings.EdenRootPath, eden, activeEdenRoot }
+            .Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => Absolute(p!)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        var edenRoots = edenSelections.Select(NxEmuGameIdentificationService.ResolveEdenDataRoot)
+            .OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        // Only the explicit Eden entry point supplies active Eden roots. Do not treat
+        // arbitrary NxEmu selections with a NAND directory as Eden evidence sources.
+        var incompatible = new[] { folder, configuredFolder, settings.NxEmuRootPath, nx }
+            .Concat(activeEdenRoot is null ? activeRoots : [])
             .Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => Absolute(p!))
-            .Concat(new[] { settings.EdenRootPath, eden }.Where(p => !string.IsNullOrWhiteSpace(p))
-                .Select(p => NxEmuGameIdentificationService.ResolveEdenDataRoot(Absolute(p!))).OfType<string>())
             .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-        return new(folder, new TitleDbIndexStore(roots), roots);
+        var roots = incompatible.Concat(edenSelections).Concat(edenRoots).Concat(activeRoots
+            .Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => Absolute(p!)))
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        return new(folder, new TitleDbIndexStore(roots), roots, edenRoots, incompatible);
     }
 
     private static string Absolute(string path) => Path.IsPathFullyQualified(path) ? Path.GetFullPath(path)
@@ -85,7 +102,8 @@ public partial class GameCatalogWindow : Window
         if (context.Folder is not { } folder) return new(sources, [], new Dictionary<string, int>(), null, [], [], context.ProtectedRoots);
         var discovered = new NxEmuFolderCatalogService().Read(folder, []);
         var manual = new NxEmuFolderMappingStore().Load(folder);
-        var evidence = new SharedGameCatalogStore(context.ProtectedRoots).Load();
+        var evidence = new SharedGameCatalogStore(context.ProtectedRoots)
+            .RefreshEdenEvidence(context.EdenRoots, context.IncompatibleRoots, token);
         var local = new SharedGameIdentityService().Resolve(discovered.Games.Select(g => g.GameName), evidence, manual);
         var rows = TitleDbRegionalCoverage.Analyze(sources, local, manual);
         var counts = discovered.Games.GroupBy(g => g.GameName, StringComparer.OrdinalIgnoreCase)

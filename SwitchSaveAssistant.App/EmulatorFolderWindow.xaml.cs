@@ -558,7 +558,7 @@ public partial class EmulatorFolderWindow : Window
         if (!IsEnabled) return;
         try
         {
-            new GameCatalogWindow(_folderPath, search, _edenDisplayRoot, _edenNandRoot, _edenSaveRoot) { Owner = this }.ShowDialog();
+            new GameCatalogWindow(_folderPath, search, [_edenDisplayRoot, _edenNandRoot, _edenSaveRoot], _edenDisplayRoot) { Owner = this }.ShowDialog();
             _presentation = null;
             RenderCatalog();
         }

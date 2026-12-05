@@ -40,6 +40,29 @@ public sealed class SharedGameCatalogStore
         return Normalize(document.Evidence);
     }
 
+    /// <summary>Collects the same bounded local evidence for all consumers. Roots must be
+    /// explicitly recognized as Eden data and isolated from Folder/other emulator trees.
+    /// Failed or canceled collection does not silently fall back to a stale catalog.</summary>
+    public IReadOnlyList<GameIdentityEvidence> RefreshEdenEvidence(IEnumerable<string> edenDataRoots,
+        IEnumerable<string> incompatibleRoots, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(edenDataRoots);
+        ArgumentNullException.ThrowIfNull(incompatibleRoots);
+        cancellationToken.ThrowIfCancellationRequested();
+        var roots = edenDataRoots.Select(NormalizePath).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        var excluded = incompatibleRoots.Select(NormalizePath).ToArray();
+        EnsureSafeStorage();
+        foreach (var root in roots)
+        {
+            if (!_protectedRoots.Any(p => Contains(p, root)) || Contains(root, _directory) || Contains(_directory, root) ||
+                excluded.Any(p => Contains(p, root) || Contains(root, p)))
+                throw new InvalidDataException("Eden metadata and active save roots must be separate directory trees.");
+        }
+        var fresh = new EdenGameEvidenceCollector().Collect(roots);
+        cancellationToken.ThrowIfCancellationRequested();
+        return fresh.Count == 0 ? Load() : Merge(fresh);
+    }
+
     /// <summary>Retains contradictory evidence and its original classification. A failed
     /// read/validation never replaces an existing catalog. No implicit manual promotion.</summary>
     public IReadOnlyList<GameIdentityEvidence> Merge(IEnumerable<GameIdentityEvidence> evidence)

@@ -211,8 +211,58 @@ public sealed class SharedGameCatalogTests : IDisposable
         var mappings = new NxEmuFolderMappingStore(Path.Combine(_root, "mappings"));
         mappings.Save(Folder, [new(Game, Id)]);
         Cache((Id, Game));
-        Store().Merge(Collect());
+        Store().RefreshEdenEvidence([Eden], [Folder, NxEmu]);
         Assert.Equal("save content", File.ReadAllText(payload));
         Assert.Equal(new NxEmuFolderGameMapping(Game, Id), Assert.Single(mappings.Load(Folder)));
+    }
+
+    [Fact]
+    public void RefreshCollectsNewMetadataWithoutOpeningNxEmu()
+    {
+        Assert.Empty(Store().RefreshEdenEvidence([Eden], [Folder, NxEmu]));
+        Cache((Id, "Mario Kart™ 8 Deluxe"));
+        var evidence = Store().RefreshEdenEvidence([Eden], [Folder, NxEmu]);
+        var resolved = new SharedGameIdentityService().Resolve(["Mario Kart 8 Deluxe"], evidence, []);
+        Assert.Equal(Id, Assert.Single(resolved.EffectiveMappings).TitleId);
+        Assert.Equal(Id, Assert.Single(Store().Load()).TitleId);
+        var previous = File.ReadAllBytes(CatalogFile);
+        Store().RefreshEdenEvidence([Eden], [Folder, NxEmu]);
+        Assert.Equal(previous, File.ReadAllBytes(CatalogFile));
+    }
+
+    [Fact]
+    public void RefreshPreservesCatalogWhenSourceIsMissing()
+    {
+        Cache((Id, Game));
+        Store().RefreshEdenEvidence([Eden], [Folder, NxEmu]);
+        Directory.Delete(Eden, recursive: true);
+        Assert.Equal(Id, Assert.Single(Store().RefreshEdenEvidence([], [Folder, NxEmu])).TitleId);
+    }
+
+    [Fact]
+    public void RefreshFailsClosedOnMalformedMetadata()
+    {
+        Cache((Id, Game));
+        Store().RefreshEdenEvidence([Eden], [Folder, NxEmu]);
+        var previous = File.ReadAllBytes(CatalogFile);
+        Write("cache/game_list/game_metadata_cache.json", "{");
+        Assert.ThrowsAny<JsonException>(() => Store().RefreshEdenEvidence([Eden], [Folder, NxEmu]));
+        Assert.Equal(previous, File.ReadAllBytes(CatalogFile));
+    }
+
+    [Fact]
+    public void RefreshRejectsOverlappingOrUnprotectedRoots()
+    {
+        Assert.Throws<InvalidDataException>(() => Store().RefreshEdenEvidence([Folder], [Folder, NxEmu]));
+        Assert.Throws<InvalidDataException>(() => Store().RefreshEdenEvidence([Path.Combine(_root, "unknown")], [Folder, NxEmu]));
+        Assert.False(Directory.Exists(Storage));
+    }
+
+    [Fact]
+    public void CanceledRefreshDoesNotWriteCatalog()
+    {
+        Cache((Id, Game));
+        Assert.ThrowsAny<OperationCanceledException>(() => Store().RefreshEdenEvidence([Eden], [Folder, NxEmu], new CancellationToken(true)));
+        Assert.False(Directory.Exists(Storage));
     }
 }

@@ -66,7 +66,7 @@ public sealed class SharedGameIdentityService
         foreach (var name in names)
         {
             var normalized = NormalizeName(name);
-            var matching = entries.Where(e => Names(e).Contains(normalized, Comparer)).ToArray();
+            GameIdentityEvidence[] matching = normalized.Length == 0 ? [] : entries.Where(e => Names(e).Contains(normalized, Comparer)).ToArray();
             var trustedIds = matching.Where(IsTrusted).Select(e => e.TitleId).Distinct(Comparer).ToArray();
             if (manualByName.TryGetValue(name, out var confirmed))
             {
@@ -129,11 +129,21 @@ public sealed class SharedGameIdentityService
         evidence.Kind is GameIdentityEvidenceKind.ValidatedMetadata or GameIdentityEvidenceKind.ConfirmedCatalog;
 
     private static IEnumerable<string> Names(GameIdentityEvidence evidence) =>
-        new[] { evidence.Name }.Concat(evidence.Aliases ?? []).Select(NormalizeName);
+        new[] { evidence.Name }.Concat(evidence.Aliases ?? []).Select(NormalizeName).Where(n => n.Length > 0);
 
-    // Deliberately conservative: no punctuation stripping, fuzzy matching, suffix removal
-    // or accent folding. Explicit aliases are needed for these variations.
-    private static string NormalizeName(string value) => value.Trim().Normalize(NormalizationForm.FormC);
+    // Windows directories cannot contain a colon. Allow that separator, spacing and
+    // trademark-only differences; do not strip other punctuation, accents or editions.
+    // Apply the same key to all claims so normalization collisions remain ambiguous.
+    private static string NormalizeName(string value)
+    {
+        var builder = new StringBuilder();
+        foreach (var c in value.Normalize(NormalizationForm.FormC))
+        {
+            if (c is '\u2122' or '\u00ae' or '\u00a9') continue;
+            builder.Append(c == ':' || char.IsWhiteSpace(c) ? ' ' : c);
+        }
+        return string.Join(" ", builder.ToString().Split(' ', StringSplitOptions.RemoveEmptyEntries));
+    }
 
     private static string ValidateDirectoryName(string name)
     {

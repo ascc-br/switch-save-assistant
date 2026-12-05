@@ -163,4 +163,68 @@ public sealed class SharedGameIdentityServiceTests
         Assert.Single(_service.Resolve([Game], [], [new(Game, A)]).EffectiveMappings);
         Assert.Empty(_service.Resolve([Game], [], []).EffectiveMappings);
     }
+
+    [Theory]
+    [InlineData("Mario Kart 8 Deluxe", "Mario Kart™ 8 Deluxe")]
+    [InlineData("Mario Golf Super Rush", "Mario Golf™: Super Rush")]
+    [InlineData("Animal Crossing New Horizons", "Animal Crossing™:  New Horizons")]
+    public void LocalMetadataAcceptsOnlyControlledNameVariations(string folder, string metadata)
+    {
+        var row = Assert.Single(_service.Resolve([folder], [Metadata(name: metadata)], []).EffectiveMappings);
+        Assert.Equal(new NxEmuFolderGameMapping(folder, A), row);
+    }
+
+    [Fact]
+    public void ControlledNormalizationDoesNotMergeDistinctIds()
+    {
+        var result = _service.Resolve(["Mario Golf Super Rush"],
+            [Metadata(name: "Mario Golf™: Super Rush"), Metadata(B, "Mario Golf Super Rush")], []);
+        Assert.Equal(FolderGameIdentityState.Ambiguous, Assert.Single(result.Games).State);
+        Assert.Empty(result.EffectiveMappings);
+    }
+
+    [Fact]
+    public void ControlledNormalizationDoesNotAuthorizeTwoFoldersForOneId()
+    {
+        var result = _service.Resolve(["Mario Kart 8 Deluxe", "Mario Kart™ 8 Deluxe"],
+            [Metadata(name: "Mario Kart 8 Deluxe")], []);
+        Assert.All(result.Games, g => Assert.Equal(FolderGameIdentityState.Ambiguous, g.State));
+        Assert.Empty(result.EffectiveMappings);
+    }
+
+    [Fact]
+    public void ControlledNormalizationDoesNotCreateTrustFromFilename()
+    {
+        var result = _service.Resolve(["Mario Kart 8 Deluxe"],
+            [Metadata(name: "Mario Kart™ 8 Deluxe") with { Kind = GameIdentityEvidenceKind.Suggestion }], []);
+        Assert.Equal(FolderGameIdentityState.Suggestion, Assert.Single(result.Games).State);
+        Assert.Empty(result.EffectiveMappings);
+    }
+
+    [Fact]
+    public void ControlledNormalizationPreservesExistingManualMappingAndExposesConflict()
+    {
+        var manual = new NxEmuFolderGameMapping("Mario Kart 8 Deluxe", A);
+        var result = _service.Resolve([manual.GameName], [Metadata(B, "Mario Kart™ 8 Deluxe")], [manual]);
+        Assert.Equal(FolderGameIdentityState.ManualConflict, Assert.Single(result.Games).State);
+        Assert.Empty(result.EffectiveMappings);
+        Assert.Equal(A, manual.TitleId);
+    }
+
+    [Fact]
+    public void SameIdWithTrademarkAndColonVariationsIsNotAConflict()
+    {
+        var result = _service.Resolve(["Mario Golf Super Rush"],
+            [Metadata(name: "Mario Golf™: Super Rush"), Metadata(name: "Mario Golf Super Rush", source: "Eden/log")], []);
+        Assert.Equal(A, Assert.Single(result.EffectiveMappings).TitleId);
+    }
+
+    [Theory]
+    [InlineData("Hollow Knight", "Hollow Knight – Nintendo Switch 2 Edition")]
+    [InlineData("Cafe", "Café")]
+    [InlineData("Game A", "Game-A")]
+    public void DoesNotStripEditionAccentsOrOtherPunctuation(string folder, string metadata)
+    {
+        Assert.Empty(_service.Resolve([folder], [Metadata(name: metadata)], []).EffectiveMappings);
+    }
 }
