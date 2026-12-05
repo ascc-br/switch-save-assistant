@@ -17,23 +17,36 @@ internal static class SharedGameIconCache
     private static readonly Queue<string> Order = new();
     private static readonly object Gate = new();
 
-    internal static BitmapSource? Load(string titleId, IEnumerable<string> cacheDirectories, IEnumerable<string>? protectedRoots = null)
+    internal static BitmapSource? Load(string titleId, IEnumerable<string> cacheDirectories, IEnumerable<string>? protectedRoots = null, byte[]? nativeImage = null)
     {
         var local = new SharedGameIconLibrary(protectedRoots: protectedRoots).Read(titleId);
         if (local is not null && Decode(local) is { } imported) return imported;
         var bytes = SharedGameIconReader.Read(titleId, cacheDirectories);
-        return bytes is null ? null : Decode(bytes);
+        if (bytes is not null && Decode(bytes) is { } cached) return cached;
+        return nativeImage is null ? null : Decode(nativeImage, verifyJpeg: true);
     }
 
-    private static BitmapSource? Decode(byte[] bytes)
+    private static BitmapSource? Decode(byte[] bytes, bool verifyJpeg = false)
     {
-        var key = Convert.ToHexString(SHA256.HashData(bytes));
+        var key = (verifyJpeg ? "NXGL:" : "") + Convert.ToHexString(SHA256.HashData(bytes));
         lock (Gate)
         {
             if (Cache.TryGetValue(key, out var existing)) return existing;
             try
             {
                 using var stream = new MemoryStream(bytes, writable: false);
+                if (verifyJpeg)
+                {
+                    var decoder = new JpegBitmapDecoder(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnDemand);
+                    if (decoder.Frames.Count != 1) return null;
+                    var frame = decoder.Frames[0];
+                    if (frame.PixelWidth is <= 0 or > 2048 || frame.PixelHeight is <= 0 or > 2048) return null;
+                    var pixels = new FormatConvertedBitmap(frame, PixelFormats.Bgra32, null, 0);
+                    int stride = checked(pixels.PixelWidth * 4);
+                    // Force pixel decoding before accepting the cached JPEG.
+                    pixels.CopyPixels(new byte[checked(stride * pixels.PixelHeight)], stride, 0);
+                    stream.Position = 0;
+                }
                 var image = new BitmapImage();
                 image.BeginInit();
                 image.CacheOption = BitmapCacheOption.OnLoad;

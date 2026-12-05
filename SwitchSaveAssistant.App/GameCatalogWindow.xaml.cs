@@ -13,10 +13,11 @@ namespace SwitchSaveAssistant.App;
 public partial class GameCatalogWindow : Window
 {
     internal sealed record Context(string? Folder, TitleDbIndexStore Store, string[] ProtectedRoots,
-        string[] EdenRoots, string[] IncompatibleRoots);
+        string[] EdenRoots, string[] IncompatibleRoots, string NxRoot, string[] NxExcludedRoots);
     private sealed record CatalogView(TitleDbSnapshot[] Sources, IReadOnlyList<RegionalTitleDbRow> Rows,
         IReadOnlyDictionary<string, int> Counts, string? Folder,
-        IReadOnlyList<NxEmuFolderGameMapping> Manual, IReadOnlyList<GameIdentityEvidence> Evidence, string[] ProtectedRoots);
+        IReadOnlyList<NxEmuFolderGameMapping> Manual, IReadOnlyList<GameIdentityEvidence> Evidence, string[] ProtectedRoots,
+        NxGlLocalMetadata NativeMetadata, string[] EdenIconDirectories);
     private sealed record DisplayRow(RegionalTitleDbRow Row, string Name, string Identifier, string Status, BitmapSource? Icon, string? PreferredRecord, string? PreferredName, bool PreferenceError)
     {
         public string StateKey => Row.State.ToString();
@@ -34,6 +35,7 @@ public partial class GameCatalogWindow : Window
     private readonly string?[] _scopeRoots;
     private readonly string? _initialSearch;
     private readonly string? _activeEdenRoot;
+    private readonly string? _activeNxRoot;
 
     public GameCatalogWindow()
     {
@@ -45,8 +47,9 @@ public partial class GameCatalogWindow : Window
     internal GameCatalogWindow(string? folder, string? initialSearch, params string?[] activeRoots)
         : this(folder, initialSearch, activeRoots, null) { }
 
-    internal GameCatalogWindow(string? folder, string? initialSearch, string?[] activeRoots, string? activeEdenRoot)
+    internal GameCatalogWindow(string? folder, string? initialSearch, string?[] activeRoots, string? activeEdenRoot, string? activeNxRoot = null)
     {
+        _activeNxRoot = activeNxRoot;
         _activeEdenRoot = activeEdenRoot;
         _scopeFolder = folder;
         _scopeRoots = activeRoots.ToArray();
@@ -58,12 +61,12 @@ public partial class GameCatalogWindow : Window
     private static string F(string key, params object[] args) => LocalizationService.Format("GameCatalog_" + key, args);
     private static string RegionLabel(TitleDbRegion region) => region == TitleDbRegion.Brazil ? "BR.pt" : "US.en";
 
-    private Context ReadContext() => ReadContextCore(_scopeFolder, _useConfiguredFolder, _activeEdenRoot, _scopeRoots);
+    private Context ReadContext() => ReadContextCore(_scopeFolder, _useConfiguredFolder, _activeEdenRoot, _scopeRoots, _activeNxRoot);
 
     internal static Context ReadContextFor(string? scopedFolder, bool useConfiguredFolder, params string?[] activeRoots)
         => ReadContextCore(scopedFolder, useConfiguredFolder, null, activeRoots);
 
-    private static Context ReadContextCore(string? scopedFolder, bool useConfiguredFolder, string? activeEdenRoot, string?[] activeRoots)
+    private static Context ReadContextCore(string? scopedFolder, bool useConfiguredFolder, string? activeEdenRoot, string?[] activeRoots, string? activeNxRoot = null)
     {
         var path = new AssistantSettingsService().SettingsPath;
         // An invalid settings file must not silently become a different set of protected roots.
@@ -89,7 +92,9 @@ public partial class GameCatalogWindow : Window
         var roots = incompatible.Concat(edenSelections).Concat(edenRoots).Concat(activeRoots
             .Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => Absolute(p!)))
             .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-        return new(folder, new TitleDbIndexStore(roots), roots, edenRoots, incompatible);
+        var nxSelection = Absolute(activeNxRoot ?? (string.IsNullOrWhiteSpace(settings.NxEmuRootPath) ? nx : settings.NxEmuRootPath));
+        var nxExcluded = new[] { folder, configuredFolder }.OfType<string>().Concat(edenSelections).Concat(edenRoots).ToArray();
+        return new(folder, new TitleDbIndexStore(roots), roots, edenRoots, incompatible, nxSelection, nxExcluded);
     }
 
     private static string Absolute(string path) => Path.IsPathFullyQualified(path) ? Path.GetFullPath(path)
@@ -99,17 +104,19 @@ public partial class GameCatalogWindow : Window
     {
         var sources = Enum.GetValues<TitleDbRegion>().Select(context.Store.Load).OfType<TitleDbSnapshot>().ToArray();
         token.ThrowIfCancellationRequested();
-        if (context.Folder is not { } folder) return new(sources, [], new Dictionary<string, int>(), null, [], [], context.ProtectedRoots);
+        if (context.Folder is not { } folder) return new(sources, [], new Dictionary<string, int>(), null, [], [], context.ProtectedRoots, NxGlLocalMetadata.Empty, []);
         var discovered = new NxEmuFolderCatalogService().Read(folder, []);
         var manual = new NxEmuFolderMappingStore().Load(folder);
+        var native = NxGlLocalMetadata.Read(context.NxRoot, context.NxExcludedRoots);
+        var edenIcons = context.EdenRoots.Select(root => Path.Combine(root, "cache", "game_list")).ToArray();
         var evidence = new SharedGameCatalogStore(context.ProtectedRoots)
-            .RefreshEdenEvidence(context.EdenRoots, context.IncompatibleRoots, token);
+            .RefreshEdenEvidence(context.EdenRoots, context.IncompatibleRoots, token).Concat(native.Evidence).ToArray();
         var local = new SharedGameIdentityService().Resolve(discovered.Games.Select(g => g.GameName), evidence, manual);
         var rows = TitleDbRegionalCoverage.Analyze(sources, local, manual);
         var counts = discovered.Games.GroupBy(g => g.GameName, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => g.Count(), StringComparer.OrdinalIgnoreCase);
         token.ThrowIfCancellationRequested();
-        return new(sources, rows, counts, folder, manual, evidence, context.ProtectedRoots);
+        return new(sources, rows, counts, folder, manual, evidence, context.ProtectedRoots, native, edenIcons);
     }
 
     private async void Window_Loaded(object sender, RoutedEventArgs e)
@@ -205,7 +212,7 @@ public partial class GameCatalogWindow : Window
             {
                 if (!loadedIcons.TryGetValue(id, out icon) && loadedIcons.Count < 128)
                 {
-                    icon = SharedGameIconCache.Load(id, [], view.ProtectedRoots);
+                    icon = SharedGameIconCache.Load(id, view.EdenIconDirectories, view.ProtectedRoots, view.NativeMetadata.Image(id));
                     loadedIcons[id] = icon;
                 }
             }
@@ -359,7 +366,7 @@ public partial class GameCatalogWindow : Window
             var content = new StackPanel();
             content.Children.Add(DetailLine(T("Evidence"), true));
             foreach (var evidence in row.Local.Evidence.Take(20))
-                content.Children.Add(DetailLine($"{evidence.TitleId} · {evidence.Name} · {evidence.Kind}"));
+                content.Children.Add(DetailLine($"{evidence.TitleId} · {evidence.Name} · {evidence.Kind} · {evidence.Source}"));
             DetailPanel.Children.Add(DetailCard(content));
         }
     }
@@ -384,7 +391,7 @@ public partial class GameCatalogWindow : Window
         try { custom = library.HasCustomFile(id); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         { safe = false; }
-        var info = DetailLine(T(!safe ? "PresentationError" : custom ? "CustomImage" : "NoCustomImage"));
+        var info = DetailLine(T(!safe ? "PresentationError" : custom ? "CustomImage" : item.Icon is not null ? "EmulatorImage" : "NoCustomImage"));
         info.VerticalAlignment = VerticalAlignment.Center; info.Margin = new Thickness(8, 0, 0, 0);
         // DockPanel allows the label to wrap within the details column.
         var imageRow = new DockPanel { LastChildFill = true, Margin = new Thickness(0, 4, 0, 4) };
@@ -649,7 +656,7 @@ public partial class GameCatalogWindow : Window
         {
             content.Children.Add(DetailLine(T("Evidence"), true));
             foreach (var evidence in item.Row.Local.Evidence.Take(20))
-                content.Children.Add(DetailLine($"{evidence.TitleId} · {evidence.Name} · {evidence.Kind}"));
+                content.Children.Add(DetailLine($"{evidence.TitleId} · {evidence.Name} · {evidence.Kind} · {evidence.Source}"));
         }
         layout.Children.Add(new ScrollViewer { Content = content, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
         string? Chosen() => input?.Text.Trim().ToUpperInvariant() ?? choices.FirstOrDefault(r => r.IsChecked == true)?.Tag as string;

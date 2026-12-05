@@ -534,6 +534,7 @@ Antes de substituir o destino atual, o app criará e validará um rollback.</sys
     <sys:String x:Key="GameCatalog_FolderName">Pasta original: {0}</sys:String>
     <sys:String x:Key="GameCatalog_CustomImage">Imagem personalizada local</sys:String>
     <sys:String x:Key="GameCatalog_NoCustomImage">Sem imagem personalizada</sys:String>
+    <sys:String x:Key="GameCatalog_EmulatorImage">Imagem local do emulador (sem imagem personalizada)</sys:String>
     <sys:String x:Key="GameCatalog_PresentationError">Biblioteca de imagens indisponível.</sys:String>
     <sys:String x:Key="GameCatalog_ImportImage">Importar imagem</sys:String>
     <sys:String x:Key="GameCatalog_ReplaceImage">Substituir imagem</sys:String>

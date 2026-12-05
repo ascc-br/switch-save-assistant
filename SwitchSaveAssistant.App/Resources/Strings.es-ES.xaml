@@ -534,6 +534,7 @@ Antes de sustituir el destino actual, la aplicación creará y validará un roll
     <sys:String x:Key="GameCatalog_FolderName">Carpeta original: {0}</sys:String>
     <sys:String x:Key="GameCatalog_CustomImage">Imagen personalizada local</sys:String>
     <sys:String x:Key="GameCatalog_NoCustomImage">Sin imagen personalizada</sys:String>
+    <sys:String x:Key="GameCatalog_EmulatorImage">Imagen local del emulador (sin imagen personalizada)</sys:String>
     <sys:String x:Key="GameCatalog_PresentationError">Biblioteca de imágenes no disponible.</sys:String>
     <sys:String x:Key="GameCatalog_ImportImage">Importar imagen</sys:String>
     <sys:String x:Key="GameCatalog_ReplaceImage">Sustituir imagen</sys:String>

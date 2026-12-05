@@ -534,6 +534,7 @@ Before replacing the current destination, the app will create and validate a rol
     <sys:String x:Key="GameCatalog_FolderName">Original folder: {0}</sys:String>
     <sys:String x:Key="GameCatalog_CustomImage">Local custom image</sys:String>
     <sys:String x:Key="GameCatalog_NoCustomImage">No custom image</sys:String>
+    <sys:String x:Key="GameCatalog_EmulatorImage">Local emulator artwork (no custom image)</sys:String>
     <sys:String x:Key="GameCatalog_PresentationError">Image library unavailable.</sys:String>
     <sys:String x:Key="GameCatalog_ImportImage">Import image</sys:String>
     <sys:String x:Key="GameCatalog_ReplaceImage">Replace image</sys:String>

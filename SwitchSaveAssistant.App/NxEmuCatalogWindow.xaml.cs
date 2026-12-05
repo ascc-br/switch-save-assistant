@@ -217,7 +217,7 @@ public partial class NxEmuCatalogWindow : Window
             }
         }
 
-        var presentation = await Task.Run(() => GameModulePresentation.Load(_folderRoot, false, _selection));
+        var presentation = await Task.Run(() => GameModulePresentation.LoadNx(_folderRoot, identification?.NativeMetadata ?? NxGlLocalMetadata.Empty, _selection));
         _presentation = presentation;
         string GameName(string id) => identification?.GameName(id) ?? T("Nx_Unidentified");
         string DescribeEvidence(IEnumerable<GameIdentityEvidence> evidence) => string.Join(Environment.NewLine,
@@ -334,7 +334,7 @@ public partial class NxEmuCatalogWindow : Window
         if (_busy || _editorWindow is not null) return;
         try
         {
-            new GameCatalogWindow(_folderRoot, search, _selection) { Owner = this }.ShowDialog();
+            new GameCatalogWindow(_folderRoot, search, [_selection], null, _selection) { Owner = this }.ShowDialog();
             await ReloadAsync();
         }
         catch (Exception ex)

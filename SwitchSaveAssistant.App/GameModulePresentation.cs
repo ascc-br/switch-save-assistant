@@ -17,10 +17,12 @@ internal sealed class GameModulePresentation
     private readonly GamePresentationPreferences? _preferences;
     private readonly TitleDbSnapshot[] _sources = [];
     private readonly SharedGameIdentityResult _identities = new([]);
+    private readonly NxGlLocalMetadata _native = NxGlLocalMetadata.Empty;
+    private readonly string[] _edenIcons = [];
     private readonly Dictionary<string, string?> _names = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, BitmapSource?> _icons = new(StringComparer.OrdinalIgnoreCase);
 
-    private GameModulePresentation(string? folder, bool resolveFolder, string?[] activeRoots)
+    private GameModulePresentation(string? folder, bool resolveFolder, string?[] activeRoots, NxGlLocalMetadata? native = null)
     {
         _folder = folder;
         _activeRoots = activeRoots;
@@ -28,6 +30,9 @@ internal sealed class GameModulePresentation
         try { context = GameCatalogWindow.ReadContextFor(folder, false, activeRoots); }
         catch (Exception ex) when (Expected(ex)) { return; }
         _protectedRoots = context.ProtectedRoots;
+        _edenIcons = context.EdenRoots.Select(root => Path.Combine(root, "cache", "game_list")).ToArray();
+        try { _native = native ?? NxGlLocalMetadata.Read(context.NxRoot, context.NxExcludedRoots); }
+        catch (Exception ex) when (Expected(ex)) { if (resolveFolder) return; }
         try
         {
             _preferences = new GamePresentationPreferences(context.ProtectedRoots);
@@ -40,7 +45,7 @@ internal sealed class GameModulePresentation
             var discovered = new NxEmuFolderCatalogService().Read(folder, []);
             var manual = new NxEmuFolderMappingStore().Load(folder);
             var evidence = new SharedGameCatalogStore(context.ProtectedRoots).Load();
-            _identities = new SharedGameIdentityService().Resolve(discovered.Games.Select(g => g.GameName), evidence, manual);
+            _identities = new SharedGameIdentityService().Resolve(discovered.Games.Select(g => g.GameName), evidence.Concat(_native.Evidence), manual);
         }
         catch (Exception ex) when (Expected(ex)) { }
     }
@@ -49,6 +54,9 @@ internal sealed class GameModulePresentation
         InvalidDataException or ArgumentException or NotSupportedException or System.Security.SecurityException or InvalidOperationException;
 
     internal static GameModulePresentation Load(string? folder, bool resolveFolder, params string?[] roots) => new(folder, resolveFolder, roots);
+
+    internal static GameModulePresentation LoadNx(string? folder, NxGlLocalMetadata native, string? root) =>
+        new(folder, false, [root], native);
 
     internal static GameModulePresentation Ensure(ref GameModulePresentation? current, string? folder, bool resolveFolder, params string?[] roots)
     {
@@ -77,7 +85,7 @@ internal sealed class GameModulePresentation
         if (_protectedRoots is null || !ModuleGamePresentationLookup.ValidTitle(titleId)) return null;
         if (_icons.TryGetValue(titleId!, out var image)) return image;
         if (_icons.Count >= 128) return null;
-        try { image = SharedGameIconCache.Load(titleId!, cacheDirectories, _protectedRoots); }
+        try { image = SharedGameIconCache.Load(titleId!, cacheDirectories.Concat(_edenIcons), _protectedRoots, _native.Image(titleId!)); }
         catch (Exception ex) when (Expected(ex)) { image = null; }
         _icons[titleId!] = image;
         return image;

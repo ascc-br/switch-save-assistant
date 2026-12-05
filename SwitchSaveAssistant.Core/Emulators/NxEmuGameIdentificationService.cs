@@ -7,6 +7,7 @@ public sealed record NxEmuGameIdentificationResult(
     IReadOnlyList<GameIdentityEvidence> Evidence)
 {
     public IReadOnlyList<string> IconCacheDirectories { get; init; } = [];
+    public NxGlLocalMetadata NativeMetadata { get; init; } = NxGlLocalMetadata.Empty;
 
     public string? GameName(string titleId)
     {
@@ -53,7 +54,11 @@ public sealed class NxEmuGameIdentificationService
         IReadOnlyList<NxEmuFolderGameMapping> manual = folderRoot is null ? [] : _mappings.Load(folderRoot);
         var discovered = folderRoot is null ? null : new NxEmuFolderCatalogService().Read(folderRoot, []);
         var store = new SharedGameCatalogStore(protectedRoots, _catalogDirectory);
-        var evidence = store.RefreshEdenEvidence(edenRoots, saveRoots);
+        if (nxRoot is not null && folderRoot is not null && Overlaps(Normalize(nxRoot), Normalize(folderRoot)))
+            throw new InvalidDataException("NxEmu metadata and Folder must be separate directory trees.");
+        var native = NxGlLocalMetadata.Read(nxRoot, edenRoots.Concat(saveRoots.Where(p =>
+            nxRoot is null || !Comparer.Equals(p, Normalize(nxRoot)))));
+        var evidence = SharedGameCatalogStore.Normalize(store.RefreshEdenEvidence(edenRoots, saveRoots).Concat(native.Evidence));
         var identity = new SharedGameIdentityService().Resolve(
             discovered?.Games.Select(g => g.GameName) ?? [], evidence, manual);
         var byName = identity.EffectiveMappings.ToDictionary(m => m.GameName, m => m.TitleId, Comparer);
@@ -65,7 +70,7 @@ public sealed class NxEmuGameIdentificationService
                 new NxEmuFolderSaveEntry(id, Path.GetFileName(path), path)).ToArray() };
         }).ToArray());
         return new(folder, identity, manual, evidence)
-        { IconCacheDirectories = edenRoots.Select(root => Path.Combine(root, "cache", "game_list")).ToArray() };
+        { IconCacheDirectories = edenRoots.Select(root => Path.Combine(root, "cache", "game_list")).ToArray(), NativeMetadata = native };
     }
 
     /// <summary>Recognizes the existing Eden data, portable, NAND, save and account-slot selections.
