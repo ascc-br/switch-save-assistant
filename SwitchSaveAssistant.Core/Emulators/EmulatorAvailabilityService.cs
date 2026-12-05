@@ -28,6 +28,30 @@ public sealed class EmulatorAvailabilityService
             ?? availability.First();
     }
 
+    public static string ValidateSelection(string name, string selection, AssistantSettings settings, string appData, IEnumerable<string> activeRoots)
+    {
+        var resolve = name switch
+        {
+            "Eden" => (Func<string, string?>)ResolveEden,
+            "NxEmu" => (Func<string, string?>)ResolveNxEmu,
+            _ => throw new ArgumentException("Unsupported emulator.", nameof(name))
+        };
+        var root = TryResolve(selection, resolve) ?? throw new InvalidDataException("Unsupported emulator data directory.");
+        if (!SharedGameMetadataFiles.RequireOptionalDirectory(root)) throw new DirectoryNotFoundException(root);
+        var old = name == "Eden" ? settings.EdenRootPath : settings.NxEmuRootPath;
+        var standard = Path.Combine(appData, name == "Eden" ? "eden" : "nxemu");
+        var own = new[] { old, TryResolve(old, resolve), standard, TryResolve(standard, resolve) }
+            .Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => Path.GetFullPath(p!)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var other = name == "Eden" ? settings.NxEmuRootPath : settings.EdenRootPath;
+        var otherStandard = Path.Combine(appData, name == "Eden" ? "nxemu" : "eden");
+        var protectedRoots = activeRoots.Where(p => !own.Contains(Path.GetFullPath(p)))
+            .Concat(new[] { settings.FolderPath, other, otherStandard,
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SwitchSaveAssistant") }
+                .Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!));
+        PresentationPaths.RequireSeparate(root, protectedRoots);
+        return root;
+    }
+
     private static EmulatorAvailability DetectOne(string name, string? configured, string standard,
         Func<string, string?> resolve)
     {

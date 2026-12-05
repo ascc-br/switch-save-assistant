@@ -156,14 +156,147 @@ public partial class GameCatalogWindow : Window
         }
     }
 
+    private async Task ImportRomMetadataAsync(bool folderMode = false, bool recursive = false)
+    {
+        if (_operation is not null) return;
+        var settingsService = new AssistantSettingsService();
+        var settings = settingsService.Load();
+        var executable = settings.RomConvertoExecutablePath;
+        if (!File.Exists(executable))
+        {
+            var tool = new Microsoft.Win32.OpenFileDialog { Title = T("RomSelectTool"), Filter = "RomConverto CLI (*.exe)|*.exe", CheckFileExists = true, RestoreDirectory = true, ClientGuid = new Guid("d879aac4-73b8-40a6-9e37-60b9f7e762a1") };
+            if (tool.ShowDialog(this) != true) return;
+            executable = tool.FileName;
+        }
+        var accessPath = settings.RomConvertoAccessPath;
+        if (!string.IsNullOrWhiteSpace(accessPath) && !File.Exists(accessPath))
+        {
+            MessageBox.Show(this, T("RomAccessMissing"), T("Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        var initial = Directory.Exists(settings.RomConvertoGameDirectory) ? settings.RomConvertoGameDirectory! : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        if (!Directory.Exists(initial)) initial = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        string[] files;
+        string? selectedDirectory = null;
+        if (folderMode)
+        {
+            var folderDialog = new Microsoft.Win32.OpenFolderDialog { Title = T("RomScanFolder"), InitialDirectory = initial };
+            if (folderDialog.ShowDialog(this) != true) return;
+            selectedDirectory = folderDialog.FolderName;
+            using var discovery = new CancellationTokenSource();
+            _operation = discovery;
+            SetBusy(true);
+            try
+            {
+                StatusText.Text = T("RomDiscovering");
+                var roots = ReadContext().ProtectedRoots;
+                files = await Task.Run(() => RomConvertoMetadataReader.DiscoverInputs(selectedDirectory!, recursive, roots, discovery.Token), discovery.Token);
+            }
+            catch (OperationCanceledException) { return; }
+            catch (Exception ex) { MessageBox.Show(this, T("RomScanFailed") + " " + ex.Message, T("Title"), MessageBoxButton.OK, MessageBoxImage.Warning); return; }
+            finally { _operation = null; SetBusy(false); if (_closing) Close(); }
+            if (_closing) return;
+        }
+        else
+        {
+            var inputs = new Microsoft.Win32.OpenFileDialog { Title = T("RomSelectGames"), Filter = "NSP / XCI / DNSP / DXCI|*.nsp;*.xci;*.dnsp;*.dxci", CheckFileExists = true, Multiselect = true, RestoreDirectory = true, InitialDirectory = initial, ClientGuid = new Guid("2bc65a8d-5dd3-4c44-9d2a-1bc0e4209e27") };
+            if (inputs.ShowDialog(this) != true) return;
+            files = inputs.FileNames.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        }
+        if (files.Length == 0) { MessageBox.Show(this, T("RomNoFiles"), T("Title")); return; }
+        if (files.Length is < 1 or > RomConvertoMetadataReader.MaxFiles)
+        {
+            MessageBox.Show(this, F("RomLimit", RomConvertoMetadataReader.MaxFiles), T("Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        if (MessageBox.Show(this, F("RomConsent", executable!, files.Length) + "\n" + T(string.IsNullOrWhiteSpace(accessPath) ? "RomAccessDefault" : "RomAccessSelected"), T("Title"),
+            MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        using var cancellation = new CancellationTokenSource();
+        var token = cancellation.Token;
+        _operation = cancellation;
+        SetBusy(true);
+        int importedCount = 0, skipped = 0, partial = 0;
+        bool failed = false;
+        var details = new List<string>();
+        try
+        {
+            var context = ReadContext();
+            var store = new SharedGameCatalogStore(context.ProtectedRoots);
+            _ = store.Load();
+            var library = LocalGameMetadataImport.ImageLibrary(context.ProtectedRoots);
+            StatusText.Text = T("RomChecking");
+            var expectedSha256 = await RomConvertoMetadataReader.VerifyVersionAsync(executable!, context.ProtectedRoots, token);
+            settingsService.Update(s => s with { RomConvertoExecutablePath = executable, RomConvertoGameDirectory = selectedDirectory ?? Path.GetDirectoryName(files[0]), RomConvertoIncludeSubfolders = folderMode ? recursive : s.RomConvertoIncludeSubfolders }, requireValidExisting: true);
+            for (int i = 0; i < files.Length; i++)
+            {
+                token.ThrowIfCancellationRequested();
+                StatusText.Text = F("RomProgress", i + 1, files.Length);
+                bool imageSaved = false;
+                string stage = "RomReadFailed";
+                try
+                {
+                    var imported = await Task.Run(() => RomConvertoMetadataReader.ReadAsync(executable!, files[i], context.ProtectedRoots, expectedSha256, token, accessPath), token);
+                    token.ThrowIfCancellationRequested();
+                    stage = "RomImageInvalid";
+                    SharedGameIconCache.ValidateExportedPng(imported.Png);
+                    stage = "RomImageSaveFailed";
+                    imported.SaveImage(library);
+                    imageSaved = true;
+                    stage = "RomEvidenceFailed";
+                    store.Merge([imported.Evidence with { Source = RomConvertoMetadataReader.EvidenceSource }]);
+                    importedCount++;
+                    details.Add(Path.GetFileName(files[i]) + "\n" + F("RomItemSuccess", imported.Name, imported.TitleId));
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or JsonException or ArgumentException or NotSupportedException or InvalidOperationException or FormatException or System.Runtime.InteropServices.COMException or System.ComponentModel.Win32Exception)
+                {
+                    if (imageSaved) partial++; else skipped++;
+                    details.Add(Path.GetFileName(files[i]) + "\n" + T(ex is RomConvertoIncompleteMetadataException ? "RomIncomplete" : stage));
+                }
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception) { failed = true; details.Add(T("RomFailure")); }
+        finally
+        {
+            _operation = null;
+            SetBusy(false);
+            if (_closing) Close();
+        }
+        if (_closing) return;
+        await LoadAsync();
+        if (_closing) return;
+        var summary = F("RomResult", importedCount, skipped, partial, files.Length - importedCount - skipped - partial) +
+            (failed ? "\n" + T("RomFailure") : "") + (token.IsCancellationRequested ? "\n" + T("Canceled") : "") + "\n\n" + T("RomWhere");
+        ShowRomResults(summary, details);
+    }
+
+    private void ShowRomResults(string summary, IEnumerable<string> details)
+    {
+        var dialog = new Window { Title = T("RomResultsTitle"), Owner = this, Width = 640, Height = 480,
+            MinWidth = 420, MinHeight = 300, WindowStartupLocation = WindowStartupLocation.CenterOwner, ShowInTaskbar = false };
+        var panel = new DockPanel { Margin = new Thickness(16) };
+        var close = new Button { Content = T("SourcesClose"), IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right, Padding = new Thickness(16, 6, 16, 6), Margin = new Thickness(0, 10, 0, 0) };
+        DockPanel.SetDock(close, Dock.Bottom);
+        panel.Children.Add(close);
+        var text = new TextBox { Text = summary + "\n\n" + string.Join("\n\n", details), IsReadOnly = true,
+            TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        panel.Children.Add(text);
+        dialog.Content = panel;
+        dialog.ShowDialog();
+    }
+
     private async void Reload_Click(object sender, RoutedEventArgs e) => await LoadAsync();
     private async void Sources_Click(object sender, RoutedEventArgs e)
     {
         if (_operation is not null) return;
         var index = _view is null ? T("SourcesUnknown") : _sources.Length == 0 ? T("NoIndex") : string.Join("\n", _sources.Select(s =>
             F("Index", RegionLabel(s.Region), s.Games.Select(g => g.TitleId).Distinct(StringComparer.OrdinalIgnoreCase).Count(), s.RetrievedUtc.LocalDateTime.ToString("g"))));
-        var dialog = new GameCatalogSourcesWindow(index) { Owner = this };
-        if (dialog.ShowDialog() != true) return;
+        GameCatalogSourcesWindow dialog;
+        try { dialog = new GameCatalogSourcesWindow(index, _useConfiguredFolder) { Owner = this }; }
+        catch (Exception ex) { MessageBox.Show(this, T("Error") + " " + ex.Message, T("Title")); return; }
+        var accepted = dialog.ShowDialog() == true;
+        if (dialog.EmulatorSettingsChanged) await LoadAsync();
+        if (!accepted || _closing) return;
         switch (dialog.Action)
         {
             case GameCatalogSourceAction.RefreshBoth:
@@ -174,6 +307,10 @@ public partial class GameCatalogWindow : Window
                 await ConfirmRefresh(TitleDbRegion.UnitedStates); break;
             case GameCatalogSourceAction.Import:
                 await ImportLocalMetadataAsync(); break;
+            case GameCatalogSourceAction.RomScan:
+                await ImportRomMetadataAsync(); break;
+            case GameCatalogSourceAction.RomFolder:
+                await ImportRomMetadataAsync(true, dialog.ScanSubfolders); break;
         }
     }
     private void Cancel_Click(object sender, RoutedEventArgs e) => _operation?.Cancel();
@@ -255,7 +392,7 @@ public partial class GameCatalogWindow : Window
         _rows = view.Rows.Select(row =>
         {
             var id = row.State == TitleDbCoverageState.Existing ? row.Local.TitleId :
-                row.DistinctIds == 1 ? row.Candidates[0].Game.TitleId : null;
+                row.DistinctIds == 1 ? row.Candidates[0].Game.TitleId : row.LocalExportPreviewTitleId;
             BitmapSource? icon = null;
             if (id is not null)
             {
@@ -267,7 +404,8 @@ public partial class GameCatalogWindow : Window
             }
             var identifier = id is not null && row.State != TitleDbCoverageState.Existing ? F("UnconfirmedId", id) :
                 id ?? F("Ids", row.DistinctIds);
-            var status = row.State == TitleDbCoverageState.NoMatch && _sources.Length == 0 ? T("NotSearched") : T(row.State.ToString());
+            var status = row.LocalExportPreviewTitleId is not null ? T("LocalState_Suggestion") :
+                row.State == TitleDbCoverageState.NoMatch && _sources.Length == 0 ? T("NotSearched") : T(row.State.ToString());
             string? preferred = null;
             string? preferredName = null;
             var preferenceError = false;
@@ -306,7 +444,7 @@ public partial class GameCatalogWindow : Window
         };
         bool Match(string? text) => text?.Contains(term, StringComparison.OrdinalIgnoreCase) == true;
         var visible = _rows.Where(r => (state is null || r.Row.State == state) && (term.Length == 0 || Match(r.Name) || Match(r.PreferredName) ||
-            Match(r.Row.Local.TitleId) || r.Row.Candidates.Any(c => Match(c.Game.Name) || Match(c.Game.TitleId)))).ToArray();
+            Match(r.Row.Local.TitleId) || r.Row.Local.Evidence.Any(e => Match(e.TitleId) || Match(e.Name)) || r.Row.Candidates.Any(c => Match(c.Game.Name) || Match(c.Game.TitleId)))).ToArray();
         GameList.ItemsSource = visible;
         VisibleText.Text = F("Visible", visible.Length, _rows.Length);
         GameList.SelectedItem = visible.FirstOrDefault(r => r.Name == selected) ?? visible.FirstOrDefault();

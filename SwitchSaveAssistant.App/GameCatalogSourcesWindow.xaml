@@ -1,51 +1,208 @@
 <Window x:Class="SwitchSaveAssistant.App.GameCatalogSourcesWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="{DynamicResource GameCatalog_Sources}" Width="600" Height="610"
-        MinWidth="440" MinHeight="380" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
-    <DockPanel Margin="16">
-        <Button DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,10,0,0" Padding="16,6"
+        Title="{DynamicResource GameCatalog_Sources}" Width="860" Height="720"
+        MinWidth="620" MinHeight="420" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Window.Resources>
+        <Style x:Key="SourceCard" TargetType="Border" BasedOn="{StaticResource AssistantCardSurfaceStyle}">
+            <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="16"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+        <Style x:Key="SourceHeading" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+        <Style x:Key="SourceHelp" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="LineHeight" Value="19"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+        <Style x:Key="SourceValue" TargetType="TextBlock" BasedOn="{StaticResource SourceHelp}">
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+        <Style x:Key="SourceQuestion" TargetType="Button">
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Circle" BorderBrush="{TemplateBinding Foreground}" BorderThickness="1" CornerRadius="14" Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Circle" Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}"/></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Circle" Property="BorderThickness" Value="2"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <Grid Margin="20,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <StackPanel Margin="0,0,0,16">
+            <TextBlock Text="{DynamicResource GameCatalog_Sources}" FontSize="26" FontWeight="SemiBold"/>
+            <TextBlock Text="{DynamicResource GameCatalog_SourcesHelp}" Style="{StaticResource SourceHelp}" Margin="0,4,0,0"/>
+        </StackPanel>
+        <TabControl Grid.Row="1" SelectedIndex="1">
+            <TabItem Header="{DynamicResource GameCatalog_SourceTabEmulators}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="12,16,12,4">
+                        <Border Style="{StaticResource SourceCard}">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource GameCatalog_LocalSources}" Style="{StaticResource SourceHeading}"/>
+                                <TextBlock Text="{DynamicResource GameCatalog_LocalSourcesHelp}" Style="{StaticResource SourceHelp}"/>
+                                <TextBlock Text="{DynamicResource GameCatalog_SourceLocalHint}" Style="{StaticResource SourceHelp}" Margin="0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource SourceCard}">
+                            <StackPanel>
+                                <TextBlock Text="Eden" Style="{StaticResource SourceHeading}"/>
+                                <TextBlock x:Name="EdenStatus" Style="{StaticResource SourceValue}"/>
+                                <TextBlock x:Name="EdenPath" Style="{StaticResource SourceValue}"/>
+                                <Button Content="{DynamicResource GameCatalog_ChooseEmulatorRoot}" x:Name="ChooseEdenRoot" Tag="Eden" Click="ChooseEmulatorRoot_Click" HorizontalAlignment="Left" Padding="12,6"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource SourceCard}">
+                            <StackPanel>
+                                <TextBlock Text="NxEmu" Style="{StaticResource SourceHeading}"/>
+                                <TextBlock x:Name="NxEmuStatus" Style="{StaticResource SourceValue}"/>
+                                <TextBlock x:Name="NxEmuPath" Style="{StaticResource SourceValue}"/>
+                                <Button Content="{DynamicResource GameCatalog_ChooseEmulatorRoot}" x:Name="ChooseNxEmuRoot" Tag="NxEmu" Click="ChooseEmulatorRoot_Click" HorizontalAlignment="Left" Padding="12,6"/>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock x:Name="EmulatorRootHelpText" Text="{DynamicResource GameCatalog_EmulatorRootHelp}" Style="{StaticResource SourceHelp}"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="{DynamicResource GameCatalog_SourceTabLibrary}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="12,16,12,4">
+                        <Border Style="{StaticResource SourceCard}">
+                            <Expander x:Name="ToolExpander" IsExpanded="True">
+                                <Expander.Header>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{DynamicResource GameCatalog_LibrarySources}" FontSize="17" FontWeight="SemiBold"/>
+                                        <TextBlock x:Name="ToolStatus" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Expander.Header>
+                                <StackPanel Margin="0,12,0,0">
+                                <TextBlock Text="{DynamicResource GameCatalog_LibrarySourcesHelp}" Style="{StaticResource SourceHelp}"/>
+                                <TextBlock Text="{DynamicResource GameCatalog_RomToolLabel}" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <TextBlock x:Name="RomToolValue" Style="{StaticResource SourceValue}"/>
+                                <WrapPanel>
+                                    <Button Content="{DynamicResource GameCatalog_RomConfigure}" Click="ConfigureTool_Click" Padding="12,6" Margin="0,0,8,4"/>
+                                    <Button Content="{DynamicResource GameCatalog_GetRomConverto}" Click="GetRomConverto_Click" Padding="12,6" Margin="0,0,0,4"/>
+                                </WrapPanel>
+                                </StackPanel>
+                            </Expander>
+                        </Border>
+                        <StackPanel x:Name="ConfiguredToolPanel" Visibility="Collapsed">
+                        <Border Style="{StaticResource SourceCard}">
+                            <Expander x:Name="AccessExpander" IsExpanded="True">
+                                <Expander.Header>
+                                    <WrapPanel>
+                                        <TextBlock Text="{DynamicResource GameCatalog_RomAccessLabel}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="AccessStatus" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                    </WrapPanel>
+                                </Expander.Header>
+                                <StackPanel Margin="0,12,0,0">
+                                    <DockPanel Margin="0,0,0,8">
+                                        <Button DockPanel.Dock="Right" Content="?" Style="{StaticResource SourceQuestion}" Click="AccessHelp_Click" ToolTip="{DynamicResource GameCatalog_RomAccessLabel}" AutomationProperties.Name="{DynamicResource GameCatalog_RomAccessLabel}" Margin="8,0,0,0"/>
+                                        <TextBlock Text="{DynamicResource GameCatalog_RomAccessHelp}" Style="{StaticResource SourceHelp}" Margin="0" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                    <TextBlock x:Name="RomAccessValue" Style="{StaticResource SourceValue}"/>
+                                    <WrapPanel Margin="0,0,0,6">
+                                        <Button Content="{DynamicResource GameCatalog_RomConfigureAccess}" Click="ConfigureAccess_Click" Padding="12,6" Margin="0,0,8,4"/>
+                                        <Button x:Name="AccessResetButton" Content="{DynamicResource GameCatalog_RomClearAccess}" Click="ClearAccess_Click" Padding="12,6" Margin="0,0,0,4"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Expander>
+                        </Border>
+                        <Border Style="{StaticResource SourceCard}">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,8">
+                                    <Button DockPanel.Dock="Right" Content="?" Style="{StaticResource SourceQuestion}" Click="ResultsHelp_Click" ToolTip="{DynamicResource GameCatalog_RomResultDetails}" AutomationProperties.Name="{DynamicResource GameCatalog_RomResultDetails}"/>
+                                    <TextBlock Text="{DynamicResource GameCatalog_RomScanHeading}" Style="{StaticResource SourceHeading}" VerticalAlignment="Center" Margin="0"/>
+                                </DockPanel>
+                                <TextBlock Text="{DynamicResource GameCatalog_RomFolderLabel}" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <TextBlock x:Name="RomFolderValue" Style="{StaticResource SourceValue}"/>
+                                <TextBlock Text="{DynamicResource GameCatalog_RomScanHelp}" Style="{StaticResource SourceHelp}"/>
+                                <WrapPanel>
+                                    <Button Content="{DynamicResource GameCatalog_RomScanFiles}" Click="RomScan_Click" Padding="12,6" Margin="0,0,8,4"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                        <Button Content="{DynamicResource GameCatalog_RomScanFolder}" Click="RomFolder_Click" Padding="12,6"/>
+                                        <CheckBox x:Name="IncludeSubfolders" Content="{DynamicResource GameCatalog_RomSubfolders}" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                        </StackPanel>
+                        <Border Style="{StaticResource SourceCard}">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource GameCatalog_ImportLocalMetadata}" Style="{StaticResource SourceHeading}"/>
+                                <TextBlock Text="{DynamicResource GameCatalog_ImportHelp}" Style="{StaticResource SourceHelp}"/>
+                                <WrapPanel>
+                                    <Button Content="{DynamicResource GameCatalog_ImportLocalMetadata}" Click="Import_Click" Padding="12,6" Margin="0,0,8,4"/>
+                                    <Button Content="{DynamicResource GameCatalog_ImportGuide}" Click="ImportGuide_Click" Padding="12,6" Margin="0,0,8,4"/>
+                                    <Button Content="?" Style="{StaticResource SourceQuestion}" Click="ImportHelp_Click" ToolTip="{DynamicResource GameCatalog_ImportGuide}" AutomationProperties.Name="{DynamicResource GameCatalog_ImportGuide}"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource SourceCard}">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource GameCatalog_ImageFolders}" Style="{StaticResource SourceHeading}"/>
+                                <WrapPanel>
+                                    <Button Content="{DynamicResource GameCatalog_ImportedImages}" Tag="LocalExportedGameIcons" Click="OpenImages_Click" Padding="12,6" Margin="0,0,8,4"/>
+                                    <Button Content="{DynamicResource GameCatalog_CustomImages}" Tag="GameIcons" Click="OpenImages_Click" Padding="12,6" Margin="0,0,0,4"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="{DynamicResource GameCatalog_SourceTabOnline}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="12,16,12,4">
+                        <Border Style="{StaticResource SourceCard}">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource GameCatalog_OnlineSources}" Style="{StaticResource SourceHeading}"/>
+                                <TextBlock Text="{DynamicResource GameCatalog_OnlineSourcesHelp}" Style="{StaticResource SourceHelp}"/>
+                                <TextBlock Text="{DynamicResource GameCatalog_SourceOnlineStatus}" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <TextBlock x:Name="IndexSummary" Style="{StaticResource SourceValue}"/>
+                                <Button Content="{DynamicResource GameCatalog_RefreshBoth}" Click="RefreshBoth_Click" HorizontalAlignment="Left" Padding="16,8"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource SourceCard}">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource GameCatalog_SourceRegionTitle}" Style="{StaticResource SourceHeading}"/>
+                                <TextBlock Text="{DynamicResource GameCatalog_RegionHelp}" Style="{StaticResource SourceHelp}"/>
+                                <WrapPanel>
+                                    <Button Content="{DynamicResource GameCatalog_RefreshBr}" Click="RefreshBrazil_Click" Padding="12,6" Margin="0,0,8,4"/>
+                                    <Button Content="{DynamicResource GameCatalog_RefreshUs}" Click="RefreshUnitedStates_Click" Padding="12,6" Margin="0,0,0,4"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+        </TabControl>
+        <Button Grid.Row="2" HorizontalAlignment="Right" Margin="0,16,0,0" MinWidth="104" Padding="16,7"
                 Content="{DynamicResource GameCatalog_SourcesClose}" IsCancel="True"/>
-        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <StackPanel>
-                <TextBlock Text="{DynamicResource GameCatalog_Sources}" FontSize="24" FontWeight="SemiBold"/>
-                <TextBlock Text="{DynamicResource GameCatalog_SourcesHelp}" TextWrapping="Wrap" Margin="0,4,0,12" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-                <Border Style="{DynamicResource AssistantCardSurfaceStyle}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="12" Margin="0,0,0,8">
-                    <StackPanel>
-                        <TextBlock Text="{DynamicResource GameCatalog_LocalSources}" FontSize="16" FontWeight="SemiBold"/>
-                        <TextBlock Text="{DynamicResource GameCatalog_LocalSourcesHelp}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                    </StackPanel>
-                </Border>
-                <Border Style="{DynamicResource AssistantCardSurfaceStyle}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="12" Margin="0,0,0,8">
-                    <StackPanel>
-                        <TextBlock Text="{DynamicResource GameCatalog_OnlineSources}" FontSize="16" FontWeight="SemiBold"/>
-                        <TextBlock Text="{DynamicResource GameCatalog_OnlineSourcesHelp}" TextWrapping="Wrap" Margin="0,4,0,6"/>
-                        <Button Content="{DynamicResource GameCatalog_RefreshBoth}" Click="RefreshBoth_Click" HorizontalAlignment="Left" Padding="10,5"/>
-                        <TextBlock x:Name="IndexSummary" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,8,0,0"/>
-                    </StackPanel>
-                </Border>
-                <Border Style="{DynamicResource AssistantCardSurfaceStyle}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="12" Margin="0,0,0,8">
-                    <StackPanel>
-                        <TextBlock Text="{DynamicResource GameCatalog_LibrarySources}" FontSize="16" FontWeight="SemiBold"/>
-                        <TextBlock Text="{DynamicResource GameCatalog_LibrarySourcesHelp}" TextWrapping="Wrap" Margin="0,4,0,6"/>
-                        <Button Content="{DynamicResource GameCatalog_GetRomConverto}" Click="GetRomConverto_Click" HorizontalAlignment="Left" Padding="10,5"/>
-                    </StackPanel>
-                </Border>
-                <Expander Header="{DynamicResource GameCatalog_SourcesAdvanced}" Margin="0,4,0,0" IsExpanded="False">
-                    <StackPanel Margin="8,8,0,0">
-                        <TextBlock Text="{DynamicResource GameCatalog_ImportLocalMetadata}" FontWeight="SemiBold"/>
-                        <TextBlock Text="{DynamicResource GameCatalog_ImportHelp}" TextWrapping="Wrap" Margin="0,4,0,6"/>
-                        <TextBlock Text="{DynamicResource GameCatalog_ImportHow}" TextWrapping="Wrap" Margin="0,0,0,6"/>
-                        <Button Content="{DynamicResource GameCatalog_ImportGuide}" Click="ImportGuide_Click" HorizontalAlignment="Left" Padding="10,5" Margin="0,0,0,6"/>
-                        <Button Content="{DynamicResource GameCatalog_ImportLocalMetadata}" Click="Import_Click" HorizontalAlignment="Left" Padding="10,5" Margin="0,0,0,8"/>
-                        <TextBlock Text="{DynamicResource GameCatalog_RegionHelp}" TextWrapping="Wrap" Margin="0,0,0,6"/>
-                        <WrapPanel>
-                            <Button Content="{DynamicResource GameCatalog_RefreshBr}" Click="RefreshBrazil_Click" Padding="10,5" Margin="0,0,6,4"/>
-                            <Button Content="{DynamicResource GameCatalog_RefreshUs}" Click="RefreshUnitedStates_Click" Padding="10,5" Margin="0,0,6,4"/>
-                        </WrapPanel>
-                    </StackPanel>
-                </Expander>
-            </StackPanel>
-        </ScrollViewer>
-    </DockPanel>
+    </Grid>
 </Window>

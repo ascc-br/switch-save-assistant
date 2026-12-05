@@ -19,6 +19,28 @@ public sealed class EmulatorAvailabilityServiceTests : IDisposable
     }
 
     [Fact]
+    public void ExplicitSelectionResolvesPortableRoot()
+    {
+        var portable = Path.Combine(_root, "portable");
+        var user = CreateRoot(Path.Combine(portable, "user"), false);
+        Assert.Equal(user, EmulatorAvailabilityService.ValidateSelection("NxEmu", portable, AssistantSettings.Default, AppData, []));
+    }
+
+    [Fact]
+    public void ExplicitInvalidSelectionDoesNotFallBackToStandard()
+    {
+        CreateRoot(Path.Combine(AppData, "eden"), true);
+        Assert.Throws<InvalidDataException>(() => EmulatorAvailabilityService.ValidateSelection("Eden", Path.Combine(_root, "missing"), AssistantSettings.Default, AppData, []));
+    }
+
+    [Fact]
+    public void ExplicitSelectionRejectsFolderOverlap()
+    {
+        var eden = CreateRoot(Path.Combine(_root, "custom"), true);
+        Assert.Throws<InvalidDataException>(() => EmulatorAvailabilityService.ValidateSelection("Eden", eden, new() { FolderPath = eden }, AppData, []));
+    }
+
+    [Fact]
     public void MissingRootsStillOfferBothModules()
     {
         var results = Detect();

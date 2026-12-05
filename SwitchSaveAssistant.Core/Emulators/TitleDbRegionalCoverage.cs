@@ -7,6 +7,19 @@ public sealed record RegionalTitleDbRow(FolderGameIdentityResolution Local,
 {
     public int DistinctIds => Candidates.Select(c => c.Game.TitleId).Distinct(StringComparer.OrdinalIgnoreCase).Count();
     public int DistinctRecords => Candidates.Select(c => (c.Game.TitleId, c.Game.SourceRecordId)).Distinct().Count();
+
+    // Preview only: an unambiguous local export can supply an image even without
+    // a regional index. This property never participates in mapping confirmation.
+    public string? LocalExportPreviewTitleId
+    {
+        get
+        {
+            if (Local.State != FolderGameIdentityState.Suggestion || Candidates.Count != 0 ||
+                !Local.Evidence.Any(e => e.Source is LocalGameMetadataImport.Source or RomConvertoMetadataReader.EvidenceSource)) return null;
+            var ids = Local.Evidence.Select(e => e.TitleId).Distinct(StringComparer.OrdinalIgnoreCase).Take(2).ToArray();
+            return ids.Length == 1 ? ids[0] : null;
+        }
+    }
 }
 
 /// <summary>Combines regional suggestions without promoting them to effective mappings.

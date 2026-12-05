@@ -20,6 +20,11 @@ public sealed record AssistantSettings
 
 	public string? NxEmuRootPath { get; init; }
 
+	public string? RomConvertoExecutablePath { get; init; }
+	public string? RomConvertoGameDirectory { get; init; }
+	public string? RomConvertoAccessPath { get; init; }
+	public bool RomConvertoIncludeSubfolders { get; init; }
+
 	public string SwitchFilter
 	{
 		get;

@@ -23,9 +23,10 @@ public partial class MainWindow : Window
 		Loaded += async (_, _) => await RefreshEmulatorsAsync();
 	}
 
-    private void OpenGameCatalog_Click(object sender, RoutedEventArgs e)
+    private async void OpenGameCatalog_Click(object sender, RoutedEventArgs e)
     {
         new GameCatalogWindow { Owner = this }.ShowDialog();
+        await RefreshEmulatorsAsync();
     }
 
 	private void OpenProfiles_Click(
