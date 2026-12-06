@@ -25,6 +25,7 @@ Switch Save Assistant is an independent community project. It is **not affiliate
 | Nintendo Switch via DBI/MTP | Save discovery and the Switch ↔ Folder workflow |
 | Local Folder | User-selected save repository and comparison/synchronization endpoint |
 | Eden emulator | Profile discovery and the Eden ↔ Folder workflow |
+| NxEmu emulator | Comparison and manual synchronization of eligible personal saves (preview.3 candidate) |
 | Other emulators | Not implemented in the current release scope |
 
 ### What the application does
@@ -38,6 +39,10 @@ Switch Save Assistant is an independent community project. It is **not affiliate
 - Includes a desktop interface localized for Portuguese (Brazil), English, and Spanish.
 
 > **Data safety:** Synchronization can overwrite save data on the selected destination. Inspect the comparison carefully, keep independent backups, and never assume the most recently modified file represents the best in-game progress. The application does not automatically resolve every possible conflict.
+
+## NxEmu
+
+The preview.3 candidate integrates manual NxEmu ↔ Folder synchronization. Select the roots, review the game and logical player, choose a direction and confirm full replacement. Close emulators, other SSA instances and cloud clients. Launch with `--nxemu-read-only` to keep NxEmu in preview-only mode. UI restore, creating missing pairs and device saves are not enabled. Recovery areas can be inside a cloud-synced parent: preserve them and review cloud exclusions before resuming synchronization. See [NxEmu operation and safety (Portuguese)](docs/NXEMU.pt-BR.md).
 
 ## Development requirements
 
@@ -54,7 +59,7 @@ dotnet test .\SwitchSaveAssistant.Tests\SwitchSaveAssistant.Tests.csproj --no-re
 dotnet run --project .\SwitchSaveAssistant.App\SwitchSaveAssistant.App.csproj
 ```
 
-The validated Windows Release build has **102 passing tests, zero compiler warnings, and zero build errors**. This baseline does not replace manual integration tests with real devices and saves.
+The 15K.5 Windows baseline has **614 passing tests**. The preview.3 candidate requires a fresh validation before publication.
 
 ## Repository layout
 

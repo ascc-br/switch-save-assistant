@@ -96,34 +96,50 @@
                     GridLinesVisibility="None"
                     BorderThickness="0"
                     Background="Transparent"
+                    ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                    ScrollViewer.VerticalScrollBarVisibility="Auto"
                     SelectionChanged="BackupsGrid_SelectionChanged">
+
+                    <DataGrid.Resources>
+                        <Style x:Key="BackupCellText" TargetType="TextBlock">
+                            <Setter Property="TextWrapping" Value="Wrap"/>
+                            <Setter Property="VerticalAlignment" Value="Center"/>
+                            <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                            <Setter Property="Margin" Value="3,2"/>
+                        </Style>
+                    </DataGrid.Resources>
 
                     <DataGrid.Columns>
 
                         <DataGridTextColumn
                             Header="{DynamicResource Backups_ColumnDate}"
                             Binding="{Binding CreatedLocalText}"
-                            Width="145"/>
+                            Width="1.1*" MinWidth="105"
+                            ElementStyle="{StaticResource BackupCellText}"/>
 
                         <DataGridTextColumn
                             Header="{DynamicResource Backups_ColumnGame}"
                             Binding="{Binding GameName}"
-                            Width="*"/>
+                            Width="1.6*" MinWidth="110"
+                            ElementStyle="{StaticResource BackupCellText}"/>
 
                         <DataGridTextColumn
                             Header="{DynamicResource Backups_ColumnProfile}"
                             Binding="{Binding ProfileName}"
-                            Width="150"/>
+                            Width="1*" MinWidth="85"
+                            ElementStyle="{StaticResource BackupCellText}"/>
 
                         <DataGridTextColumn
                             Header="{DynamicResource Backups_ColumnDestination}"
                             Binding="{Binding DestinationSide}"
-                            Width="90"/>
+                            Width="0.8*" MinWidth="75"
+                            ElementStyle="{StaticResource BackupCellText}"/>
 
                         <DataGridTextColumn
                             Header="{DynamicResource Backups_ColumnStatus}"
                             Binding="{Binding Status}"
-                            Width="150"/>
+                            Width="1.7*" MinWidth="125"
+                            ElementStyle="{StaticResource BackupCellText}"/>
 
                     </DataGrid.Columns>
 

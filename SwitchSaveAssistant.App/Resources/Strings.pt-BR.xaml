@@ -9,7 +9,7 @@
     <sys:String x:Key="Main_FolderSwitchTitle">Folder ⇄ Switch</sys:String>
     <sys:String x:Key="Main_FolderSwitchDescription">Compare uma pasta local ou remota com os saves expostos pelo DBI e abra os dois lados no Explorer.</sys:String>
     <sys:String x:Key="Main_EmulatorFolderTitle">Emuladores</sys:String>
-    <sys:String x:Key="Main_EmulatorFolderDescription">Compare saves do Eden com o Folder ou consulte os saves do NxEmu.</sys:String>
+    <sys:String x:Key="Main_EmulatorFolderDescription">Compare e sincronize saves do Eden ou do NxEmu com o Folder.</sys:String>
     <sys:String x:Key="Main_OpenModule">Abrir módulo</sys:String>
     <sys:String x:Key="Main_ProfilesDescription">Gerencie perfis e vínculos entre os jogadores.</sys:String>
     <sys:String x:Key="Main_CatalogDescription">Identifique jogos, consulte metadados e miniaturas.</sys:String>
@@ -393,6 +393,7 @@ Antes de substituir o destino atual, o app criará e validará um rollback.</sys
     <sys:String x:Key="Nx_Link">Vincular</sys:String>
     <sys:String x:Key="Nx_Unlink">Desvincular</sys:String>
     <sys:String x:Key="Nx_ReadOnly">Comparação somente leitura. Vínculos e mapeamentos alteram apenas configurações. Feche os emuladores antes de comparar.</sys:String>
+    <sys:String x:Key="Nx_NormalHint">Comparação sem escrita nos saves. A sincronização manual de pares elegíveis exige prévia, confirmação e backup. Feche emuladores e clientes de nuvem antes de sincronizar.</sys:String>
     <sys:String x:Key="Nx_ChooseRoot">Selecionar NxEmu</sys:String>
     <sys:String x:Key="Nx_ChooseFolder">Selecionar Folder</sys:String>
     <sys:String x:Key="Nx_FolderPrompt">Selecione a raiz do Folder (Installed games / Uninstalled games).</sys:String>
@@ -637,7 +638,7 @@ Antes de substituir o destino atual, o app criará e validará um rollback.</sys
     <sys:String x:Key="GameCatalog_ImageFolderMissing">A pasta ainda não existe. Ela será criada quando uma imagem for salva.</sys:String>
     <sys:String x:Key="GameCatalog_EmulatorRootScopedHelp">Para alterar pastas de emuladores, abra o Catálogo de jogos pela tela inicial. Assim, uma janela de saves aberta não sobrescreve a nova configuração.</sys:String>
     <sys:String x:Key="Nx_RealOpen">Sincronizar…</sys:String>
-    <sys:String x:Key="Nx_RealTitle">Sincronização real — NxEmu (piloto)</sys:String>
+    <sys:String x:Key="Nx_RealTitle">Sincronização — NxEmu</sys:String>
     <sys:String x:Key="Nx_RealHint">MODO REAL: altera saves existentes. Feche os emuladores, encerre Dropbox e demais clientes de nuvem e outras instâncias do SSA. Escolha a direção manualmente. Restauração pela interface permanece indisponível.</sys:String>
     <sys:String x:Key="Nx_RealExecute">Sincronizar saves reais…</sys:String>
     <sys:String x:Key="Nx_RealReplaceHint">Substituição integral do destino, não mesclagem. Arquivos exclusivos do destino serão retirados do save ativo e preservados no backup verificado. Confira jogo, perfil, direção e caminhos.</sys:String>
@@ -648,6 +649,9 @@ Jogo: {3}
 Origem (preservada): {0}
 Destino (substituição integral): {1}
 Raiz do backup: {2}
+Pasta pai da área de recuperação: {5}
+
+A área de recuperação retém o destino anterior fora da raiz de saves, mas pode ficar dentro de uma pasta de nuvem. Se necessário, mantenha essa área excluída da sincronização pelo cliente de nuvem. Não mova ou exclua áreas de recuperação manualmente.
 
 Confirme somente se os emuladores, clientes de nuvem e outras instâncias do SSA estiverem encerrados e nenhum outro processo puder modificar estes saves. A restauração pela interface ainda está bloqueada. Executar?</sys:String>
     <sys:String x:Key="Nx_RealRunning">Revalidando saves e vínculos, preparando backup e executando. O cancelamento só é possível antes da troca.</sys:String>
@@ -667,7 +671,7 @@ Backup verificado: {1}
     <sys:String x:Key="Nx_PlanBlocked">Prévia bloqueada. Atualize a comparação e confira os detalhes.</sys:String>
     <sys:String x:Key="Nx_PlanChanged">Os saves mudaram. Prévia invalidada. Escolha a direção novamente.</sys:String>
     <sys:String x:Key="Nx_PlanCounts">Origem: {0} arquivos | Destino: {1} arquivos | Adicionar: {2} | Substituir: {3} | Remover: {4}</sys:String>
-    <sys:String x:Key="Nx_PlanReplaceHint">Prévia de substituição integral do destino, não mesclagem. Os arquivos exclusivos do destino seriam removidos. A execução futura exigirá backup validado e nova confirmação.</sys:String>
+    <sys:String x:Key="Nx_PlanReplaceHint">Prévia de substituição integral do destino, não mesclagem. Os arquivos exclusivos do destino seriam removidos. Qualquer execução exige backup validado e confirmação explícita.</sys:String>
     <sys:String x:Key="Nx_PlanAdded">ADICIONAR</sys:String>
     <sys:String x:Key="Nx_PlanModified">SUBSTITUIR</sys:String>
     <sys:String x:Key="Nx_PlanRemoved">REMOVER</sys:String>

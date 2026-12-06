@@ -22,7 +22,7 @@
                 </Border>
                 <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
                     <TextBlock Text="{DynamicResource Nx_Title}" FontSize="28" FontWeight="SemiBold"/>
-                    <TextBlock Text="{DynamicResource Nx_ReadOnly}" Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                    <TextBlock x:Name="ModeHint" Text="{DynamicResource Nx_ReadOnly}" Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
                 </StackPanel>
             </Grid>
         </Border>

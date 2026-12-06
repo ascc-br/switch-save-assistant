@@ -25,6 +25,7 @@ Projeto independente, **sem afiliação, patrocínio ou endosso da Nintendo** ou
 | Nintendo Switch via DBI/MTP | Descoberta de saves e fluxo Switch ↔ Folder |
 | Pasta local (Folder) | Repositório de saves escolhido pelo usuário |
 | Emulador Eden | Descoberta de perfis e fluxo Eden ↔ Folder |
+| Emulador NxEmu | Comparação e sincronização manual de saves pessoais elegíveis (candidato preview.3) |
 | Outros emuladores | Implementação adiada |
 
 ## Funcionalidades
@@ -38,6 +39,10 @@ Projeto independente, **sem afiliação, patrocínio ou endosso da Nintendo** ou
 
 > **Atenção:** uma sincronização pode sobrescrever arquivos no destino. Confira a prévia, mantenha backups independentes e não use apenas a data de modificação para decidir qual save é o correto.
 
+## NxEmu
+
+O candidato preview.3 integra o fluxo manual NxEmu ↔ Folder. Selecione as raízes, confira o jogo e jogador lógico, escolha a direção e confirme a substituição integral. Feche os emuladores, outras instâncias do SSA e clientes de nuvem. O modo `--nxemu-read-only` mantém apenas a simulação no NxEmu. A restauração pela interface, a criação de pares ausentes e saves de dispositivo não estão liberadas. Veja [segurança e operação do NxEmu](docs/NXEMU.pt-BR.md).
+
 ## Compilação a partir do código-fonte
 
 Requisitos: **Windows** e **SDK .NET 10**. No PowerShell, a partir da pasta do projeto:
@@ -49,7 +54,7 @@ dotnet test .\SwitchSaveAssistant.Tests\SwitchSaveAssistant.Tests.csproj --no-re
 dotnet run --project .\SwitchSaveAssistant.App\SwitchSaveAssistant.App.csproj
 ```
 
-Build Release validado no Windows: **102 testes aprovados, zero avisos de compilação e zero erros**. Ainda são necessários testes manuais de integração com fontes reais.
+Baseline 15K.5 validada no Windows: **614 testes aprovados**. O candidato preview.3 exige nova validação antes da publicação.
 
 ## Organização do código
 

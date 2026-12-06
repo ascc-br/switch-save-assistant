@@ -132,7 +132,8 @@ public partial class NxEmuSyncPreviewWindow : Window
         var lab = _lab;
         if ((lab is null && real is null) || _executionUsed || _running is not null || _plan is not { } plan || plan.Changes.Count == 0) return;
         var confirm = real is not null
-            ? LocalizationService.Format("Nx_RealConfirm", plan.SourcePath, plan.DestinationPath, real.BackupRoot, GameText.Text, IdentityText.Text)
+            ? LocalizationService.Format("Nx_RealConfirm", plan.SourcePath, plan.DestinationPath, real.BackupRoot, GameText.Text, IdentityText.Text,
+                System.IO.Directory.GetParent(plan.Direction == NxEmuFolderSyncDirection.NxEmuToFolder ? real.FolderRoot : real.NxRoot)?.FullName ?? "—")
             : LocalizationService.Format(lab!.IsValidSaveLab ? "Nx_ValidLabConfirm" : "Nx_LabConfirm", plan.SourcePath, plan.DestinationPath);
         if (MessageBox.Show(this, confirm, Title, MessageBoxButton.YesNo, MessageBoxImage.Warning,
                 MessageBoxResult.No) != MessageBoxResult.Yes) return;

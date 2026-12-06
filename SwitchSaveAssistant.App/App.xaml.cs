@@ -77,7 +77,10 @@ public partial class App : Application
             return;
         }
 
-        NxEmuRealSyncEnabled = e.Args.Length == 1 && string.Equals(e.Args[0], "--nxemu-real-sync", StringComparison.OrdinalIgnoreCase);
+        // Normal launches enable the reviewed manual workflow. Explicit read-only and
+        // unrecognized arguments do not enable writes; old pilot shortcut remains compatible.
+        NxEmuRealSyncEnabled = e.Args.Length == 0 ||
+            (e.Args.Length == 1 && string.Equals(e.Args[0], "--nxemu-real-sync", StringComparison.OrdinalIgnoreCase));
 
 		var window =
 			new MainWindow();

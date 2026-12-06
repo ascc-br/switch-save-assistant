@@ -9,7 +9,7 @@
     <sys:String x:Key="Main_FolderSwitchTitle">Folder ⇄ Switch</sys:String>
     <sys:String x:Key="Main_FolderSwitchDescription">Compare a local or remote folder with saves exposed by DBI and open both sides in Explorer.</sys:String>
     <sys:String x:Key="Main_EmulatorFolderTitle">Emulators</sys:String>
-    <sys:String x:Key="Main_EmulatorFolderDescription">Compare Eden saves with the Folder or browse NxEmu saves.</sys:String>
+    <sys:String x:Key="Main_EmulatorFolderDescription">Compare and synchronize Eden or NxEmu saves with the Folder.</sys:String>
     <sys:String x:Key="Main_OpenModule">Open module</sys:String>
     <sys:String x:Key="Main_ProfilesDescription">Manage player profiles and their links.</sys:String>
     <sys:String x:Key="Main_CatalogDescription">Identify games and browse metadata and thumbnails.</sys:String>
@@ -393,6 +393,7 @@ Before replacing the current destination, the app will create and validate a rol
     <sys:String x:Key="Nx_Link">Link</sys:String>
     <sys:String x:Key="Nx_Unlink">Unlink</sys:String>
     <sys:String x:Key="Nx_ReadOnly">Read-only comparison. Links and mappings change settings only. Close emulators before comparing.</sys:String>
+    <sys:String x:Key="Nx_NormalHint">Comparison does not write saves. Manual synchronization of eligible pairs requires a preview, confirmation and backup. Close emulators and cloud clients before syncing.</sys:String>
     <sys:String x:Key="Nx_ChooseRoot">Select NxEmu</sys:String>
     <sys:String x:Key="Nx_ChooseFolder">Select Folder</sys:String>
     <sys:String x:Key="Nx_FolderPrompt">Select the Folder root (Installed games / Uninstalled games).</sys:String>
@@ -637,7 +638,7 @@ Before replacing the current destination, the app will create and validate a rol
     <sys:String x:Key="GameCatalog_ImageFolderMissing">The folder does not exist yet. It will be created when artwork is saved.</sys:String>
     <sys:String x:Key="GameCatalog_EmulatorRootScopedHelp">To change emulator folders, open Game catalog from the main window. This prevents an open save window from overwriting the new settings.</sys:String>
     <sys:String x:Key="Nx_RealOpen">Sync…</sys:String>
-    <sys:String x:Key="Nx_RealTitle">Real synchronization — NxEmu (pilot)</sys:String>
+    <sys:String x:Key="Nx_RealTitle">Synchronization — NxEmu</sys:String>
     <sys:String x:Key="Nx_RealHint">REAL MODE: modifies existing saves. Close emulators, quit Dropbox and other cloud clients and other SSA instances. Choose the direction manually. Restore via the interface remains unavailable.</sys:String>
     <sys:String x:Key="Nx_RealExecute">Sync real saves…</sys:String>
     <sys:String x:Key="Nx_RealReplaceHint">Full destination replacement, not a merge. Destination-only files will be removed from the active save and preserved in the verified backup. Check game, profile, direction and paths.</sys:String>
@@ -648,6 +649,9 @@ Game: {3}
 Source (preserved): {0}
 Destination (full replacement): {1}
 Backup root: {2}
+Recovery area parent: {5}
+
+The recovery area retains the previous destination outside the save root but may be inside a cloud folder. If necessary, keep that area excluded from cloud synchronization. Do not move or delete recovery areas manually.
 
 Confirm only if emulators, cloud clients and other SSA instances are closed and no other process can modify these saves. Restore via the interface remains disabled. Execute?</sys:String>
     <sys:String x:Key="Nx_RealRunning">Revalidating saves and links, preparing backup and executing. Cancellation is possible only before the swap.</sys:String>
@@ -667,7 +671,7 @@ Recovery area (preserve): {2}</sys:String>
     <sys:String x:Key="Nx_PlanBlocked">Preview blocked. Refresh the comparison and check the details.</sys:String>
     <sys:String x:Key="Nx_PlanChanged">Saves changed. Preview invalidated. Choose a direction again.</sys:String>
     <sys:String x:Key="Nx_PlanCounts">Source: {0} files | Destination: {1} files | Add: {2} | Replace: {3} | Remove: {4}</sys:String>
-    <sys:String x:Key="Nx_PlanReplaceHint">Preview of full destination replacement, not a merge. Destination-only files would be removed. Future execution will require a verified backup and a new confirmation.</sys:String>
+    <sys:String x:Key="Nx_PlanReplaceHint">Preview of full destination replacement, not a merge. Destination-only files would be removed. Any execution requires a verified backup and explicit confirmation.</sys:String>
     <sys:String x:Key="Nx_PlanAdded">ADD</sys:String>
     <sys:String x:Key="Nx_PlanModified">REPLACE</sys:String>
     <sys:String x:Key="Nx_PlanRemoved">REMOVE</sys:String>

@@ -45,6 +45,8 @@ public partial class NxEmuCatalogWindow : Window
     {
         _initialRoot = initialRoot;
         InitializeComponent();
+        if (App.NxEmuRealSyncEnabled)
+            ModeHint.SetResourceReference(TextBlock.TextProperty, "Nx_NormalHint");
     }
 
     private static string T(string key) => LocalizationService.Get(key);

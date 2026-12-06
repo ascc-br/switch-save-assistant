@@ -49,4 +49,13 @@ Este checklist não foi executado automaticamente. Registre data, resultado e ev
 - [ ] CI reproduz build e testes em runner Windows.
 - [ ] Release notes, SHA-256 e teste de download.
 
-**Resultado atual:** build com zero avisos/erros e 71/71 testes; o restante deste checklist exige evidência específica antes de ser marcado como concluído.
+**Baseline 15K.5:** 614/614 testes aprovados; transferências NxEmu nas duas direções sobre cópias descartáveis auditadas. A homologação do candidato preview.3 permanece pendente.
+
+## NxEmu — candidato preview.3
+
+- [ ] Abertura normal oferece sincronização apenas para pares elegíveis.
+- [ ] `--nxemu-read-only` oferece somente prévia.
+- [ ] Conferir direção, backup e aviso da área de recuperação; cancelar sem escrita.
+- [ ] Central: nomes e estados legíveis em ambos os temas, sem restauração NxEmu.
+- [ ] Eden e Switch permanecem disponíveis.
+- [ ] Build e suíte completa aprovados; Setup e portátil gerados e testados.

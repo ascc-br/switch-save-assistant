@@ -56,4 +56,4 @@ App-managed state includes `%LOCALAPPDATA%\SwitchSaveAssistant\settings.json`, `
 
 ## Planned provider expansion
 
-Support for additional emulators is deferred. Provider-specific paths and identity handling should be kept isolated behind services rather than assumed equivalent to Eden.
+NxEmu uses provider-specific discovery, identity, planning, execution and recovery services. Personal account and legacy layouts are supported for eligible existing pairs. The executor stages and retains the original outside both roots on the destination volume; the independent backup and journals are separate. See [NxEmu operation and safety](NXEMU.pt-BR.md). Other providers remain deferred.

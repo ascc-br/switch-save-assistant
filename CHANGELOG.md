@@ -2,7 +2,19 @@
 
 Notable changes to Switch Save Assistant will be recorded here after public versioning begins.
 
-## Unreleased
+## Unreleased — 0.1.0-preview.3 candidate
+
+### NxEmu
+
+- Shared game metadata, logical-player bindings and Folder mappings.
+- Manual bidirectional synchronization of eligible personal saves with explicit preview and confirmation.
+- SHA-256 manifests, verified backups, transactional replacement, retained recovery areas and pending-transaction guards.
+- Backup center for inspection only; NxEmu restore is not exposed.
+- Normal startup enables manual synchronization; `--nxemu-read-only` retains preview-only mode.
+- Improved backup table wrapping and recovery-area warning, including cloud-storage implications.
+- 15K.5 baseline: 614 tests passed on Windows and both directions validated on disposable save copies. Candidate release verification remains pending.
+
+## Earlier development baseline
 
 ### Current development baseline
 
@@ -23,4 +35,4 @@ Notable changes to Switch Save Assistant will be recorded here after public vers
 - Build a portable Windows x64 distribution and Windows installer.
 - Publish GitHub Releases with SHA-256 checksums and release notes.
 
-> No public version number or release date has been assigned yet.
+> The preview.3 candidate is not a published release.
