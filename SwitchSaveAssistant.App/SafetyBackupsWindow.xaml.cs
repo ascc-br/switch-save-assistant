@@ -1,5 +1,6 @@
 using SwitchSaveAssistant.App.Localization;
 using SwitchSaveAssistant.Core.Backups;
+using SwitchSaveAssistant.Core.Emulators;
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
@@ -21,6 +22,18 @@ public partial class SafetyBackupsWindow : Window
 		_rows =
 			new();
 
+    private readonly (string Nx, string Folder, string Backup)? _nxScope;
+    private bool _loadingNx;
+
+    internal SafetyBackupsWindow(string nxRoot, string folderRoot, string backupRoot) : this()
+    {
+        _nxScope = (nxRoot, folderRoot, backupRoot);
+        Title = LocalizationService.Get("Backups_NxTitle");
+        HeaderTitle.Text = Title;
+        RestoreButton.Visibility = Visibility.Collapsed;
+        OpenFolderButton.IsEnabled = Directory.Exists(backupRoot);
+    }
+
 	public SafetyBackupsWindow()
 	{
 		InitializeComponent();
@@ -40,6 +53,7 @@ public partial class SafetyBackupsWindow : Window
 
 	private void RefreshList()
 	{
+        if (_nxScope is not null) { _ = RefreshNxAsync(); return; }
 		var entries =
 			_catalog.List();
 
@@ -77,6 +91,42 @@ public partial class SafetyBackupsWindow : Window
 		UpdateSelection();
 	}
 
+    private async Task RefreshNxAsync()
+    {
+        if (_loadingNx || _nxScope is not { } scope) return;
+        _loadingNx = true;
+        RefreshButton.IsEnabled = false;
+        OpenFolderButton.IsEnabled = false;
+        _rows = [];
+        BackupsGrid.ItemsSource = _rows;
+        UpdateSelection();
+        FooterText.Text = LocalizationService.Format("Backups_FolderPath", scope.Backup);
+        SummaryText.Text = LocalizationService.Get("Backups_Loading");
+        try
+        {
+            // Do not create a backup root merely by opening the window. Absence is not a clean scan.
+            if (!Directory.Exists(scope.Backup))
+            {
+                SummaryText.Text = LocalizationService.Get("Backups_NxMissingRoot");
+                return;
+            }
+            var entries = await Task.Run(() => _catalog.ListNxEmu(scope.Nx, scope.Folder, scope.Backup));
+            _rows = entries.Select(record => new BackupRow(record)).ToList();
+            BackupsGrid.ItemsSource = _rows;
+            var pending = entries.Count(r => r.Transaction.State is not (NxEmuRecoveryState.RecordedCompleted or
+                NxEmuRecoveryState.RecordedRolledBack or NxEmuRecoveryState.RecordedAborted));
+            SummaryText.Text = LocalizationService.Format("Backups_NxSummary", entries.Count, pending,
+                entries.Count(r => r.Integrity == NxEmuBackupIntegrity.Verified));
+            OpenFolderButton.IsEnabled = true;
+        }
+        catch (Exception ex)
+        {
+            SummaryText.Text = LocalizationService.Get("Common_Error");
+            StatusText.Text = ex.Message;
+        }
+        finally { _loadingNx = false; RefreshButton.IsEnabled = true; }
+    }
+
 	private void BackupsGrid_SelectionChanged(
 		object sender,
 		SelectionChangedEventArgs e
@@ -105,6 +155,19 @@ public partial class SafetyBackupsWindow : Window
 			return;
 		}
 
+        if (row.Nx is { } nx)
+        {
+            DetailsText.Text = nx.Transaction.Id + "\n" + row.Status + "\n\n" +
+                (nx.Plan is { } p ? p.TitleId + " / " + p.FolderAlias + "\n" + p.Direction + "\n" +
+                    LocalizationService.Format("Emulator_DestinationBlock", p.DestinationPath) + "\n\n" : "") +
+                (nx.BackupPath is { } path ? LocalizationService.Format("Backups_BackupBlock", path) +
+                    LocalizationService.Format("Backups_FilesLine", nx.FileCount) +
+                    LocalizationService.Format("Backups_SizeLine", FormatBytes(nx.TotalBytes)) : "") + "\n" + nx.Transaction.Detail;
+            StatusText.Text = LocalizationService.Get("Backups_NxReadOnly");
+            RestoreButton.IsEnabled = false;
+            OpenSelectedButton.IsEnabled = nx.BackupPath is not null;
+            return;
+        }
 		var entry =
 			row.Entry;
 
@@ -150,7 +213,7 @@ public partial class SafetyBackupsWindow : Window
 		var entry =
 			row.Entry;
 
-		if (!entry.IsRestorable)
+		if (_nxScope is not null || !entry.IsRestorable)
 		{
 			return;
 		}
@@ -321,6 +384,7 @@ public partial class SafetyBackupsWindow : Window
 		RoutedEventArgs e
 	)
 	{
+        if (_nxScope is { } scope) { OpenExistingNxFolder(scope.Backup); return; }
 		OpenExplorer(
 			_catalog.DefaultRoot
 		);
@@ -334,11 +398,26 @@ public partial class SafetyBackupsWindow : Window
 		if (BackupsGrid.SelectedItem
 			is BackupRow row)
 		{
+            if (_nxScope is not null)
+            {
+                if (row.Nx?.BackupPath is { } path) OpenExistingNxFolder(path);
+                return;
+            }
 			OpenExplorer(
 				row.Entry.BackupPayloadPath
 			);
 		}
 	}
+
+	private void OpenExistingNxFolder(string path)
+	{
+        try
+        {
+            NxEmuFolderSyncExecutor.SafeRoot(path);
+            Process.Start(new ProcessStartInfo { FileName = "explorer.exe", Arguments = $"/n,\"{path}\"", UseShellExecute = true });
+        }
+        catch (Exception ex) { StatusText.Text = ex.Message; }
+    }
 
 	private static void OpenExplorer(
 		string path
@@ -427,7 +506,10 @@ public partial class SafetyBackupsWindow : Window
 			get;
 		}
 
+        internal NxEmuBackupInspection? Nx { get; }
+
 		public string CreatedLocalText =>
+            Nx is not null && Entry.CreatedAtUtc == DateTimeOffset.MinValue ? "—" :
 			Entry.CreatedAtUtc
 				.ToLocalTime()
 				.ToString(
@@ -444,6 +526,8 @@ public partial class SafetyBackupsWindow : Window
 			Entry.DestinationSide;
 
 		public string Status =>
+            Nx is { } nx ? LocalizationService.Get("Backups_NxState_" + nx.Transaction.State) + " • " +
+                LocalizationService.Get("Backups_NxIntegrity_" + nx.Integrity) :
 			Entry.IsRestorable
 				? LocalizationService.Get(
 					"Backups_StatusRestorable"
@@ -451,6 +535,21 @@ public partial class SafetyBackupsWindow : Window
 				: LocalizationService.Get(
 					"Backups_StatusLegacy"
 				);
+
+        internal BackupRow(NxEmuBackupInspection nx)
+        {
+            Nx = nx;
+            var id = nx.Transaction.Id;
+            var date = id.Length >= 19 && DateTimeOffset.TryParseExact(id[..19], "yyyyMMdd-HHmmss-fff",
+                System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out var utc)
+                ? utc : DateTimeOffset.MinValue;
+            var p = nx.Plan;
+            var folderPayload = p is null ? null : p.Direction == NxEmuFolderSyncDirection.NxEmuToFolder ? p.DestinationPath : p.SourcePath;
+            var game = folderPayload is null ? id : Path.GetFileName(Path.GetDirectoryName(folderPayload)) ?? p!.TitleId;
+            Entry = new SafetyBackupEntry(id, date, game, p?.FolderAlias ?? "—",
+                p?.Direction.ToString() ?? "—", p is null ? "—" : p.Direction == NxEmuFolderSyncDirection.NxEmuToFolder ? "Folder" : "NxEmu",
+                p?.DestinationPath, nx.BackupPath ?? "", "", nx.FileCount, nx.TotalBytes, false, nx.Transaction.State.ToString());
+        }
 
 		public BackupRow(
 			SafetyBackupEntry entry

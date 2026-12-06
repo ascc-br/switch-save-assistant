@@ -36,6 +36,7 @@ public partial class NxEmuSyncPreviewWindow : Window
             HintText.Text = LocalizationService.Format("Nx_LabHint", _lab.Root);
             Recheck.Visibility = Visibility.Collapsed;
             ExecuteButton.Visibility = Visibility.Visible;
+            LabBackupsButton.Visibility = Visibility.Visible;
         }
     }
 
@@ -45,6 +46,11 @@ public partial class NxEmuSyncPreviewWindow : Window
     private async void Recheck_Click(object sender, RoutedEventArgs e)
     {
         if (_plan is { } plan) await Simulate(plan.Direction, plan);
+    }
+    private void LabBackups_Click(object sender, RoutedEventArgs e)
+    {
+        if (_lab is not { } lab || _running is not null || !_executionUsed) return;
+        new SafetyBackupsWindow(lab.NxRoot, lab.FolderRoot, lab.BackupRoot) { Owner = this }.ShowDialog();
     }
     private void Cancel_Click(object sender, RoutedEventArgs e) => _running?.Cancel();
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
@@ -61,6 +67,7 @@ public partial class NxEmuSyncPreviewWindow : Window
         _plan = null;
         Report.Clear();
         ToFolder.IsEnabled = ToNx.IsEnabled = Recheck.IsEnabled = CloseButton.IsEnabled = ExecuteButton.IsEnabled = false;
+        LabBackupsButton.IsEnabled = false;
         CancelRead.IsEnabled = true;
         Status(T("Common_Verifying"), "TextFillColorSecondaryBrush");
         try
@@ -99,6 +106,7 @@ public partial class NxEmuSyncPreviewWindow : Window
             Recheck.IsEnabled = _plan is not null;
             ExecuteButton.IsEnabled = _lab is not null && !_executionUsed && _plan is { Changes.Count: > 0 };
             CancelRead.IsEnabled = false;
+            LabBackupsButton.IsEnabled = _lab is not null && _executionUsed;
         }
     }
 
@@ -145,6 +153,7 @@ public partial class NxEmuSyncPreviewWindow : Window
             _running = null;
             CancelRead.IsEnabled = false;
             CloseButton.IsEnabled = true;
+            LabBackupsButton.IsEnabled = true;
             // Keep the final result visible. One execution per isolated session.
             Report.ScrollToEnd();
         }

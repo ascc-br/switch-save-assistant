@@ -30,6 +30,7 @@
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
             <Button x:Name="CancelRead" Content="{DynamicResource Preview_Cancel}" IsEnabled="False" Click="Cancel_Click" Margin="0,0,8,0"/>
             <Button x:Name="ExecuteButton" Content="{DynamicResource Nx_LabExecute}" Visibility="Collapsed" IsEnabled="False" Click="Execute_Click" Margin="0,0,8,0"/>
+            <Button x:Name="LabBackupsButton" Content="{DynamicResource Backups_NxTitle}" Visibility="Collapsed" IsEnabled="False" Click="LabBackups_Click" Margin="0,0,8,0"/>
             <Button x:Name="CloseButton" Content="{DynamicResource Nx_PlanClose}" Click="Close_Click"/>
         </StackPanel>
     </Grid>

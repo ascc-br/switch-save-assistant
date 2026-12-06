@@ -21,6 +21,11 @@ public sealed record SafetyBackupRestoreResult(
 
 public sealed class SafetyBackupRestoreService
 {
+    private static bool IsNxEmuBackup(SafetyBackupEntry backup) =>
+        string.Equals(backup.Direction, "NxEmuToFolder", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(backup.Direction, "FolderToNxEmu", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(backup.DestinationSide, "NxEmu", StringComparison.OrdinalIgnoreCase);
+
 	private readonly LocalSnapshotService
 		_snapshotService =
 			new();
@@ -37,7 +42,7 @@ public sealed class SafetyBackupRestoreService
 			backup
 		);
 
-		if (!backup.IsRestorable ||
+		if (!backup.IsRestorable || IsNxEmuBackup(backup) ||
 			string.IsNullOrWhiteSpace(
 				backup.OriginalDestinationPath
 			))
@@ -102,7 +107,7 @@ public sealed class SafetyBackupRestoreService
 		var backup =
 			plan.Backup;
 
-		if (string.IsNullOrWhiteSpace(
+		if (!backup.IsRestorable || IsNxEmuBackup(backup) || string.IsNullOrWhiteSpace(
 				backup.OriginalDestinationPath
 			))
 		{

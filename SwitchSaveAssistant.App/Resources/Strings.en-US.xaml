@@ -671,6 +671,22 @@ Close and start a new laboratory to test the other direction.</sys:String>
     <sys:String x:Key="Nx_LabRecovery">Test interrupted: recovery required. Preserve the test directory.</sys:String>
     <sys:String x:Key="Nx_LabRestored">Test failed; original synthetic destination restored.</sys:String>
     <sys:String x:Key="Nx_LabFailed">Test stopped before replacement. Review details.</sys:String>
+    <sys:String x:Key="Backups_NxTitle">Backups and transactions — NxEmu</sys:String>
+    <sys:String x:Key="Backups_NxMissingRoot">Backup folder not created yet. Pending transactions were not inspected.</sys:String>
+    <sys:String x:Key="Backups_NxSummary">{0} transaction(s) • {1} pending • {2} verified backup(s)</sys:String>
+    <sys:String x:Key="Backups_NxReadOnly">View only. NxEmu restoration requires its own review and authorization.</sys:String>
+    <sys:String x:Key="Backups_NxSelectRoots">Select the NxEmu and Folder directories before opening backups.</sys:String>
+    <sys:String x:Key="Backups_NxState_RecordedCompleted">Completed</sys:String>
+    <sys:String x:Key="Backups_NxState_RecordedRolledBack">Restored</sys:String>
+    <sys:String x:Key="Backups_NxState_RecordedAborted">Aborted</sys:String>
+    <sys:String x:Key="Backups_NxState_OriginalIntact">Original intact</sys:String>
+    <sys:String x:Key="Backups_NxState_MissingDestinationRestorable">Destination missing</sys:String>
+    <sys:String x:Key="Backups_NxState_InstalledUnconfirmed">Installation unconfirmed</sys:String>
+    <sys:String x:Key="Backups_NxState_ManualReview">Review required</sys:String>
+    <sys:String x:Key="Backups_NxState_Unreadable">Unreadable journal</sys:String>
+    <sys:String x:Key="Backups_NxState_OrphanWorkspace">Orphan workspace</sys:String>
+    <sys:String x:Key="Backups_NxIntegrity_Verified">SHA-256 checked</sys:String>
+    <sys:String x:Key="Backups_NxIntegrity_Unverified">Not verified</sys:String>
 </ResourceDictionary>
 
 

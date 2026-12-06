@@ -671,6 +671,22 @@ Feche e abra um novo laboratório para testar a outra direção.</sys:String>
     <sys:String x:Key="Nx_LabRecovery">Teste interrompido: recuperação necessária. Preserve a pasta de teste.</sys:String>
     <sys:String x:Key="Nx_LabRestored">Teste falhou; destino fictício original restaurado.</sys:String>
     <sys:String x:Key="Nx_LabFailed">Teste interrompido antes da substituição. Confira os detalhes.</sys:String>
+    <sys:String x:Key="Backups_NxTitle">Backups e transações — NxEmu</sys:String>
+    <sys:String x:Key="Backups_NxMissingRoot">Pasta de backups ainda não criada. A inspeção de pendências não foi executada.</sys:String>
+    <sys:String x:Key="Backups_NxSummary">{0} transação(ões) • {1} pendente(s) • {2} backup(s) verificado(s)</sys:String>
+    <sys:String x:Key="Backups_NxReadOnly">Somente consulta. A restauração pelo NxEmu exige revisão e autorização próprias.</sys:String>
+    <sys:String x:Key="Backups_NxSelectRoots">Selecione as pastas do NxEmu e do Folder antes de abrir os backups.</sys:String>
+    <sys:String x:Key="Backups_NxState_RecordedCompleted">Concluída</sys:String>
+    <sys:String x:Key="Backups_NxState_RecordedRolledBack">Restaurada</sys:String>
+    <sys:String x:Key="Backups_NxState_RecordedAborted">Abortada</sys:String>
+    <sys:String x:Key="Backups_NxState_OriginalIntact">Original intacto</sys:String>
+    <sys:String x:Key="Backups_NxState_MissingDestinationRestorable">Destino ausente</sys:String>
+    <sys:String x:Key="Backups_NxState_InstalledUnconfirmed">Instalação não confirmada</sys:String>
+    <sys:String x:Key="Backups_NxState_ManualReview">Revisão necessária</sys:String>
+    <sys:String x:Key="Backups_NxState_Unreadable">Diário ilegível</sys:String>
+    <sys:String x:Key="Backups_NxState_OrphanWorkspace">Área órfã</sys:String>
+    <sys:String x:Key="Backups_NxIntegrity_Verified">SHA-256 conferido</sys:String>
+    <sys:String x:Key="Backups_NxIntegrity_Unverified">Não verificado</sys:String>
 </ResourceDictionary>
 
 

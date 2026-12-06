@@ -671,6 +671,22 @@ Cierre y abra un nuevo laboratorio para probar la otra dirección.</sys:String>
     <sys:String x:Key="Nx_LabRecovery">Prueba interrumpida: recuperación necesaria. Conserve la carpeta de prueba.</sys:String>
     <sys:String x:Key="Nx_LabRestored">La prueba falló; destino ficticio original restaurado.</sys:String>
     <sys:String x:Key="Nx_LabFailed">Prueba interrumpida antes de la sustitución. Revise los detalles.</sys:String>
+    <sys:String x:Key="Backups_NxTitle">Copias y transacciones — NxEmu</sys:String>
+    <sys:String x:Key="Backups_NxMissingRoot">La carpeta de copias aún no existe. No se inspeccionaron transacciones pendientes.</sys:String>
+    <sys:String x:Key="Backups_NxSummary">{0} transacción(es) • {1} pendiente(s) • {2} copia(s) verificada(s)</sys:String>
+    <sys:String x:Key="Backups_NxReadOnly">Solo consulta. La restauración de NxEmu requiere revisión y autorización propias.</sys:String>
+    <sys:String x:Key="Backups_NxSelectRoots">Seleccione las carpetas de NxEmu y Folder antes de abrir las copias.</sys:String>
+    <sys:String x:Key="Backups_NxState_RecordedCompleted">Completada</sys:String>
+    <sys:String x:Key="Backups_NxState_RecordedRolledBack">Restaurada</sys:String>
+    <sys:String x:Key="Backups_NxState_RecordedAborted">Abortada</sys:String>
+    <sys:String x:Key="Backups_NxState_OriginalIntact">Original intacto</sys:String>
+    <sys:String x:Key="Backups_NxState_MissingDestinationRestorable">Destino ausente</sys:String>
+    <sys:String x:Key="Backups_NxState_InstalledUnconfirmed">Instalación no confirmada</sys:String>
+    <sys:String x:Key="Backups_NxState_ManualReview">Revisión necesaria</sys:String>
+    <sys:String x:Key="Backups_NxState_Unreadable">Diario ilegible</sys:String>
+    <sys:String x:Key="Backups_NxState_OrphanWorkspace">Área huérfana</sys:String>
+    <sys:String x:Key="Backups_NxIntegrity_Verified">SHA-256 comprobado</sys:String>
+    <sys:String x:Key="Backups_NxIntegrity_Unverified">No verificado</sys:String>
 </ResourceDictionary>
 
 

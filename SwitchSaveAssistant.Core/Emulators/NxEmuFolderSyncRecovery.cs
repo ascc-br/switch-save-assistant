@@ -11,6 +11,10 @@ internal enum NxEmuRecoveryState
 
 internal sealed record NxEmuRecoveryInspection(string Id, NxEmuRecoveryState State, string Detail);
 
+internal enum NxEmuBackupIntegrity { Verified, Unverified }
+internal sealed record NxEmuBackupInspection(NxEmuRecoveryInspection Transaction, NxEmuFolderSyncPlan? Plan,
+    string? BackupPath, int FileCount, long TotalBytes, NxEmuBackupIntegrity Integrity);
+
 /// <summary>15K.1: inspect existing v1 journals without writing. Restoration is deliberately internal,
 /// requires a separately trusted original plan and only fills an absent destination from a verified original.
 /// No automatic completion, overwrite or deletion. Caller must exclude other processes and cloud clients.
@@ -31,6 +35,50 @@ internal sealed class NxEmuFolderSyncRecovery
 
     internal IReadOnlyList<NxEmuRecoveryInspection> Scan(string nxRoot, string folderRoot, string backupRoot,
         CancellationToken token = default) => Exclusive(() => ScanCore(ValidateRoots(nxRoot, folderRoot, backupRoot), token));
+
+    // Read-only adapter for the shared backup center. Keep the guard for both journal inspection
+    // and payload verification; a historical completion marker alone never certifies the backup.
+    internal IReadOnlyList<NxEmuBackupInspection> ListBackups(string nxRoot, string folderRoot, string backupRoot,
+        CancellationToken token = default) => Exclusive(() =>
+    {
+        var roots = ValidateRoots(nxRoot, folderRoot, backupRoot);
+        var result = new List<NxEmuBackupInspection>();
+        foreach (var inspection in ScanCore(roots, token))
+        {
+            token.ThrowIfCancellationRequested();
+            if (inspection.State is NxEmuRecoveryState.Unreadable or NxEmuRecoveryState.OrphanWorkspace)
+            {
+                result.Add(new(inspection, null, null, 0, 0, NxEmuBackupIntegrity.Unverified));
+                continue;
+            }
+            Journal? journal = null;
+            try
+            {
+                journal = Load(roots, inspection.Id);
+                Verify(journal.Backup, journal.Plan.DestinationManifest, token);
+                long bytes = 0;
+                foreach (var relative in journal.Plan.DestinationManifest.Keys)
+                {
+                    token.ThrowIfCancellationRequested();
+                    var path = Path.Combine(journal.Backup, relative.Replace('/', Path.DirectorySeparatorChar));
+                    SafeRoot(Path.GetDirectoryName(path)!);
+                    if ((File.GetAttributes(path) & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != 0)
+                        throw new IOException("Unsafe backup file.");
+                    bytes = checked(bytes + new FileInfo(path).Length);
+                }
+                Verify(journal.Backup, journal.Plan.DestinationManifest, token);
+                result.Add(new(inspection, journal.Plan, journal.Backup, journal.Plan.DestinationManifest.Count,
+                    bytes, NxEmuBackupIntegrity.Verified));
+            }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or
+                JsonException or ArgumentException or NotSupportedException or OverflowException)
+            {
+                result.Add(new(inspection with { Detail = inspection.Detail + " | " + ex.Message },
+                    journal?.Plan, null, 0, 0, NxEmuBackupIntegrity.Unverified));
+            }
+        }
+        return result.ToArray();
+    });
 
     // Called only while the shared operation guard is held. Dedicated backup root for this pair.
     internal static void RequireNoPending(string nxRoot, string folderRoot, string backupRoot, CancellationToken token)

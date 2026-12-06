@@ -106,6 +106,24 @@ public sealed class SafetyBackupCatalogService
 			"EdenFolder"
 		);
 
+    // NxEmu journals are not Eden metadata. Keep their root and restore protocol separate.
+    internal string NxEmuRoot(string nxRoot, string folderRoot)
+    {
+        var nx = NxEmuFolderSyncExecutor.SafeRoot(nxRoot);
+        var folder = NxEmuFolderSyncExecutor.SafeRoot(folderRoot);
+        if (NxEmuFolderSyncExecutor.Overlap(nx, folder))
+            throw new InvalidDataException("Save roots overlap.");
+        var key = System.Text.Encoding.UTF8.GetBytes(nx.ToUpperInvariant() + "\n" + folder.ToUpperInvariant());
+        var backup = Path.Combine(Path.GetDirectoryName(DefaultRoot)!, "NxEmuFolder",
+            Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(key)));
+        if (NxEmuFolderSyncExecutor.Overlap(nx, backup) || NxEmuFolderSyncExecutor.Overlap(folder, backup))
+            throw new InvalidDataException("Backup root overlaps a save root.");
+        return backup;
+    }
+
+    internal IReadOnlyList<NxEmuBackupInspection> ListNxEmu(string nxRoot, string folderRoot, string backupRoot,
+        CancellationToken token = default) => new NxEmuFolderSyncRecovery().ListBackups(nxRoot, folderRoot, backupRoot, token);
+
 	public SafetyBackupEntry? Register(
 		EdenFolderSyncPlan plan,
 		EdenFolderSyncResult result

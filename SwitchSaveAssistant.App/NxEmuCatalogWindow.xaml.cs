@@ -327,6 +327,23 @@ public partial class NxEmuCatalogWindow : Window
 
     private Window DialogOwner => _editorWindow ?? this;
 
+    private void OpenBackups_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy) return;
+        if (_selection is not string nx || _folderRoot is not string folder)
+        {
+            MessageBox.Show(this, T("Backups_NxSelectRoots"), T("Backups_NxTitle"), MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        try
+        {
+            nx = Path.GetFullPath(ResolveNxRoot(nx));
+            var backup = new SwitchSaveAssistant.Core.Backups.SafetyBackupCatalogService().NxEmuRoot(nx, folder);
+            new SafetyBackupsWindow(nx, folder, backup) { Owner = this }.ShowDialog();
+        }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, T("Backups_NxTitle"), MessageBoxButton.OK, MessageBoxImage.Warning); }
+    }
+
     private async void OpenGameCatalog_Click(object sender, RoutedEventArgs e) => await OpenGameCatalogAsync(null);
 
     private async Task OpenGameCatalogAsync(string? search)

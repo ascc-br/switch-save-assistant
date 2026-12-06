@@ -36,7 +36,7 @@
                 <StackPanel>
 
                     <TextBlock
-                        Text="{DynamicResource Backups_Title}"
+                        x:Name="HeaderTitle" Text="{DynamicResource Backups_Title}"
                         FontSize="24"
                         FontWeight="SemiBold"/>
 
@@ -53,13 +53,13 @@
                     Orientation="Horizontal">
 
                     <Button
-                        Width="120"
+                        x:Name="RefreshButton" Width="120"
                         Height="36"
                         Content="{DynamicResource Backups_Refresh}"
                         Click="Refresh_Click"/>
 
                     <Button
-                        Width="140"
+                        x:Name="OpenFolderButton" Width="140"
                         Height="36"
                         Margin="10,0,0,0"
                         Content="{DynamicResource Backups_OpenFolder}"
@@ -144,11 +144,11 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="12"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="12"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="12"/>
                         <RowDefinition Height="*"/>
+                        <RowDefinition Height="12"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="12"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
                     <TextBlock
@@ -156,12 +156,11 @@
                         FontSize="18"
                         FontWeight="SemiBold"/>
 
-                    <TextBlock
-                        Grid.Row="2"
-                        x:Name="DetailsText"
-                        TextWrapping="Wrap"
-                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                        Text="{DynamicResource Backups_SelectBackup}"/>
+                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <TextBlock x:Name="DetailsText" TextWrapping="Wrap"
+                            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                            Text="{DynamicResource Backups_SelectBackup}"/>
+                    </ScrollViewer>
 
                     <Border
                         Grid.Row="4"
@@ -213,6 +212,7 @@
 
             <TextBlock
                 x:Name="FooterText"
+                TextWrapping="Wrap" Margin="0,0,8,0"
                 VerticalAlignment="Center"
                 Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                 Text="{DynamicResource Backups_LegacyHint}"/>
