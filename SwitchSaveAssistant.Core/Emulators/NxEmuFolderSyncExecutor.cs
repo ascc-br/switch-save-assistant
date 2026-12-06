@@ -36,9 +36,14 @@ internal sealed class NxEmuFolderSyncExecutor
     {
         ArgumentNullException.ThrowIfNull(approved);
         ArgumentNullException.ThrowIfNull(refresh);
+        return Exclusive(() => ExecuteCore(approved, nxRoot, folderRoot, backupRoot, refresh, token));
+    }
+
+    internal static T Exclusive<T>(Func<T> action)
+    {
         if (Interlocked.CompareExchange(ref _executing, 1, 0) != 0)
-            throw new InvalidOperationException("Another NxEmu transfer is in progress in this process.");
-        try { return ExecuteCore(approved, nxRoot, folderRoot, backupRoot, refresh, token); }
+            throw new InvalidOperationException("Another NxEmu transfer or recovery is in progress in this process.");
+        try { return action(); }
         finally { Interlocked.Exchange(ref _executing, 0); }
     }
 
@@ -74,7 +79,7 @@ internal sealed class NxEmuFolderSyncExecutor
         var parent = Directory.GetParent(destinationRoot)?.FullName
             ?? throw new InvalidDataException("Destination root must have a parent directory.");
         SafeRoot(parent);
-        var id = DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff") + "-" + Guid.NewGuid().ToString("N");
+        var id = DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff", System.Globalization.CultureInfo.InvariantCulture) + "-" + Guid.NewGuid().ToString("N");
         var workspace = Path.Combine(parent, ".ssa-nxemu-transaction-" + id);
         var backupContainer = Path.Combine(backupRoot, id);
         if (Overlap(workspace, backupRoot) || Overlap(workspace, nxRoot) || Overlap(workspace, folderRoot))
@@ -170,7 +175,7 @@ internal sealed class NxEmuFolderSyncExecutor
         return current;
     }
 
-    private static string SafeRoot(string path)
+    internal static string SafeRoot(string path)
     {
         var full = NxEmuFolderSyncPlanner.Normalize(path);
         if (OperatingSystem.IsWindows() && new DriveInfo(Path.GetPathRoot(full)!).DriveType != DriveType.Fixed)
@@ -179,12 +184,12 @@ internal sealed class NxEmuFolderSyncExecutor
         return full;
     }
 
-    private static bool Overlap(string a, string b) =>
+    internal static bool Overlap(string a, string b) =>
         NxEmuFolderSyncPlanner.Contains(a, b) || NxEmuFolderSyncPlanner.Contains(b, a);
-    private static bool StrictChild(string root, string path) =>
+    internal static bool StrictChild(string root, string path) =>
         !string.Equals(root, path, StringComparison.OrdinalIgnoreCase) && NxEmuFolderSyncPlanner.Contains(root, path);
 
-    private static void EnsureAbsent(string path)
+    internal static void EnsureAbsent(string path)
     {
         try { _ = File.GetAttributes(path); }
         catch (FileNotFoundException) { return; }
@@ -200,7 +205,7 @@ internal sealed class NxEmuFolderSyncExecutor
         SafeRoot(path);
     }
 
-    private static void Move(string source, string target)
+    internal static void Move(string source, string target)
     {
         SafeRoot(source);
         SafeRoot(Path.GetDirectoryName(target)!);
@@ -208,7 +213,7 @@ internal sealed class NxEmuFolderSyncExecutor
         Directory.Move(source, target);
     }
 
-    private static void Verify(string path, IReadOnlyDictionary<string, string> expected, CancellationToken token)
+    internal static void Verify(string path, IReadOnlyDictionary<string, string> expected, CancellationToken token)
     {
         SafeRoot(path);
         if (expected.Count == 0 || !NxEmuFolderSyncPlanner.Same(expected, NxEmuFolderSyncPlanner.Snapshot(path, token)))
@@ -259,7 +264,7 @@ internal sealed class NxEmuFolderSyncExecutor
         return path;
     }
 
-    private static void Mark(string container, string name) => WriteRecord(container, name + ".json", new { AtUtc = DateTimeOffset.UtcNow });
+    internal static void Mark(string container, string name) => WriteRecord(container, name + ".json", new { AtUtc = DateTimeOffset.UtcNow });
     private static void WriteRecord<T>(string container, string name, T value)
     {
         SafeRoot(container);
