@@ -651,6 +651,20 @@ Before replacing the current destination, the app will create and validate a rol
     <sys:String x:Key="Nx_PlanReady">Preview calculated. No saves changed.</sys:String>
     <sys:String x:Key="Nx_PlanUnchanged">Preview rechecked: content and links verified.</sys:String>
     <sys:String x:Key="Nx_PlanCanceled">Simulation canceled. No saves changed.</sys:String>
+    <sys:String x:Key="Nx_ValidLabTitle">Sync laboratory — valid save copies</sys:String>
+    <sys:String x:Key="Nx_ValidLabHint">ISOLATED TEST. Verified copies only. Displayed profile: Folder alias. Close NxEmu. One attempt per session; prepare another for the reverse direction. Directory: {0}</sys:String>
+    <sys:String x:Key="Nx_ValidLabExecute">Sync copies…</sys:String>
+    <sys:String x:Key="Nx_ValidLabConfirm" xml:space="preserve">Replace only the isolated destination in full?
+
+Source: {0}
+Destination: {1}
+
+A backup will be verified before replacement. Original saves are not destinations. This session cannot be reused after the attempt.</sys:String>
+    <sys:String x:Key="Nx_ValidLabResult" xml:space="preserve">Files at destination: {0}
+Verified backup: {1}
+Retained workspace: {2}
+Prepare a fresh isolated session to test the reverse direction.</sys:String>
+    <sys:String x:Key="Nx_ValidLabRestored">Test failed; previous isolated destination restored.</sys:String>
     <sys:String x:Key="Nx_LabTitle">Sync laboratory — synthetic data</sys:String>
     <sys:String x:Key="Nx_LabGame">Synthetic game (no real saves)</sys:String>
     <sys:String x:Key="Nx_LabHint">ISOLATED TEST. Only synthetic files created for this session. Choose a direction and review the preview. Test directory: {0}</sys:String>

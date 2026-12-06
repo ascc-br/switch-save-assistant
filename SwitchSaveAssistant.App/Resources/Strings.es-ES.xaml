@@ -651,6 +651,20 @@ Antes de sustituir el destino actual, la aplicación creará y validará un roll
     <sys:String x:Key="Nx_PlanReady">Vista previa calculada. Ningún guardado modificado.</sys:String>
     <sys:String x:Key="Nx_PlanUnchanged">Vista previa revalidada: contenido y vínculos comprobados.</sys:String>
     <sys:String x:Key="Nx_PlanCanceled">Simulación cancelada. Ningún guardado modificado.</sys:String>
+    <sys:String x:Key="Nx_ValidLabTitle">Laboratorio de sincronización — copias de partidas válidas</sys:String>
+    <sys:String x:Key="Nx_ValidLabHint">PRUEBA AISLADA. Solo copias verificadas. Perfil mostrado: alias de Folder. Cierre NxEmu. Un intento por sesión; prepare otra para la dirección inversa. Carpeta: {0}</sys:String>
+    <sys:String x:Key="Nx_ValidLabExecute">Sincronizar copias…</sys:String>
+    <sys:String x:Key="Nx_ValidLabConfirm" xml:space="preserve">¿Sustituir por completo solo el destino aislado?
+
+Origen: {0}
+Destino: {1}
+
+Se verificará una copia de seguridad antes de la sustitución. Las partidas originales no son destinos. Esta sesión no se podrá reutilizar tras el intento.</sys:String>
+    <sys:String x:Key="Nx_ValidLabResult" xml:space="preserve">Archivos en destino: {0}
+Copia verificada: {1}
+Área de trabajo conservada: {2}
+Prepare otra sesión aislada para probar la dirección inversa.</sys:String>
+    <sys:String x:Key="Nx_ValidLabRestored">La prueba falló; se restauró el destino aislado anterior.</sys:String>
     <sys:String x:Key="Nx_LabTitle">Laboratorio de sincronización — datos ficticios</sys:String>
     <sys:String x:Key="Nx_LabGame">Juego sintético (sin partidas reales)</sys:String>
     <sys:String x:Key="Nx_LabHint">PRUEBA AISLADA. Solo archivos ficticios creados en esta sesión. Elija la dirección y revise la vista previa. Carpeta de prueba: {0}</sys:String>

@@ -27,6 +27,30 @@ public partial class App : Application
 			settings.Theme
 		);
 
+        // Explicit isolated-copy pilot. No normal catalog or configured save roots are loaded.
+        if (e.Args.Contains("--nxemu-valid-save-lab", StringComparer.OrdinalIgnoreCase))
+        {
+            if (e.Args.Length != 2 || !string.Equals(e.Args[0], "--nxemu-valid-save-lab", StringComparison.OrdinalIgnoreCase))
+            { Shutdown(2); return; }
+            try
+            {
+                var lab = NxEmuValidSaveLab.Open(e.Args[1]);
+                var preview = new NxEmuSyncPreviewWindow(lab.GameName, lab.FolderAlias, lab.TitleId, lab.Build, lab)
+                {
+                    ShowInTaskbar = true,
+                    WindowStartupLocation = WindowStartupLocation.CenterScreen
+                };
+                MainWindow = preview;
+                preview.Show();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, LocalizationService.Get("Nx_ValidLabTitle"), MessageBoxButton.OK, MessageBoxImage.Error);
+                Shutdown(1);
+            }
+            return;
+        }
+
         // Explicit synthetic-only launch. Do not instantiate the main window or discover real saves.
         if (e.Args.Contains("--nxemu-sync-lab", StringComparer.OrdinalIgnoreCase))
         {

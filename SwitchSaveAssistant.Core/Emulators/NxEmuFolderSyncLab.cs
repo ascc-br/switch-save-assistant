@@ -7,15 +7,16 @@ namespace SwitchSaveAssistant.Core.Emulators;
 /// <summary>Temporary 15J-B UI fixture. No configured roots or user-supplied paths are accepted.
 /// Each launch owns a new synthetic tree; the real catalog never invokes the executor.
 /// Retain all artifacts for inspection. Remove this laboratory entry point before release.</summary>
-internal sealed class NxEmuFolderSyncLab
+internal sealed class NxEmuFolderSyncLab : INxEmuSyncLab
 {
     internal const string Title = "0100000000001000";
     internal const string Player = "LabPlayer";
     private const string Native = "0123456789ABCDEF0123456789ABCDEF";
-    internal string Root { get; }
-    internal string NxRoot => Path.Combine(Root, "nx");
-    internal string FolderRoot => Path.Combine(Root, "folder");
-    internal string BackupRoot => Path.Combine(Root, "backups");
+    public string Root { get; }
+    public string NxRoot => Path.Combine(Root, "nx");
+    public string FolderRoot => Path.Combine(Root, "folder");
+    public string BackupRoot => Path.Combine(Root, "backups");
+    public bool IsValidSaveLab => false;
     private string NxPath => Path.Combine(NxRoot, "nand", "user", "save", "account", Native, Title, "0");
     private string FolderPath => Path.Combine(FolderRoot, "Installed games", "SyntheticGame", Player);
 
@@ -39,7 +40,7 @@ internal sealed class NxEmuFolderSyncLab
         return lab;
     }
 
-    internal NxEmuFolderSyncPlan Build(NxEmuFolderSyncDirection direction, CancellationToken token)
+    public NxEmuFolderSyncPlan Build(NxEmuFolderSyncDirection direction, CancellationToken token)
     {
         // Only fixture identities; the real catalog and settings are intentionally not read here.
         var row = new NxEmuFolderComparison(Title, "lab-player", Player,
@@ -48,7 +49,7 @@ internal sealed class NxEmuFolderSyncLab
         return new NxEmuFolderSyncPlanner().Build(row, row, NxRoot, FolderRoot, direction, token);
     }
 
-    internal NxEmuFolderSyncExecutionResult Execute(NxEmuFolderSyncPlan approved, CancellationToken token) =>
+    public NxEmuFolderSyncExecutionResult Execute(NxEmuFolderSyncPlan approved, CancellationToken token) =>
         new NxEmuFolderSyncExecutor().Execute(approved, NxRoot, FolderRoot, BackupRoot,
             ct => Build(approved.Direction, ct), token);
 }
