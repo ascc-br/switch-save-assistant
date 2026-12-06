@@ -636,6 +636,29 @@ Antes de substituir o destino atual, o app criará e validará um rollback.</sys
     <sys:String x:Key="GameCatalog_CustomImages">Imagens personalizadas</sys:String>
     <sys:String x:Key="GameCatalog_ImageFolderMissing">A pasta ainda não existe. Ela será criada quando uma imagem for salva.</sys:String>
     <sys:String x:Key="GameCatalog_EmulatorRootScopedHelp">Para alterar pastas de emuladores, abra o Catálogo de jogos pela tela inicial. Assim, uma janela de saves aberta não sobrescreve a nova configuração.</sys:String>
+    <sys:String x:Key="Nx_RealOpen">Sincronizar…</sys:String>
+    <sys:String x:Key="Nx_RealTitle">Sincronização real — NxEmu (piloto)</sys:String>
+    <sys:String x:Key="Nx_RealHint">MODO REAL: altera saves existentes. Feche os emuladores, encerre Dropbox e demais clientes de nuvem e outras instâncias do SSA. Escolha a direção manualmente. Restauração pela interface permanece indisponível.</sys:String>
+    <sys:String x:Key="Nx_RealExecute">Sincronizar saves reais…</sys:String>
+    <sys:String x:Key="Nx_RealReplaceHint">Substituição integral do destino, não mesclagem. Arquivos exclusivos do destino serão retirados do save ativo e preservados no backup verificado. Confira jogo, perfil, direção e caminhos.</sys:String>
+    <sys:String x:Key="Nx_RealConfirm" xml:space="preserve">ATENÇÃO: esta operação altera um save REAL.
+
+Jogo: {3}
+{4}
+Origem (preservada): {0}
+Destino (substituição integral): {1}
+Raiz do backup: {2}
+
+Confirme somente se os emuladores, clientes de nuvem e outras instâncias do SSA estiverem encerrados e nenhum outro processo puder modificar estes saves. A restauração pela interface ainda está bloqueada. Executar?</sys:String>
+    <sys:String x:Key="Nx_RealRunning">Revalidando saves e vínculos, preparando backup e executando. O cancelamento só é possível antes da troca.</sys:String>
+    <sys:String x:Key="Nx_RealDone">Sincronização concluída: destino, origem e backup verificados.</sys:String>
+    <sys:String x:Key="Nx_RealResult" xml:space="preserve">Arquivos no destino: {0}
+Backup verificado: {1}
+Área de recuperação (preserve): {2}</sys:String>
+    <sys:String x:Key="Nx_RealCanceled">Operação cancelada antes da substituição. Artefatos de preparação podem permanecer.</sys:String>
+    <sys:String x:Key="Nx_RealRecovery">Recuperação necessária. Não abra o emulador, não retome a nuvem e não tente novamente; preserve os caminhos apresentados.</sys:String>
+    <sys:String x:Key="Nx_RealRestored">Operação falhou; destino anterior restaurado e verificado. Confira os detalhes.</sys:String>
+    <sys:String x:Key="Nx_RealFailed">Operação bloqueada ou interrompida. Confira os detalhes e a central antes de tentar novamente.</sys:String>
     <sys:String x:Key="Nx_PlanOpen">Simular</sys:String>
     <sys:String x:Key="Nx_PlanTitle">Prévia de sincronização — NxEmu</sys:String>
     <sys:String x:Key="Nx_PlanHint">Somente simulação. Escolha a direção manualmente. Feche o emulador e evite alterar os saves durante a leitura. Nenhum arquivo será copiado.</sys:String>

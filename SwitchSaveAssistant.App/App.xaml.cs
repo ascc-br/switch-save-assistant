@@ -7,6 +7,8 @@ namespace SwitchSaveAssistant.App;
 
 public partial class App : Application
 {
+    internal static bool NxEmuRealSyncEnabled { get; private set; }
+
 	protected override void OnStartup(
 		StartupEventArgs e
 	)
@@ -74,6 +76,8 @@ public partial class App : Application
             }
             return;
         }
+
+        NxEmuRealSyncEnabled = e.Args.Length == 1 && string.Equals(e.Args[0], "--nxemu-real-sync", StringComparison.OrdinalIgnoreCase);
 
 		var window =
 			new MainWindow();

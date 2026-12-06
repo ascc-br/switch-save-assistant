@@ -636,6 +636,29 @@ Before replacing the current destination, the app will create and validate a rol
     <sys:String x:Key="GameCatalog_CustomImages">Custom artwork</sys:String>
     <sys:String x:Key="GameCatalog_ImageFolderMissing">The folder does not exist yet. It will be created when artwork is saved.</sys:String>
     <sys:String x:Key="GameCatalog_EmulatorRootScopedHelp">To change emulator folders, open Game catalog from the main window. This prevents an open save window from overwriting the new settings.</sys:String>
+    <sys:String x:Key="Nx_RealOpen">Sync…</sys:String>
+    <sys:String x:Key="Nx_RealTitle">Real synchronization — NxEmu (pilot)</sys:String>
+    <sys:String x:Key="Nx_RealHint">REAL MODE: modifies existing saves. Close emulators, quit Dropbox and other cloud clients and other SSA instances. Choose the direction manually. Restore via the interface remains unavailable.</sys:String>
+    <sys:String x:Key="Nx_RealExecute">Sync real saves…</sys:String>
+    <sys:String x:Key="Nx_RealReplaceHint">Full destination replacement, not a merge. Destination-only files will be removed from the active save and preserved in the verified backup. Check game, profile, direction and paths.</sys:String>
+    <sys:String x:Key="Nx_RealConfirm" xml:space="preserve">WARNING: this operation modifies a REAL save.
+
+Game: {3}
+{4}
+Source (preserved): {0}
+Destination (full replacement): {1}
+Backup root: {2}
+
+Confirm only if emulators, cloud clients and other SSA instances are closed and no other process can modify these saves. Restore via the interface remains disabled. Execute?</sys:String>
+    <sys:String x:Key="Nx_RealRunning">Revalidating saves and links, preparing backup and executing. Cancellation is possible only before the swap.</sys:String>
+    <sys:String x:Key="Nx_RealDone">Synchronization completed: destination, source and backup verified.</sys:String>
+    <sys:String x:Key="Nx_RealResult" xml:space="preserve">Destination files: {0}
+Verified backup: {1}
+Recovery area (preserve): {2}</sys:String>
+    <sys:String x:Key="Nx_RealCanceled">Operation canceled before replacement. Preparation artifacts may remain.</sys:String>
+    <sys:String x:Key="Nx_RealRecovery">Recovery required. Do not open the emulator, resume cloud sync or retry; preserve the displayed paths.</sys:String>
+    <sys:String x:Key="Nx_RealRestored">Operation failed; previous destination restored and verified. Check details.</sys:String>
+    <sys:String x:Key="Nx_RealFailed">Operation blocked or interrupted. Check details and the backup center before retrying.</sys:String>
     <sys:String x:Key="Nx_PlanOpen">Simulate</sys:String>
     <sys:String x:Key="Nx_PlanTitle">Sync preview — NxEmu</sys:String>
     <sys:String x:Key="Nx_PlanHint">Simulation only. Choose a direction manually. Close the emulator and avoid changing saves during the read. No files will be copied.</sys:String>

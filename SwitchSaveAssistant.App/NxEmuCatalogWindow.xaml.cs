@@ -510,9 +510,9 @@ public partial class NxEmuCatalogWindow : Window
         right.Children.Add(details);
         if (NxEmuFolderSyncPlanner.CanPreview(row.Comparison))
         {
-            var preview = new Button { Content = T("Nx_PlanOpen"), Margin = new Thickness(8, 0, 0, 0),
+            var preview = new Button { Content = T(App.NxEmuRealSyncEnabled && NxEmuRealSync.CanExecute(row.Comparison) ? "Nx_RealOpen" : "Nx_PlanOpen"), Margin = new Thickness(8, 0, 0, 0),
                 Padding = new Thickness(10, 3, 10, 3), VerticalAlignment = VerticalAlignment.Center };
-            preview.Click += (_, _) => ShowSyncPreview(row);
+            preview.Click += async (_, _) => await ShowSyncPreviewAsync(row);
             right.Children.Add(preview);
         }
         Grid.SetColumn(right, 2); grid.Children.Add(right);
@@ -546,12 +546,12 @@ public partial class NxEmuCatalogWindow : Window
         return text;
     }
 
-    private void ShowSyncPreview(ComparisonRow row)
+    private async Task ShowSyncPreviewAsync(ComparisonRow row)
     {
         if (_busy || _selection is not string nxRoot || _folderRoot is not string folderRoot) return;
         var selected = row.Comparison;
         var blockedMessage = T("Nx_PlanBlocked");
-        new NxEmuSyncPreviewWindow(row.Game, row.Player, row.TitleId, (direction, token) =>
+        NxEmuFolderSyncPlan Build(NxEmuFolderSyncDirection direction, CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
             var settings = _settings.Load();
@@ -570,7 +570,16 @@ public partial class NxEmuCatalogWindow : Window
                 ?? throw new InvalidDataException(blockedMessage);
             token.ThrowIfCancellationRequested();
             return new NxEmuFolderSyncPlanner().Build(selected, pair, nxRoot, folderRoot, direction, token);
-        }) { Owner = this }.ShowDialog();
+        }
+        try
+        {
+            var real = App.NxEmuRealSyncEnabled && NxEmuRealSync.CanExecute(selected)
+                ? new NxEmuRealSync(nxRoot, folderRoot, Build) : null;
+            var preview = new NxEmuSyncPreviewWindow(row.Game, row.Player, row.TitleId, Build, null, real) { Owner = this };
+            preview.ShowDialog();
+            if (real is not null && preview.ExecutionAttempted) await ReloadAsync();
+        }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, T("Nx_PlanTitle"), MessageBoxButton.OK, MessageBoxImage.Warning); }
     }
 
     private void ShowDetails(ComparisonRow row)
