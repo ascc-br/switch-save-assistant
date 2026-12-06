@@ -24,6 +24,23 @@ try
             NxGlDiagnostic.Run(args);
             break;
 
+        case "nxemu-lab-prepare":
+        {
+            if (args.Length != 7 || args[6] != "--confirm-pair")
+                throw new ArgumentException("Uso: nxemu-lab-prepare <NxRoot> <NxPayload> <FolderRoot> <FolderPayload> <TitleId> --confirm-pair");
+            var result = new SwitchSaveAssistant.Core.Emulators.NxEmuValidSaveLabPreparation()
+                .Prepare(args[1], args[2], args[3], args[4], args[5]);
+            Console.WriteLine("PREPARACAO CONCLUIDA: copias e originais conferidos por SHA-256.");
+            Console.WriteLine($"Title ID: {result.TitleId} | Layout: {result.Layout}");
+            Console.WriteLine($"Arquivos NxEmu: {result.NxFiles} | Folder: {result.FolderFiles} | Diferencas: {result.Differences}");
+            Console.WriteLine($"Sessao: {result.Root}");
+            Console.WriteLine($"Copia NxEmu: {result.NxPayload}");
+            Console.WriteLine($"Copia Folder: {result.FolderPayload}");
+            Console.WriteLine($"Recibo local: {result.Receipt}");
+            Console.WriteLine("Nenhuma sincronizacao executada. Nao publique o recibo nem os saves.");
+            break;
+        }
+
         case "nxemu-list":
         {
             if (args.Length != 2)
@@ -453,6 +470,7 @@ static void RunCompare(
 static void PrintUsage()
 {
     Console.WriteLine("nxemu-list <pasta de dados que contém nand>");
+    Console.WriteLine("nxemu-lab-prepare <NxRoot> <NxPayload> <FolderRoot> <FolderPayload> <TitleId> --confirm-pair");
     Console.WriteLine("nxemu-cache-info <arquivo game_list.bin>");
     Console.WriteLine("titledb-refresh <br|us> <index-dir> --allow-online");
     Console.WriteLine("titledb-coverage <br|us> <index-dir>");

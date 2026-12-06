@@ -228,7 +228,7 @@ internal sealed class NxEmuFolderSyncExecutor
             throw new IOException("Payload does not match the expected SHA-256 manifest: " + path);
     }
 
-    private static void CopyTree(string source, string target, IReadOnlyDictionary<string, string> manifest, CancellationToken token)
+    internal static void CopyTree(string source, string target, IReadOnlyDictionary<string, string> manifest, CancellationToken token)
     {
         NewDirectory(target);
         var buffer = new byte[128 * 1024];
