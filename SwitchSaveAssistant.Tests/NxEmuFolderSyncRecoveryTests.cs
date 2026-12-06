@@ -145,8 +145,9 @@ public sealed class NxEmuFolderSyncRecoveryTests : IDisposable
         var incomplete = Path.Combine(_lab.BackupRoot, "20261206-000000-000-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(incomplete);
         var results = new NxEmuFolderSyncRecovery().Scan(_lab.NxRoot, _lab.FolderRoot, _lab.BackupRoot);
-        Assert.Equal(2, results.Count);
-        Assert.All(results, item => Assert.Equal(NxEmuRecoveryState.Unreadable, item.State));
+        Assert.Equal(3, results.Count);
+        Assert.Equal(2, results.Count(item => item.State == NxEmuRecoveryState.Unreadable));
+        Assert.Single(results, item => item.State == NxEmuRecoveryState.OrphanWorkspace);
         Assert.True(Directory.Exists(incomplete));
         Assert.True(File.Exists(Path.Combine(t.Journal, "plan.json")));
     }

@@ -6,7 +6,7 @@ namespace SwitchSaveAssistant.Core.Emulators;
 internal enum NxEmuRecoveryState
 {
     RecordedCompleted, RecordedRolledBack, RecordedAborted,
-    OriginalIntact, MissingDestinationRestorable, InstalledUnconfirmed, ManualReview, Unreadable
+    OriginalIntact, MissingDestinationRestorable, InstalledUnconfirmed, ManualReview, Unreadable, OrphanWorkspace
 }
 
 internal sealed record NxEmuRecoveryInspection(string Id, NxEmuRecoveryState State, string Detail);
@@ -23,19 +23,59 @@ internal sealed class NxEmuFolderSyncRecovery
     private sealed record Journal(int Version, string Id, NxEmuFolderSyncPlan Plan, string Workspace,
         string Backup, string Staged, string Original, string FailedPayload);
 
+    private const string WorkspacePrefix = ".ssa-nxemu-transaction-";
+    private readonly Func<bool> _emulatorRunning;
+
+    internal NxEmuFolderSyncRecovery(Func<bool>? emulatorRunning = null) =>
+        _emulatorRunning = emulatorRunning ?? NxEmuSyncOperationGuard.IsEmulatorRunning;
+
     internal IReadOnlyList<NxEmuRecoveryInspection> Scan(string nxRoot, string folderRoot, string backupRoot,
-        CancellationToken token = default) => Exclusive(() =>
+        CancellationToken token = default) => Exclusive(() => ScanCore(ValidateRoots(nxRoot, folderRoot, backupRoot), token));
+
+    // Called only while the shared operation guard is held. Dedicated backup root for this pair.
+    internal static void RequireNoPending(string nxRoot, string folderRoot, string backupRoot, CancellationToken token)
     {
-        var roots = ValidateRoots(nxRoot, folderRoot, backupRoot);
+        var pending = ScanCore(ValidateRoots(nxRoot, folderRoot, backupRoot), token).FirstOrDefault(r =>
+            r.State is not (NxEmuRecoveryState.RecordedCompleted or NxEmuRecoveryState.RecordedRolledBack or NxEmuRecoveryState.RecordedAborted));
+        if (pending is not null)
+            throw new InvalidDataException($"Pending NxEmu transaction: {pending.Id} ({pending.State}). Review recovery before another transfer.");
+    }
+
+    private static IReadOnlyList<NxEmuRecoveryInspection> ScanCore((string Nx, string Folder, string Backup) roots, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
         var results = new List<NxEmuRecoveryInspection>();
-        foreach (var entry in new DirectoryInfo(roots.Backup).EnumerateFileSystemInfos())
+        var knownWorkspaces = new HashSet<string>(Paths);
+        void CheckLimit()
         {
             token.ThrowIfCancellationRequested();
-            if (results.Count >= MaxJournals) throw new InvalidDataException("Too many recovery journals; manual review required.");
-            results.Add(InspectSafe(roots, entry.Name, token));
+            if (results.Count >= MaxJournals) throw new InvalidDataException("Too many recovery entries; manual review required.");
         }
-        return (IReadOnlyList<NxEmuRecoveryInspection>)results.OrderBy(r => r.Id, StringComparer.Ordinal).ToArray();
-    });
+        var enumeration = new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = false, RecurseSubdirectories = false };
+        foreach (var entry in new DirectoryInfo(roots.Backup).EnumerateFileSystemInfos("*", enumeration))
+        {
+            CheckLimit();
+            results.Add(InspectSafe(roots, entry.Name, token, knownWorkspaces));
+        }
+        // Workspaces live beside the destination root, never inside a save tree. A workspace
+        // without a readable matching journal is not safe to reuse, even if its name looks valid.
+        var parents = new[] { roots.Nx, roots.Folder }.Select(root =>
+            Directory.GetParent(root)?.FullName ?? throw new InvalidDataException("Save root must have a parent."));
+        var scanned = 0;
+        foreach (var parent in parents.Distinct(Paths))
+        {
+            SafeRoot(parent);
+            foreach (var entry in new DirectoryInfo(parent).EnumerateFileSystemInfos(WorkspacePrefix + "*", enumeration))
+            {
+                token.ThrowIfCancellationRequested();
+                if (++scanned > MaxJournals) throw new InvalidDataException("Too many transaction workspaces; manual review required.");
+                if (knownWorkspaces.Contains(entry.FullName)) continue;
+                CheckLimit();
+                results.Add(new(entry.Name, NxEmuRecoveryState.OrphanWorkspace, "Unmatched workspace: " + entry.FullName));
+            }
+        }
+        return results.OrderBy(r => r.Id, StringComparer.Ordinal).ToArray();
+    }
 
     internal NxEmuRecoveryInspection Inspect(string nxRoot, string folderRoot, string backupRoot, string id,
         CancellationToken token = default) => Exclusive(() => InspectSafe(ValidateRoots(nxRoot, folderRoot, backupRoot), id, token));
@@ -46,6 +86,7 @@ internal sealed class NxEmuFolderSyncRecovery
     {
         token.ThrowIfCancellationRequested();
         var roots = ValidateRoots(nxRoot, folderRoot, backupRoot);
+        NxEmuSyncOperationGuard.RequireStopped(_emulatorRunning);
         var journal = Load(roots, id);
         if (!NxEmuFolderSyncPlanner.SamePlan(trustedPlan, journal.Plan) ||
             InspectCore(roots, journal, token).State != NxEmuRecoveryState.MissingDestinationRestorable)
@@ -56,6 +97,7 @@ internal sealed class NxEmuFolderSyncRecovery
         Verify(journal.Original, trustedPlan.DestinationManifest, token);
         EnsureAbsent(destination);
         token.ThrowIfCancellationRequested();
+        NxEmuSyncOperationGuard.RequireStopped(_emulatorRunning);
         // No cancellation after the move begins. Never overwrite a recreated destination.
         Move(journal.Original, destination);
         Verify(destination, trustedPlan.DestinationManifest, CancellationToken.None);
@@ -64,9 +106,16 @@ internal sealed class NxEmuFolderSyncRecovery
         return true;
     });
 
-    private static NxEmuRecoveryInspection InspectSafe((string Nx, string Folder, string Backup) roots, string id, CancellationToken token)
+    private static NxEmuRecoveryInspection InspectSafe((string Nx, string Folder, string Backup) roots, string id, CancellationToken token,
+        HashSet<string>? knownWorkspaces = null)
     {
-        try { token.ThrowIfCancellationRequested(); return InspectCore(roots, Load(roots, id), token); }
+        try
+        {
+            token.ThrowIfCancellationRequested();
+            var journal = Load(roots, id);
+            knownWorkspaces?.Add(journal.Workspace);
+            return InspectCore(roots, journal, token);
+        }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or JsonException or ArgumentException or NotSupportedException)
         { return new(id, NxEmuRecoveryState.Unreadable, ex.Message); }
     }

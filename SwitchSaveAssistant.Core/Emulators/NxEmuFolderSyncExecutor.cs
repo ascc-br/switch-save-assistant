@@ -28,8 +28,13 @@ internal sealed class NxEmuFolderSyncExecutor
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
     private static int _executing;
     private readonly Action<NxEmuSyncCheckpoint>? _checkpoint;
+    private readonly Func<bool> _emulatorRunning;
 
-    internal NxEmuFolderSyncExecutor(Action<NxEmuSyncCheckpoint>? checkpoint = null) => _checkpoint = checkpoint;
+    internal NxEmuFolderSyncExecutor(Action<NxEmuSyncCheckpoint>? checkpoint = null, Func<bool>? emulatorRunning = null)
+    {
+        _checkpoint = checkpoint;
+        _emulatorRunning = emulatorRunning ?? NxEmuSyncOperationGuard.IsEmulatorRunning;
+    }
 
     public NxEmuFolderSyncExecutionResult Execute(NxEmuFolderSyncPlan approved, string nxRoot, string folderRoot,
         string backupRoot, Func<CancellationToken, NxEmuFolderSyncPlan> refresh, CancellationToken token = default)
@@ -43,7 +48,7 @@ internal sealed class NxEmuFolderSyncExecutor
     {
         if (Interlocked.CompareExchange(ref _executing, 1, 0) != 0)
             throw new InvalidOperationException("Another NxEmu transfer or recovery is in progress in this process.");
-        try { return action(); }
+        try { using var lease = NxEmuSyncOperationGuard.Acquire(); return action(); }
         finally { Interlocked.Exchange(ref _executing, 0); }
     }
 
@@ -56,6 +61,8 @@ internal sealed class NxEmuFolderSyncExecutor
         backupRoot = SafeRoot(backupRoot); // Caller creates this dedicated directory outside save trees.
         if (Overlap(nxRoot, folderRoot) || Overlap(backupRoot, nxRoot) || Overlap(backupRoot, folderRoot))
             throw new InvalidDataException("Save and backup roots must be disjoint.");
+        NxEmuSyncOperationGuard.RequireStopped(_emulatorRunning);
+        NxEmuFolderSyncRecovery.RequireNoPending(nxRoot, folderRoot, backupRoot, token);
         var plan = Refresh(approved, refresh, token);
         var fromNx = plan.Direction switch
         {
@@ -114,6 +121,7 @@ internal sealed class NxEmuFolderSyncExecutor
             Verify(source, plan.SourceManifest, token);
             Verify(destination, plan.DestinationManifest, token);
             token.ThrowIfCancellationRequested();
+            NxEmuSyncOperationGuard.RequireStopped(_emulatorRunning);
             Mark(backupContainer, "02-before-move-original");
             token.ThrowIfCancellationRequested();
 
