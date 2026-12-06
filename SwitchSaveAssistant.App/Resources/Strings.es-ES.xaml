@@ -651,6 +651,26 @@ Antes de sustituir el destino actual, la aplicación creará y validará un roll
     <sys:String x:Key="Nx_PlanReady">Vista previa calculada. Ningún guardado modificado.</sys:String>
     <sys:String x:Key="Nx_PlanUnchanged">Vista previa revalidada: contenido y vínculos comprobados.</sys:String>
     <sys:String x:Key="Nx_PlanCanceled">Simulación cancelada. Ningún guardado modificado.</sys:String>
+    <sys:String x:Key="Nx_LabTitle">Laboratorio de sincronización — datos ficticios</sys:String>
+    <sys:String x:Key="Nx_LabGame">Juego sintético (sin partidas reales)</sys:String>
+    <sys:String x:Key="Nx_LabHint">PRUEBA AISLADA. Solo archivos ficticios creados en esta sesión. Elija la dirección y revise la vista previa. Carpeta de prueba: {0}</sys:String>
+    <sys:String x:Key="Nx_LabExecute">Sincronizar (prueba)…</sys:String>
+    <sys:String x:Key="Nx_LabConfirm" xml:space="preserve">¿Sustituir todo el destino usando solo los datos ficticios de esta sesión?
+
+Origen: {0}
+Destino: {1}
+
+El motor revalidará la vista previa y creará una copia de seguridad antes de la sustitución.</sys:String>
+    <sys:String x:Key="Nx_LabRunning">Revalidando, preparando copia de seguridad y ejecutando la prueba. Solo se puede cancelar antes de la sustitución.</sys:String>
+    <sys:String x:Key="Nx_LabDone">Prueba finalizada: contenido y copia de seguridad verificados.</sys:String>
+    <sys:String x:Key="Nx_LabResult" xml:space="preserve">Archivos en destino: {0}
+Copia verificada: {1}
+Área de trabajo conservada: {2}
+Cierre y abra un nuevo laboratorio para probar la otra dirección.</sys:String>
+    <sys:String x:Key="Nx_LabCanceled">Prueba cancelada antes de la sustitución. Pueden quedar archivos temporales.</sys:String>
+    <sys:String x:Key="Nx_LabRecovery">Prueba interrumpida: recuperación necesaria. Conserve la carpeta de prueba.</sys:String>
+    <sys:String x:Key="Nx_LabRestored">La prueba falló; destino ficticio original restaurado.</sys:String>
+    <sys:String x:Key="Nx_LabFailed">Prueba interrumpida antes de la sustitución. Revise los detalles.</sys:String>
 </ResourceDictionary>
 
 

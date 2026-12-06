@@ -14,7 +14,7 @@
             <StackPanel>
                 <TextBlock x:Name="GameText" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap"/>
                 <TextBlock x:Name="IdentityText" Margin="0,4,0,0" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" TextWrapping="Wrap"/>
-                <TextBlock Text="{DynamicResource Nx_PlanHint}" Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                <TextBlock x:Name="HintText" Text="{DynamicResource Nx_PlanHint}" Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
             </StackPanel>
         </Border>
         <StackPanel Grid.Row="1" Margin="0,0,0,12">
@@ -29,6 +29,7 @@
         <TextBox Grid.Row="2" x:Name="Report" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Padding="12"/>
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
             <Button x:Name="CancelRead" Content="{DynamicResource Preview_Cancel}" IsEnabled="False" Click="Cancel_Click" Margin="0,0,8,0"/>
+            <Button x:Name="ExecuteButton" Content="{DynamicResource Nx_LabExecute}" Visibility="Collapsed" IsEnabled="False" Click="Execute_Click" Margin="0,0,8,0"/>
             <Button x:Name="CloseButton" Content="{DynamicResource Nx_PlanClose}" Click="Close_Click"/>
         </StackPanel>
     </Grid>

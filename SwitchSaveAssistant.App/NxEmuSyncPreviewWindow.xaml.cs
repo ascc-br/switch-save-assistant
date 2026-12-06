@@ -11,18 +11,32 @@ namespace SwitchSaveAssistant.App;
 public partial class NxEmuSyncPreviewWindow : Window
 {
     private readonly Func<NxEmuFolderSyncDirection, CancellationToken, NxEmuFolderSyncPlan> _build;
+    private readonly NxEmuFolderSyncLab? _lab;
+    private bool _executionUsed;
     private CancellationTokenSource? _running;
     private NxEmuFolderSyncPlan? _plan;
 
     public NxEmuSyncPreviewWindow(string game, string player, string titleId,
         Func<NxEmuFolderSyncDirection, CancellationToken, NxEmuFolderSyncPlan> build)
+        : this(game, player, titleId, build, null) { }
+
+    internal NxEmuSyncPreviewWindow(string game, string player, string titleId,
+        Func<NxEmuFolderSyncDirection, CancellationToken, NxEmuFolderSyncPlan> build, NxEmuFolderSyncLab? lab)
     {
         _build = build;
+        _lab = lab;
         InitializeComponent();
         MaxHeight = Math.Max(400, SystemParameters.WorkArea.Height - 24);
         Height = Math.Min(Height, MaxHeight);
         GameText.Text = game;
         IdentityText.Text = LocalizationService.Format("Preview_ProfileValue", player) + " · " + titleId;
+        if (_lab is not null)
+        {
+            Title = T("Nx_LabTitle");
+            HintText.Text = LocalizationService.Format("Nx_LabHint", _lab.Root);
+            Recheck.Visibility = Visibility.Collapsed;
+            ExecuteButton.Visibility = Visibility.Visible;
+        }
     }
 
     private static string T(string key) => LocalizationService.Get(key);
@@ -46,7 +60,7 @@ public partial class NxEmuSyncPreviewWindow : Window
         _running = cancellation;
         _plan = null;
         Report.Clear();
-        ToFolder.IsEnabled = ToNx.IsEnabled = Recheck.IsEnabled = CloseButton.IsEnabled = false;
+        ToFolder.IsEnabled = ToNx.IsEnabled = Recheck.IsEnabled = CloseButton.IsEnabled = ExecuteButton.IsEnabled = false;
         CancelRead.IsEnabled = true;
         Status(T("Common_Verifying"), "TextFillColorSecondaryBrush");
         try
@@ -83,7 +97,56 @@ public partial class NxEmuSyncPreviewWindow : Window
             _running = null;
             ToFolder.IsEnabled = ToNx.IsEnabled = CloseButton.IsEnabled = true;
             Recheck.IsEnabled = _plan is not null;
+            ExecuteButton.IsEnabled = _lab is not null && !_executionUsed && _plan is { Changes.Count: > 0 };
             CancelRead.IsEnabled = false;
+        }
+    }
+
+    private async void Execute_Click(object sender, RoutedEventArgs e)
+    {
+        // The ordinary catalog passes no lab; there is no production write path in 15J-B.
+        if (_lab is not { } lab || _executionUsed || _running is not null || _plan is not { } plan || plan.Changes.Count == 0) return;
+        var confirm = LocalizationService.Format("Nx_LabConfirm", plan.SourcePath, plan.DestinationPath);
+        if (MessageBox.Show(this, confirm, T("Nx_LabTitle"), MessageBoxButton.YesNo, MessageBoxImage.Warning,
+                MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        _executionUsed = true; // A fresh launch is required for any further test transfer, even after failure.
+        _plan = null;
+        using var cancellation = new CancellationTokenSource();
+        _running = cancellation;
+        ToFolder.IsEnabled = ToNx.IsEnabled = Recheck.IsEnabled = CloseButton.IsEnabled = ExecuteButton.IsEnabled = false;
+        CancelRead.IsEnabled = true;
+        Status(T("Nx_LabRunning"), "TextFillColorSecondaryBrush");
+        try
+        {
+            // Execute revalidates the approved plan and payloads; never report cancellation after a verified commit.
+            var result = await Task.Run(() => lab.Execute(plan, cancellation.Token));
+            Status(T(result.Changed ? "Nx_LabDone" : "Preview_NoDifferences"), "SystemFillColorSuccessBrush");
+            if (result.Changed)
+                Report.AppendText(Environment.NewLine + Environment.NewLine + LocalizationService.Format("Nx_LabResult", result.FileCount,
+                    result.BackupPath!, result.WorkspacePath!));
+        }
+        catch (OperationCanceledException)
+        {
+            Status(T("Nx_LabCanceled"), "TextFillColorSecondaryBrush");
+        }
+        catch (NxEmuFolderSyncExecutionException ex)
+        {
+            Status(T(ex.RecoveryRequired ? "Nx_LabRecovery" : ex.DestinationRestored ? "Nx_LabRestored" : "Nx_LabFailed"),
+                "SystemFillColorCautionBrush");
+            Report.AppendText(Environment.NewLine + ex.Message + Environment.NewLine + ex.BackupPath + Environment.NewLine + ex.WorkspacePath);
+        }
+        catch (Exception ex)
+        {
+            Status(T("Nx_LabFailed"), "SystemFillColorCautionBrush");
+            Report.AppendText(Environment.NewLine + ex.Message);
+        }
+        finally
+        {
+            _running = null;
+            CancelRead.IsEnabled = false;
+            CloseButton.IsEnabled = true;
+            // Keep the final result visible. One execution per isolated session.
+            Report.ScrollToEnd();
         }
     }
 

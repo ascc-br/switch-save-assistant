@@ -651,6 +651,26 @@ Before replacing the current destination, the app will create and validate a rol
     <sys:String x:Key="Nx_PlanReady">Preview calculated. No saves changed.</sys:String>
     <sys:String x:Key="Nx_PlanUnchanged">Preview rechecked: content and links verified.</sys:String>
     <sys:String x:Key="Nx_PlanCanceled">Simulation canceled. No saves changed.</sys:String>
+    <sys:String x:Key="Nx_LabTitle">Sync laboratory — synthetic data</sys:String>
+    <sys:String x:Key="Nx_LabGame">Synthetic game (no real saves)</sys:String>
+    <sys:String x:Key="Nx_LabHint">ISOLATED TEST. Only synthetic files created for this session. Choose a direction and review the preview. Test directory: {0}</sys:String>
+    <sys:String x:Key="Nx_LabExecute">Sync (test)…</sys:String>
+    <sys:String x:Key="Nx_LabConfirm" xml:space="preserve">Replace the entire destination using only synthetic data from this session?
+
+Source: {0}
+Destination: {1}
+
+The engine will revalidate the preview and create a backup before replacement.</sys:String>
+    <sys:String x:Key="Nx_LabRunning">Revalidating, preparing backup and executing test. Cancellation is possible only before replacement.</sys:String>
+    <sys:String x:Key="Nx_LabDone">Test completed: content and backup verified.</sys:String>
+    <sys:String x:Key="Nx_LabResult" xml:space="preserve">Files at destination: {0}
+Verified backup: {1}
+Retained workspace: {2}
+Close and start a new laboratory to test the other direction.</sys:String>
+    <sys:String x:Key="Nx_LabCanceled">Test canceled before replacement. Temporary artifacts may remain.</sys:String>
+    <sys:String x:Key="Nx_LabRecovery">Test interrupted: recovery required. Preserve the test directory.</sys:String>
+    <sys:String x:Key="Nx_LabRestored">Test failed; original synthetic destination restored.</sys:String>
+    <sys:String x:Key="Nx_LabFailed">Test stopped before replacement. Review details.</sys:String>
 </ResourceDictionary>
 
 

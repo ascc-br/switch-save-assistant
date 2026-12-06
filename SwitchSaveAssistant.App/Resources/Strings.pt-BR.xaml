@@ -651,6 +651,26 @@ Antes de substituir o destino atual, o app criará e validará um rollback.</sys
     <sys:String x:Key="Nx_PlanReady">Prévia calculada. Nenhum save alterado.</sys:String>
     <sys:String x:Key="Nx_PlanUnchanged">Prévia revalidada: conteúdo e vínculos conferidos.</sys:String>
     <sys:String x:Key="Nx_PlanCanceled">Simulação cancelada. Nenhum save alterado.</sys:String>
+    <sys:String x:Key="Nx_LabTitle">Laboratório de sincronização — dados fictícios</sys:String>
+    <sys:String x:Key="Nx_LabGame">Jogo sintético (nenhum save real)</sys:String>
+    <sys:String x:Key="Nx_LabHint">TESTE ISOLADO. Apenas arquivos fictícios criados nesta sessão. Escolha a direção e revise a prévia. Pasta de teste: {0}</sys:String>
+    <sys:String x:Key="Nx_LabExecute">Sincronizar (teste)…</sys:String>
+    <sys:String x:Key="Nx_LabConfirm" xml:space="preserve">Executar a substituição integral somente nos dados fictícios desta sessão?
+
+Origem: {0}
+Destino: {1}
+
+O motor revalidará a prévia e criará um backup antes da troca.</sys:String>
+    <sys:String x:Key="Nx_LabRunning">Revalidando, preparando backup e executando o teste. O cancelamento só é possível antes da troca.</sys:String>
+    <sys:String x:Key="Nx_LabDone">Teste concluído: conteúdo e backup verificados.</sys:String>
+    <sys:String x:Key="Nx_LabResult" xml:space="preserve">Arquivos no destino: {0}
+Backup verificado: {1}
+Área de trabalho preservada: {2}
+Feche e abra um novo laboratório para testar a outra direção.</sys:String>
+    <sys:String x:Key="Nx_LabCanceled">Teste cancelado antes da substituição. Artefatos temporários podem permanecer.</sys:String>
+    <sys:String x:Key="Nx_LabRecovery">Teste interrompido: recuperação necessária. Preserve a pasta de teste.</sys:String>
+    <sys:String x:Key="Nx_LabRestored">Teste falhou; destino fictício original restaurado.</sys:String>
+    <sys:String x:Key="Nx_LabFailed">Teste interrompido antes da substituição. Confira os detalhes.</sys:String>
 </ResourceDictionary>
 
 

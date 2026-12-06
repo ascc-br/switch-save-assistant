@@ -2,6 +2,7 @@ using SwitchSaveAssistant.Core.Emulators;
 
 namespace SwitchSaveAssistant.Tests;
 
+[Collection("NxEmu sync engine")]
 public sealed class NxEmuFolderSyncExecutorTests : IDisposable
 {
     private const string Title = "010082400BCC6000";
