@@ -25,7 +25,7 @@ The packages include the .NET runtime. No SDK installation is required to run th
 | Nintendo Switch via DBI/MTP | Save discovery and the Switch ↔ Folder workflow |
 | Local Folder | User-selected save repository and comparison/synchronization endpoint |
 | Eden emulator | Profile discovery and the Eden ↔ Folder workflow |
-| NxEmu emulator | Comparison and manual synchronization of eligible personal saves (preview.3 candidate) |
+| NxEmu emulator | Comparison and manual synchronization of eligible personal saves (preview.3 pre-release) |
 | Other emulators | Not implemented in the current release scope |
 
 ### What the application does
@@ -42,7 +42,7 @@ The packages include the .NET runtime. No SDK installation is required to run th
 
 ## NxEmu
 
-The preview.3 candidate integrates manual NxEmu ↔ Folder synchronization. Select the roots, review the game and logical player, choose a direction and confirm full replacement. Close emulators, other SSA instances and cloud clients. Launch with `--nxemu-read-only` to keep NxEmu in preview-only mode. The backup center restores verified backups from completed personal-save transactions to their original destination, with fresh identity checks and a new backup. Creating missing pairs and device saves are not enabled. Recovery areas can be inside a cloud-synced parent: preserve them and review cloud exclusions before resuming synchronization. See [NxEmu operation and safety (Portuguese)](docs/NXEMU.pt-BR.md).
+The preview.3 pre-release integrates manual NxEmu ↔ Folder synchronization. Select the roots, review the game and logical player, choose a direction and confirm full replacement. Close emulators, other SSA instances and cloud clients. Launch with `--nxemu-read-only` to keep NxEmu in preview-only mode. The backup center restores verified backups from completed personal-save transactions to their original destination, with fresh identity checks and a new backup. Creating missing pairs and device saves are not enabled. Recovery areas can be inside a cloud-synced parent: preserve them and review cloud exclusions before resuming synchronization. See [NxEmu operation and safety (Portuguese)](docs/NXEMU.pt-BR.md).
 
 ## Development requirements
 
@@ -59,7 +59,7 @@ dotnet test .\SwitchSaveAssistant.Tests\SwitchSaveAssistant.Tests.csproj --no-re
 dotnet run --project .\SwitchSaveAssistant.App\SwitchSaveAssistant.App.csproj
 ```
 
-The 15K.5 Windows baseline has **614 passing tests**. The preview.3 candidate requires a fresh validation before publication.
+The preview.3 Windows baseline has **631 passing tests**, including NxEmu backup restoration tests.
 
 ## Repository layout
 

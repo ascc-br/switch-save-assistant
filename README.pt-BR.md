@@ -25,7 +25,7 @@ Os pacotes incluem o runtime .NET. Você pode usar o aplicativo sem instalar o S
 | Nintendo Switch via DBI/MTP | Descoberta de saves e fluxo Switch ↔ Folder |
 | Pasta local (Folder) | Repositório de saves escolhido pelo usuário |
 | Emulador Eden | Descoberta de perfis e fluxo Eden ↔ Folder |
-| Emulador NxEmu | Comparação e sincronização manual de saves pessoais elegíveis (candidato preview.3) |
+| Emulador NxEmu | Comparação e sincronização manual de saves pessoais elegíveis (pré-lançamento preview.3) |
 | Outros emuladores | Implementação adiada |
 
 ## Funcionalidades
@@ -41,7 +41,7 @@ Os pacotes incluem o runtime .NET. Você pode usar o aplicativo sem instalar o S
 
 ## NxEmu
 
-O candidato preview.3 integra o fluxo manual NxEmu ↔ Folder. Selecione as raízes, confira o jogo e jogador lógico, escolha a direção e confirme a substituição integral. Feche os emuladores, outras instâncias do SSA e clientes de nuvem. O modo `--nxemu-read-only` mantém apenas a simulação no NxEmu. A central restaura backups verificados de transações pessoais concluídas no destino original, com nova validação de identidade e outro backup. A criação de pares ausentes e saves de dispositivo não estão liberadas. Veja [segurança e operação do NxEmu](docs/NXEMU.pt-BR.md).
+O pré-lançamento preview.3 integra o fluxo manual NxEmu ↔ Folder. Selecione as raízes, confira o jogo e jogador lógico, escolha a direção e confirme a substituição integral. Feche os emuladores, outras instâncias do SSA e clientes de nuvem. O modo `--nxemu-read-only` mantém apenas a simulação no NxEmu. A central restaura backups verificados de transações pessoais concluídas no destino original, com nova validação de identidade e outro backup. A criação de pares ausentes e saves de dispositivo não estão liberadas. Veja [segurança e operação do NxEmu](docs/NXEMU.pt-BR.md).
 
 ## Compilação a partir do código-fonte
 
@@ -54,7 +54,7 @@ dotnet test .\SwitchSaveAssistant.Tests\SwitchSaveAssistant.Tests.csproj --no-re
 dotnet run --project .\SwitchSaveAssistant.App\SwitchSaveAssistant.App.csproj
 ```
 
-Baseline 15K.5 validada no Windows: **614 testes aprovados**. O candidato preview.3 exige nova validação antes da publicação.
+Baseline preview.3 validada no Windows: **631 testes aprovados**, incluindo os testes de restauração de backups NxEmu.
 
 ## Organização do código
 
