@@ -41,7 +41,7 @@ Projeto independente, **sem afiliação, patrocínio ou endosso da Nintendo** ou
 
 ## NxEmu
 
-O candidato preview.3 integra o fluxo manual NxEmu ↔ Folder. Selecione as raízes, confira o jogo e jogador lógico, escolha a direção e confirme a substituição integral. Feche os emuladores, outras instâncias do SSA e clientes de nuvem. O modo `--nxemu-read-only` mantém apenas a simulação no NxEmu. A restauração pela interface, a criação de pares ausentes e saves de dispositivo não estão liberadas. Veja [segurança e operação do NxEmu](docs/NXEMU.pt-BR.md).
+O candidato preview.3 integra o fluxo manual NxEmu ↔ Folder. Selecione as raízes, confira o jogo e jogador lógico, escolha a direção e confirme a substituição integral. Feche os emuladores, outras instâncias do SSA e clientes de nuvem. O modo `--nxemu-read-only` mantém apenas a simulação no NxEmu. A central restaura backups verificados de transações pessoais concluídas no destino original, com nova validação de identidade e outro backup. A criação de pares ausentes e saves de dispositivo não estão liberadas. Veja [segurança e operação do NxEmu](docs/NXEMU.pt-BR.md).
 
 ## Compilação a partir do código-fonte
 

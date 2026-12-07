@@ -42,7 +42,7 @@ Switch Save Assistant is an independent community project. It is **not affiliate
 
 ## NxEmu
 
-The preview.3 candidate integrates manual NxEmu ↔ Folder synchronization. Select the roots, review the game and logical player, choose a direction and confirm full replacement. Close emulators, other SSA instances and cloud clients. Launch with `--nxemu-read-only` to keep NxEmu in preview-only mode. UI restore, creating missing pairs and device saves are not enabled. Recovery areas can be inside a cloud-synced parent: preserve them and review cloud exclusions before resuming synchronization. See [NxEmu operation and safety (Portuguese)](docs/NXEMU.pt-BR.md).
+The preview.3 candidate integrates manual NxEmu ↔ Folder synchronization. Select the roots, review the game and logical player, choose a direction and confirm full replacement. Close emulators, other SSA instances and cloud clients. Launch with `--nxemu-read-only` to keep NxEmu in preview-only mode. The backup center restores verified backups from completed personal-save transactions to their original destination, with fresh identity checks and a new backup. Creating missing pairs and device saves are not enabled. Recovery areas can be inside a cloud-synced parent: preserve them and review cloud exclusions before resuming synchronization. See [NxEmu operation and safety (Portuguese)](docs/NXEMU.pt-BR.md).
 
 ## Development requirements
 

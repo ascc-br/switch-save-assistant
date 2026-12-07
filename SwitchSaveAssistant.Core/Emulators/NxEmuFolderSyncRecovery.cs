@@ -13,7 +13,7 @@ internal sealed record NxEmuRecoveryInspection(string Id, NxEmuRecoveryState Sta
 
 internal enum NxEmuBackupIntegrity { Verified, Unverified }
 internal sealed record NxEmuBackupInspection(NxEmuRecoveryInspection Transaction, NxEmuFolderSyncPlan? Plan,
-    string? BackupPath, int FileCount, long TotalBytes, NxEmuBackupIntegrity Integrity);
+    string? BackupPath, int FileCount, long TotalBytes, NxEmuBackupIntegrity Integrity, string? RestoreBackupId = null);
 
 /// <summary>15K.1: inspect existing v1 journals without writing. Restoration is deliberately internal,
 /// requires a separately trusted original plan and only fills an absent destination from a verified original.
@@ -25,7 +25,7 @@ internal sealed class NxEmuFolderSyncRecovery
     private const int MaxJournalBytes = 64 * 1024 * 1024;
     private static readonly StringComparer Paths = StringComparer.OrdinalIgnoreCase;
     private sealed record Journal(int Version, string Id, NxEmuFolderSyncPlan Plan, string Workspace,
-        string Backup, string Staged, string Original, string FailedPayload);
+        string Backup, string Staged, string Original, string FailedPayload, string? RestoreBackupId = null);
 
     private const string WorkspacePrefix = ".ssa-nxemu-transaction-";
     private readonly Func<bool> _emulatorRunning;
@@ -68,7 +68,7 @@ internal sealed class NxEmuFolderSyncRecovery
                 }
                 Verify(journal.Backup, journal.Plan.DestinationManifest, token);
                 result.Add(new(inspection, journal.Plan, journal.Backup, journal.Plan.DestinationManifest.Count,
-                    bytes, NxEmuBackupIntegrity.Verified));
+                    bytes, NxEmuBackupIntegrity.Verified, journal.RestoreBackupId));
             }
             catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or
                 JsonException or ArgumentException or NotSupportedException or OverflowException)
@@ -215,17 +215,48 @@ internal sealed class NxEmuFolderSyncRecovery
         return (nx, folder, backup);
     }
 
-    private static Journal Load((string Nx, string Folder, string Backup) roots, string id)
+    private static void ValidateId(string id)
     {
         if (id.Length != 52 || id[8] != '-' || id[15] != '-' || id[19] != '-' ||
             !DateTime.TryParseExact(id[..19], "yyyyMMdd-HHmmss-fff", System.Globalization.CultureInfo.InvariantCulture,
                 System.Globalization.DateTimeStyles.None, out _) || !Guid.TryParseExact(id[20..], "N", out _))
             throw new InvalidDataException("Invalid transaction identifier.");
+    }
+
+    internal static string RestoreSourcePath(string backupRoot, string id)
+    {
+        ValidateId(id);
+        return Path.Combine(backupRoot, id, "destination");
+    }
+
+    // Only called with the operation guard held. A completed journal and verified payload
+    // are prerequisites, not authority to overwrite an arbitrary path. The caller must
+    // resolve the live pair independently and match its identity to the historical plan.
+    internal static NxEmuFolderSyncPlan ReadRestoreHistory(string nx, string folder, string backup, string id,
+        CancellationToken token)
+    {
+        var roots = ValidateRoots(nx, folder, backup);
+        var j = Load(roots, id);
+        if (InspectCore(roots, j, token).State != NxEmuRecoveryState.RecordedCompleted)
+            throw new InvalidDataException("Only completed transactions can be restored.");
+        Verify(j.Backup, j.Plan.DestinationManifest, token);
+        return j.Plan;
+    }
+
+    private static Journal Load((string Nx, string Folder, string Backup) roots, string id)
+    {
+        ValidateId(id);
         var container = SafeRoot(Path.Combine(roots.Backup, id));
         using var stream = ReadRegular(Path.Combine(container, "plan.json"), MaxJournalBytes);
         var j = JsonSerializer.Deserialize<Journal>(stream) ?? throw new InvalidDataException("Missing journal.");
-        if (j.Version != 1 || j.Id != id || j.Plan is null || !Enum.IsDefined(j.Plan.Direction))
+        if (j.Version is not (1 or 2) || j.Id != id || j.Plan is null || !Enum.IsDefined(j.Plan.Direction) ||
+            (j.Version == 2) != (j.RestoreBackupId is not null))
             throw new InvalidDataException("Invalid transaction journal.");
+        if (j.RestoreBackupId is { } restoreId)
+        {
+            ValidateId(restoreId);
+            if (Paths.Equals(id, restoreId)) throw new InvalidDataException("Restore journal references itself.");
+        }
         var p = j.Plan;
         var fromNx = p.Direction == NxEmuFolderSyncDirection.NxEmuToFolder;
         var sourceRoot = fromNx ? roots.Nx : roots.Folder;

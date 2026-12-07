@@ -329,7 +329,7 @@ public partial class NxEmuCatalogWindow : Window
 
     private Window DialogOwner => _editorWindow ?? this;
 
-    private void OpenBackups_Click(object sender, RoutedEventArgs e)
+    private async void OpenBackups_Click(object sender, RoutedEventArgs e)
     {
         if (_busy) return;
         if (_selection is not string nx || _folderRoot is not string folder)
@@ -341,9 +341,38 @@ public partial class NxEmuCatalogWindow : Window
         {
             nx = Path.GetFullPath(ResolveNxRoot(nx));
             var backup = new SwitchSaveAssistant.Core.Backups.SafetyBackupCatalogService().NxEmuRoot(nx, folder);
-            new SafetyBackupsWindow(nx, folder, backup) { Owner = this }.ShowDialog();
+            var center = new SafetyBackupsWindow(nx, folder, backup,
+                (historical, ct) => ResolveRestorePair(nx, folder, historical, ct)) { Owner = this };
+            center.ShowDialog();
+            if (center.NxRestoreAttempted) await ReloadAsync();
         }
         catch (Exception ex) { MessageBox.Show(this, ex.Message, T("Backups_NxTitle"), MessageBoxButton.OK, MessageBoxImage.Warning); }
+    }
+
+    // Re-read the actual catalog and player links, not the journal's identity alone.
+    private NxEmuFolderSyncPlan ResolveRestorePair(string nxRoot, string folderRoot,
+        NxEmuFolderSyncPlan historical, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var settings = _settings.Load();
+        var standardEden = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "eden");
+        var protectedRoots = new[] { settings.FolderPath, settings.NxEmuRootPath }
+            .OfType<string>().Where(p => !string.IsNullOrWhiteSpace(p)).ToArray();
+        var identified = _identification.Read(folderRoot, nxRoot, settings.EdenRootPath, standardEden,
+            protectedRoots, persistEvidence: false).Folder ?? throw new InvalidDataException("Folder identity unavailable.");
+        var entries = new NxEmuSaveReader().Read(nxRoot);
+        var profiles = _links.LoadValidated();
+        var fromNx = historical.Direction == NxEmuFolderSyncDirection.NxEmuToFolder;
+        var nxPath = fromNx ? historical.SourcePath : historical.DestinationPath;
+        var folderPath = fromNx ? historical.DestinationPath : historical.SourcePath;
+        var pair = _comparer.Compare(entries.Where(e => string.Equals(e.TitleId, historical.TitleId, StringComparison.OrdinalIgnoreCase)),
+            identified.IdentifiedSaves.Where(e => string.Equals(e.TitleId, historical.TitleId, StringComparison.OrdinalIgnoreCase)), profiles)
+            .SingleOrDefault(c => NxEmuRealSync.CanExecute(c) &&
+                string.Equals(c.LogicalPlayerId, historical.LogicalPlayerId, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(c.NxEmuEntries[0].SavePath, nxPath, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(c.FolderEntries[0].SavePath, folderPath, StringComparison.OrdinalIgnoreCase))
+            ?? throw new InvalidDataException("Original game/player pair is no longer unambiguous.");
+        return new NxEmuFolderSyncPlanner().Build(pair, pair, nxRoot, folderRoot, historical.Direction, token);
     }
 
     private async void OpenGameCatalog_Click(object sender, RoutedEventArgs e) => await OpenGameCatalogAsync(null);
@@ -577,7 +606,8 @@ public partial class NxEmuCatalogWindow : Window
         {
             var real = App.NxEmuRealSyncEnabled && NxEmuRealSync.CanExecute(selected)
                 ? new NxEmuRealSync(nxRoot, folderRoot, Build) : null;
-            var preview = new NxEmuSyncPreviewWindow(row.Game, row.Player, row.TitleId, Build, null, real) { Owner = this };
+            var preview = new NxEmuSyncPreviewWindow(row.Game, row.Player, row.TitleId, Build, null, real,
+                (historical, ct) => ResolveRestorePair(nxRoot, folderRoot, historical, ct)) { Owner = this };
             preview.ShowDialog();
             if (real is not null && preview.ExecutionAttempted) await ReloadAsync();
         }

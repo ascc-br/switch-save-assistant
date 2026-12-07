@@ -13,6 +13,7 @@ public partial class NxEmuSyncPreviewWindow : Window
     private readonly Func<NxEmuFolderSyncDirection, CancellationToken, NxEmuFolderSyncPlan> _build;
     private readonly INxEmuSyncLab? _lab;
     private readonly NxEmuRealSync? _real;
+    private readonly Func<NxEmuFolderSyncPlan, CancellationToken, NxEmuFolderSyncPlan>? _resolveRestore;
     internal bool ExecutionAttempted => _executionUsed;
     private bool _executionUsed;
     private CancellationTokenSource? _running;
@@ -23,12 +24,14 @@ public partial class NxEmuSyncPreviewWindow : Window
         : this(game, player, titleId, build, null) { }
 
     internal NxEmuSyncPreviewWindow(string game, string player, string titleId,
-        Func<NxEmuFolderSyncDirection, CancellationToken, NxEmuFolderSyncPlan> build, INxEmuSyncLab? lab, NxEmuRealSync? real = null)
+        Func<NxEmuFolderSyncDirection, CancellationToken, NxEmuFolderSyncPlan> build, INxEmuSyncLab? lab, NxEmuRealSync? real = null,
+        Func<NxEmuFolderSyncPlan, CancellationToken, NxEmuFolderSyncPlan>? resolveRestore = null)
     {
         if (lab is not null && real is not null) throw new ArgumentException("Lab and real modes are mutually exclusive.");
         _build = real is null ? build : real.Build;
         _lab = lab;
         _real = real;
+        _resolveRestore = resolveRestore;
         InitializeComponent();
         MaxHeight = Math.Max(400, SystemParameters.WorkArea.Height - 24);
         Height = Math.Min(Height, MaxHeight);
@@ -64,7 +67,12 @@ public partial class NxEmuSyncPreviewWindow : Window
     {
         if (_running is not null) return;
         if (_real is { } real)
-            new SafetyBackupsWindow(real.NxRoot, real.FolderRoot, real.BackupRoot) { Owner = this }.ShowDialog();
+        {
+            var center = new SafetyBackupsWindow(real.NxRoot, real.FolderRoot, real.BackupRoot, _resolveRestore) { Owner = this };
+            center.ShowDialog();
+            // A restore invalidates every preview, even if it failed after beginning preparation.
+            if (center.NxRestoreAttempted) { _executionUsed = true; _plan = null; Close(); }
+        }
         else if (_lab is { } lab && _executionUsed)
             new SafetyBackupsWindow(lab.NxRoot, lab.FolderRoot, lab.BackupRoot) { Owner = this }.ShowDialog();
     }

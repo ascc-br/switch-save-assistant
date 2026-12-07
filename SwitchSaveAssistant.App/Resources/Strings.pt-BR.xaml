@@ -639,7 +639,7 @@ Antes de substituir o destino atual, o app criará e validará um rollback.</sys
     <sys:String x:Key="GameCatalog_EmulatorRootScopedHelp">Para alterar pastas de emuladores, abra o Catálogo de jogos pela tela inicial. Assim, uma janela de saves aberta não sobrescreve a nova configuração.</sys:String>
     <sys:String x:Key="Nx_RealOpen">Sincronizar…</sys:String>
     <sys:String x:Key="Nx_RealTitle">Sincronização — NxEmu</sys:String>
-    <sys:String x:Key="Nx_RealHint">MODO REAL: altera saves existentes. Feche os emuladores, encerre Dropbox e demais clientes de nuvem e outras instâncias do SSA. Escolha a direção manualmente. Restauração pela interface permanece indisponível.</sys:String>
+    <sys:String x:Key="Nx_RealHint">MODO REAL: altera saves existentes. Feche os emuladores, encerre Dropbox e demais clientes de nuvem e outras instâncias do SSA. Escolha a direção manualmente. A restauração de backups elegíveis está disponível na central.</sys:String>
     <sys:String x:Key="Nx_RealExecute">Sincronizar saves reais…</sys:String>
     <sys:String x:Key="Nx_RealReplaceHint">Substituição integral do destino, não mesclagem. Arquivos exclusivos do destino serão retirados do save ativo e preservados no backup verificado. Confira jogo, perfil, direção e caminhos.</sys:String>
     <sys:String x:Key="Nx_RealConfirm" xml:space="preserve">ATENÇÃO: esta operação altera um save REAL.
@@ -653,7 +653,7 @@ Pasta pai da área de recuperação: {5}
 
 A área de recuperação retém o destino anterior fora da raiz de saves, mas pode ficar dentro de uma pasta de nuvem. Se necessário, mantenha essa área excluída da sincronização pelo cliente de nuvem. Não mova ou exclua áreas de recuperação manualmente.
 
-Confirme somente se os emuladores, clientes de nuvem e outras instâncias do SSA estiverem encerrados e nenhum outro processo puder modificar estes saves. A restauração pela interface ainda está bloqueada. Executar?</sys:String>
+Confirme somente se os emuladores, clientes de nuvem e outras instâncias do SSA estiverem encerrados e nenhum outro processo puder modificar estes saves. A central permite restaurar backups elegíveis. Executar?</sys:String>
     <sys:String x:Key="Nx_RealRunning">Revalidando saves e vínculos, preparando backup e executando. O cancelamento só é possível antes da troca.</sys:String>
     <sys:String x:Key="Nx_RealDone">Sincronização concluída: destino, origem e backup verificados.</sys:String>
     <sys:String x:Key="Nx_RealResult" xml:space="preserve">Arquivos no destino: {0}
@@ -715,7 +715,25 @@ Feche e abra um novo laboratório para testar a outra direção.</sys:String>
     <sys:String x:Key="Backups_NxTitle">Backups e transações — NxEmu</sys:String>
     <sys:String x:Key="Backups_NxMissingRoot">Pasta de backups ainda não criada. A inspeção de pendências não foi executada.</sys:String>
     <sys:String x:Key="Backups_NxSummary">{0} transação(ões) • {1} pendente(s) • {2} backup(s) verificado(s)</sys:String>
-    <sys:String x:Key="Backups_NxReadOnly">Somente consulta. A restauração pelo NxEmu exige revisão e autorização próprias.</sys:String>
+    <sys:String x:Key="Backups_NxRestoreReady">Backup verificado de transação concluída. O destino atual será protegido por outro backup antes da troca.</sys:String>
+    <sys:String x:Key="Backups_NxRestoreBlocked">Restauração indisponível: transação pendente, backup não elegível ou integridade não confirmada.</sys:String>
+    <sys:String x:Key="Backups_NxRestoreFrom">Restauração do backup {0}</sys:String>
+    <sys:String x:Key="Backups_NxRestoring">Revalidando e restaurando com backup transacional. Não encerre o SSA.</sys:String>
+    <sys:String x:Key="Backups_NxRestoreConfirm" xml:space="preserve">ATENÇÃO: restauração real com substituição integral do destino.
+
+Jogo: {0}
+Identidade: {1}
+Data do backup: {2}
+Backup (preservado): {3}
+Destino original: {4}
+Raiz dos backups: {5}
+Pasta pai da área de recuperação: {6}
+
+Alterações: {7}
+{8}
+
+Outro backup será criado para proteger o save atual. Feche emuladores, clientes de nuvem e outras instâncias do SSA. A área de recuperação pode ficar em uma pasta de nuvem; preserve-a. Restaurar?</sys:String>
+    <sys:String x:Key="Backups_NxReadOnly">Somente consulta. O modo atual não permite restaurar.</sys:String>
     <sys:String x:Key="Backups_NxSelectRoots">Selecione as pastas do NxEmu e do Folder antes de abrir os backups.</sys:String>
     <sys:String x:Key="Backups_NxState_RecordedCompleted">Concluída</sys:String>
     <sys:String x:Key="Backups_NxState_RecordedRolledBack">Restaurada</sys:String>

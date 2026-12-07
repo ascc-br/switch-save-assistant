@@ -24,13 +24,21 @@ public partial class SafetyBackupsWindow : Window
 
     private readonly (string Nx, string Folder, string Backup)? _nxScope;
     private bool _loadingNx;
+    private bool _restoringNx;
+    private bool _pendingNx = true;
+    private readonly NxEmuBackupRestore? _nxRestore;
+    internal bool NxRestoreAttempted { get; private set; }
 
-    internal SafetyBackupsWindow(string nxRoot, string folderRoot, string backupRoot) : this()
+    internal SafetyBackupsWindow(string nxRoot, string folderRoot, string backupRoot,
+        Func<NxEmuFolderSyncPlan, CancellationToken, NxEmuFolderSyncPlan>? resolveRestore = null) : this()
     {
         _nxScope = (nxRoot, folderRoot, backupRoot);
         Title = LocalizationService.Get("Backups_NxTitle");
         HeaderTitle.Text = Title;
-        RestoreButton.Visibility = Visibility.Collapsed;
+        if (App.NxEmuRealSyncEnabled && resolveRestore is not null)
+            _nxRestore = new NxEmuBackupRestore(nxRoot, folderRoot, backupRoot, resolveRestore);
+        RestoreButton.Visibility = _nxRestore is null ? Visibility.Collapsed : Visibility.Visible;
+        Closing += (_, e) => { if (_restoringNx) e.Cancel = true; };
         OpenFolderButton.IsEnabled = Directory.Exists(backupRoot);
     }
 
@@ -93,7 +101,8 @@ public partial class SafetyBackupsWindow : Window
 
     private async Task RefreshNxAsync()
     {
-        if (_loadingNx || _nxScope is not { } scope) return;
+        if (_loadingNx || _restoringNx || _nxScope is not { } scope) return;
+        _pendingNx = true;
         _loadingNx = true;
         RefreshButton.IsEnabled = false;
         OpenFolderButton.IsEnabled = false;
@@ -115,6 +124,7 @@ public partial class SafetyBackupsWindow : Window
             BackupsGrid.ItemsSource = _rows;
             var pending = entries.Count(r => r.Transaction.State is not (NxEmuRecoveryState.RecordedCompleted or
                 NxEmuRecoveryState.RecordedRolledBack or NxEmuRecoveryState.RecordedAborted));
+            _pendingNx = pending != 0;
             SummaryText.Text = LocalizationService.Format("Backups_NxSummary", entries.Count, pending,
                 entries.Count(r => r.Integrity == NxEmuBackupIntegrity.Verified));
             OpenFolderButton.IsEnabled = true;
@@ -124,7 +134,7 @@ public partial class SafetyBackupsWindow : Window
             SummaryText.Text = LocalizationService.Get("Common_Error");
             StatusText.Text = ex.Message;
         }
-        finally { _loadingNx = false; RefreshButton.IsEnabled = true; }
+        finally { _loadingNx = false; RefreshButton.IsEnabled = true; if (_rows.Count != 0) UpdateSelection(); }
     }
 
 	private void BackupsGrid_SelectionChanged(
@@ -158,13 +168,16 @@ public partial class SafetyBackupsWindow : Window
         if (row.Nx is { } nx)
         {
             DetailsText.Text = nx.Transaction.Id + "\n" + row.Status + "\n\n" +
-                (nx.Plan is { } p ? p.TitleId + " / " + p.FolderAlias + "\n" + p.Direction + "\n" +
+                (nx.Plan is { } p ? p.TitleId + " / " + p.FolderAlias + "\n" +
+                    (nx.RestoreBackupId is { } rid ? LocalizationService.Format("Backups_NxRestoreFrom", rid) : p.Direction.ToString()) + "\n" +
                     LocalizationService.Format("Emulator_DestinationBlock", p.DestinationPath) + "\n\n" : "") +
                 (nx.BackupPath is { } path ? LocalizationService.Format("Backups_BackupBlock", path) +
                     LocalizationService.Format("Backups_FilesLine", nx.FileCount) +
                     LocalizationService.Format("Backups_SizeLine", FormatBytes(nx.TotalBytes)) : "") + "\n" + nx.Transaction.Detail;
-            StatusText.Text = LocalizationService.Get("Backups_NxReadOnly");
-            RestoreButton.IsEnabled = false;
+            var eligible = _nxRestore is not null && !_loadingNx && !_restoringNx && !_pendingNx && NxEmuBackupRestore.CanRestore(nx);
+            StatusText.Text = LocalizationService.Get(eligible ? "Backups_NxRestoreReady" :
+                _nxRestore is null ? "Backups_NxReadOnly" : "Backups_NxRestoreBlocked");
+            RestoreButton.IsEnabled = eligible;
             OpenSelectedButton.IsEnabled = nx.BackupPath is not null;
             return;
         }
@@ -210,10 +223,15 @@ public partial class SafetyBackupsWindow : Window
 			return;
 		}
 
+        if (_nxScope is not null)
+        {
+            if (row.Nx is { } nx) await RestoreNxAsync(row, nx);
+            return;
+        }
 		var entry =
 			row.Entry;
 
-		if (_nxScope is not null || !entry.IsRestorable)
+		if (!entry.IsRestorable)
 		{
 			return;
 		}
@@ -378,6 +396,66 @@ public partial class SafetyBackupsWindow : Window
 			UpdateSelection();
 		}
 	}
+
+    private async Task RestoreNxAsync(BackupRow row, NxEmuBackupInspection nx)
+    {
+        if (_nxRestore is not { } restore || _pendingNx || _loadingNx || _restoringNx || !NxEmuBackupRestore.CanRestore(nx)) return;
+        _restoringNx = true;
+        // Disable navigation/selection and prevent closing while the worker owns the transaction.
+        IsEnabled = false;
+        try
+        {
+            StatusText.Text = LocalizationService.Get("Common_Verifying");
+            var plan = await Task.Run(() => restore.Build(nx));
+            var p = plan.Transfer;
+            if (p.Changes.Count == 0)
+            {
+                IsEnabled = true;
+                MessageBox.Show(this, LocalizationService.Get("Backups_NoDifferencesDetected"), Title, MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+            var changes = string.Join("\n", p.Changes.Take(8).Select(c =>
+                LocalizationService.Get("Nx_Plan" + c.ChangeType) + ": " + c.RelativePath));
+            if (p.Changes.Count > 8) changes += LocalizationService.Format("Backups_MoreChanges", p.Changes.Count - 8);
+            var scope = _nxScope!.Value;
+            var parent = Directory.GetParent(p.Direction == NxEmuFolderSyncDirection.NxEmuToFolder ? scope.Folder : scope.Nx)?.FullName ?? "—";
+            var confirmation = LocalizationService.Format("Backups_NxRestoreConfirm", row.GameName,
+                p.TitleId + " / " + p.FolderAlias + " / " + p.LogicalPlayerId, row.CreatedLocalText,
+                plan.BackupPath, p.DestinationPath, scope.Backup, parent, p.Changes.Count, changes);
+            // Re-enable owner for the modal confirmation. The busy flag still rejects nested operations.
+            IsEnabled = true;
+            if (MessageBox.Show(this, confirmation, LocalizationService.Get("Backups_ConfirmRestoreTitle"),
+                MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            IsEnabled = false;
+            NxRestoreAttempted = true;
+            StatusText.Text = LocalizationService.Get("Backups_NxRestoring");
+            var result = await Task.Run(() => restore.Execute(plan));
+            IsEnabled = true;
+            var message = result.Changed ? LocalizationService.Get("Backups_RestoreSuccess") + "\n\n" +
+                LocalizationService.Format("Nx_RealResult", result.FileCount, result.BackupPath!, result.WorkspacePath!) :
+                LocalizationService.Get("Backups_NoDifferencesDetected");
+            MessageBox.Show(this, message, Title, MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (NxEmuFolderSyncExecutionException ex)
+        {
+            IsEnabled = true;
+            var status = LocalizationService.Get(ex.RecoveryRequired ? "Nx_RealRecovery" : ex.DestinationRestored ? "Nx_RealRestored" : "Nx_RealFailed");
+            MessageBox.Show(this, status + "\n\n" + ex.Message + "\n" + ex.BackupPath + "\n" + ex.WorkspacePath,
+                Title, MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        catch (Exception ex)
+        {
+            IsEnabled = true;
+            MessageBox.Show(this, LocalizationService.Get("Backups_RestoreFailedPrefix") + "\n\n" + ex.Message,
+                Title, MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        finally
+        {
+            IsEnabled = true;
+            _restoringNx = false;
+            await RefreshNxAsync();
+        }
+    }
 
 	private void OpenFolder_Click(
 		object sender,

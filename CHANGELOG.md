@@ -9,7 +9,7 @@ Notable changes to Switch Save Assistant will be recorded here after public vers
 - Shared game metadata, logical-player bindings and Folder mappings.
 - Manual bidirectional synchronization of eligible personal saves with explicit preview and confirmation.
 - SHA-256 manifests, verified backups, transactional replacement, retained recovery areas and pending-transaction guards.
-- Backup center for inspection only; NxEmu restore is not exposed.
+- Manual restore of verified NxEmu backups from completed personal-save transactions to the original destination; a new verified backup and transactional rollback protect the current save. Read-only and lab modes do not expose restore.
 - Normal startup enables manual synchronization; `--nxemu-read-only` retains preview-only mode.
 - Improved backup table wrapping and recovery-area warning, including cloud-storage implications.
 - 15K.5 baseline: 614 tests passed on Windows and both directions validated on disposable save copies. Candidate release verification remains pending.

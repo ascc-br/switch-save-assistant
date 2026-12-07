@@ -120,7 +120,7 @@ public sealed class NxEmuFolderSyncPlanner
         return new ReadOnlyDictionary<string, string>(files);
     }
 
-    private static void ValidatePair(IReadOnlyDictionary<string, string> source, IReadOnlyDictionary<string, string> destination)
+    internal static void ValidatePair(IReadOnlyDictionary<string, string> source, IReadOnlyDictionary<string, string> destination)
     {
         var paths = new Dictionary<string, (string Spelling, bool IsFile)>(Paths);
         foreach (var path in source.Keys.Concat(destination.Keys))

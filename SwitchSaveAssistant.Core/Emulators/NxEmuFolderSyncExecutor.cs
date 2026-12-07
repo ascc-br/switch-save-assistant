@@ -52,8 +52,14 @@ internal sealed class NxEmuFolderSyncExecutor
         finally { Interlocked.Exchange(ref _executing, 0); }
     }
 
+    // A restore uses the same transaction protocol. The historical pair remains in Plan
+    // for layout validation; the actual read source is the verified backup, not the other live save.
+    internal NxEmuFolderSyncExecutionResult ExecuteRestore(NxEmuFolderSyncPlan approved, string nxRoot, string folderRoot,
+        string backupRoot, string restoreBackupId, Func<CancellationToken, NxEmuFolderSyncPlan> refresh, CancellationToken token) =>
+        Exclusive(() => ExecuteCore(approved, nxRoot, folderRoot, backupRoot, refresh, token, restoreBackupId));
+
     private NxEmuFolderSyncExecutionResult ExecuteCore(NxEmuFolderSyncPlan approved, string nxRoot, string folderRoot,
-        string backupRoot, Func<CancellationToken, NxEmuFolderSyncPlan> refresh, CancellationToken token)
+        string backupRoot, Func<CancellationToken, NxEmuFolderSyncPlan> refresh, CancellationToken token, string? restoreBackupId = null)
     {
         token.ThrowIfCancellationRequested();
         nxRoot = SafeRoot(nxRoot);
@@ -72,9 +78,10 @@ internal sealed class NxEmuFolderSyncExecutor
         };
         var sourceRoot = fromNx ? nxRoot : folderRoot;
         var destinationRoot = fromNx ? folderRoot : nxRoot;
-        var source = SafeRoot(plan.SourcePath);
+        var source = SafeRoot(restoreBackupId is null ? plan.SourcePath :
+            NxEmuFolderSyncRecovery.RestoreSourcePath(backupRoot, restoreBackupId));
         var destination = SafeRoot(plan.DestinationPath);
-        if (!StrictChild(sourceRoot, source) || !StrictChild(destinationRoot, destination) || Overlap(source, destination))
+        if (!StrictChild(restoreBackupId is null ? sourceRoot : backupRoot, source) || !StrictChild(destinationRoot, destination) || Overlap(source, destination))
             throw new InvalidDataException("Transfer paths must belong to their respective save roots.");
         Verify(source, plan.SourceManifest, token);
         Verify(destination, plan.DestinationManifest, token);
@@ -105,8 +112,12 @@ internal sealed class NxEmuFolderSyncExecutor
             backupOwned = true;
             NewDirectory(workspace);
             // Write the recovery description before any destination change, including both manifests.
-            WriteRecord(backupContainer, "plan.json", new { Version = 1, Id = id, Plan = plan, Workspace = workspace,
-                Backup = backup, Staged = staged, Original = original, FailedPayload = failed });
+            if (restoreBackupId is null)
+                WriteRecord(backupContainer, "plan.json", new { Version = 1, Id = id, Plan = plan, Workspace = workspace,
+                    Backup = backup, Staged = staged, Original = original, FailedPayload = failed });
+            else
+                WriteRecord(backupContainer, "plan.json", new { Version = 2, Id = id, Plan = plan, Workspace = workspace,
+                    Backup = backup, Staged = staged, Original = original, FailedPayload = failed, RestoreBackupId = restoreBackupId });
             CopyTree(destination, backup, plan.DestinationManifest, token);
             Verify(backup, plan.DestinationManifest, token);
             CopyTree(source, staged, plan.SourceManifest, token);

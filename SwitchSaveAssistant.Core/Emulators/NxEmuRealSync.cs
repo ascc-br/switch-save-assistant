@@ -90,7 +90,7 @@ internal sealed class NxEmuRealSync
 
     // Conservative process-name check, not proof of exclusive access. The user must also
     // stop unrecognized clients and prevent external writes during the operation.
-    private static bool IsExternalWriterRunning()
+    internal static bool IsExternalWriterRunning()
     {
         foreach (var name in new[] { "NxEmu", "Eden", "Ryujinx", "Dropbox", "OneDrive", "GoogleDriveFS", "Nextcloud", "Syncthing", "SwitchSaveAssistant", "SwitchSaveAssistant.Probe" })
         {

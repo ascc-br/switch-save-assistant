@@ -639,7 +639,7 @@ Before replacing the current destination, the app will create and validate a rol
     <sys:String x:Key="GameCatalog_EmulatorRootScopedHelp">To change emulator folders, open Game catalog from the main window. This prevents an open save window from overwriting the new settings.</sys:String>
     <sys:String x:Key="Nx_RealOpen">Sync…</sys:String>
     <sys:String x:Key="Nx_RealTitle">Synchronization — NxEmu</sys:String>
-    <sys:String x:Key="Nx_RealHint">REAL MODE: modifies existing saves. Close emulators, quit Dropbox and other cloud clients and other SSA instances. Choose the direction manually. Restore via the interface remains unavailable.</sys:String>
+    <sys:String x:Key="Nx_RealHint">REAL MODE: modifies existing saves. Close emulators, quit Dropbox and other cloud clients and other SSA instances. Choose the direction manually. Eligible backups can be restored in the backup center.</sys:String>
     <sys:String x:Key="Nx_RealExecute">Sync real saves…</sys:String>
     <sys:String x:Key="Nx_RealReplaceHint">Full destination replacement, not a merge. Destination-only files will be removed from the active save and preserved in the verified backup. Check game, profile, direction and paths.</sys:String>
     <sys:String x:Key="Nx_RealConfirm" xml:space="preserve">WARNING: this operation modifies a REAL save.
@@ -653,7 +653,7 @@ Recovery area parent: {5}
 
 The recovery area retains the previous destination outside the save root but may be inside a cloud folder. If necessary, keep that area excluded from cloud synchronization. Do not move or delete recovery areas manually.
 
-Confirm only if emulators, cloud clients and other SSA instances are closed and no other process can modify these saves. Restore via the interface remains disabled. Execute?</sys:String>
+Confirm only if emulators, cloud clients and other SSA instances are closed and no other process can modify these saves. Eligible backups can be restored in the backup center. Execute?</sys:String>
     <sys:String x:Key="Nx_RealRunning">Revalidating saves and links, preparing backup and executing. Cancellation is possible only before the swap.</sys:String>
     <sys:String x:Key="Nx_RealDone">Synchronization completed: destination, source and backup verified.</sys:String>
     <sys:String x:Key="Nx_RealResult" xml:space="preserve">Destination files: {0}
@@ -715,7 +715,25 @@ Close and start a new laboratory to test the other direction.</sys:String>
     <sys:String x:Key="Backups_NxTitle">Backups and transactions — NxEmu</sys:String>
     <sys:String x:Key="Backups_NxMissingRoot">Backup folder not created yet. Pending transactions were not inspected.</sys:String>
     <sys:String x:Key="Backups_NxSummary">{0} transaction(s) • {1} pending • {2} verified backup(s)</sys:String>
-    <sys:String x:Key="Backups_NxReadOnly">View only. NxEmu restoration requires its own review and authorization.</sys:String>
+    <sys:String x:Key="Backups_NxRestoreReady">Verified backup from a completed transaction. Another backup protects the current destination before replacement.</sys:String>
+    <sys:String x:Key="Backups_NxRestoreBlocked">Restore unavailable: pending transaction, ineligible backup or unverified integrity.</sys:String>
+    <sys:String x:Key="Backups_NxRestoreFrom">Restore of backup {0}</sys:String>
+    <sys:String x:Key="Backups_NxRestoring">Revalidating and restoring with transactional backup. Do not close SSA.</sys:String>
+    <sys:String x:Key="Backups_NxRestoreConfirm" xml:space="preserve">WARNING: real restore with full destination replacement.
+
+Game: {0}
+Identity: {1}
+Backup date: {2}
+Backup (preserved): {3}
+Original destination: {4}
+Backup root: {5}
+Recovery area parent: {6}
+
+Changes: {7}
+{8}
+
+Another backup will protect the current save. Close emulators, cloud clients and other SSA instances. The recovery area may be inside a cloud folder; preserve it. Restore?</sys:String>
+    <sys:String x:Key="Backups_NxReadOnly">View only. Restore is not available in this mode.</sys:String>
     <sys:String x:Key="Backups_NxSelectRoots">Select the NxEmu and Folder directories before opening backups.</sys:String>
     <sys:String x:Key="Backups_NxState_RecordedCompleted">Completed</sys:String>
     <sys:String x:Key="Backups_NxState_RecordedRolledBack">Restored</sys:String>

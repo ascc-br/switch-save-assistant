@@ -56,6 +56,8 @@ Este checklist não foi executado automaticamente. Registre data, resultado e ev
 - [ ] Abertura normal oferece sincronização apenas para pares elegíveis.
 - [ ] `--nxemu-read-only` oferece somente prévia.
 - [ ] Conferir direção, backup e aviso da área de recuperação; cancelar sem escrita.
-- [ ] Central: nomes e estados legíveis em ambos os temas, sem restauração NxEmu.
+- [ ] Central: nomes e estados legíveis em ambos os temas.
+- [ ] Restauração NxEmu: backup íntegro de transação concluída, confirmação, destino original e novo backup conferido; cancelar não grava.
+- [ ] Restaurar em Folder e NxEmu sobre cópias descartáveis; modo somente leitura não permite restaurar.
 - [ ] Eden e Switch permanecem disponíveis.
 - [ ] Build e suíte completa aprovados; Setup e portátil gerados e testados.
